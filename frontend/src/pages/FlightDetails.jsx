@@ -5,7 +5,8 @@ import { Card, CardHeader } from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import { useSettings } from '../context/SettingsContext';
-import { Plane, Clock, MapPin, Briefcase, Info, Loader2, CheckCircle2 } from 'lucide-react';
+import { Plane, Clock, MapPin, Briefcase, Info, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import AirlineLogo from '../components/flights/AirlineLogo';
 
 export default function FlightDetails() {
   const { id } = useParams();
@@ -54,6 +55,15 @@ export default function FlightDetails() {
   }
 
   const formatTime = (isoString) => {
+    if (!isoString) return '--:--';
+    const m = String(isoString).match(/T(\d{2}):(\d{2})/);
+    if (m) {
+      let h = parseInt(m[1], 10);
+      const min = m[2];
+      const ampm = h >= 12 ? 'pm' : 'am';
+      h = h % 12 || 12;
+      return `${h}:${min} ${ampm}`;
+    }
     return new Date(isoString).toLocaleString([], { 
       hour: '2-digit', minute: '2-digit' 
     });
@@ -105,18 +115,37 @@ export default function FlightDetails() {
             
             <div className="p-6">
               <div className="flex items-center gap-4 mb-6">
-                {flight.airlineLogoUrl ? (
-                  <img src={flight.airlineLogoUrl} alt={flight.airline} className="h-10 w-10 object-contain bg-white rounded p-1 border border-theme-border shadow-sm" />
-                ) : (
-                  <div className="h-10 w-10 rounded bg-accent/10 text-accent flex items-center justify-center font-bold text-sm">
-                    {flight.airlineCode || flight.airline?.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
+                <AirlineLogo
+                  logoUrl={flight.airlineLogoUrl}
+                  airlineCode={flight.airlineCode}
+                  airlineName={flight.airline}
+                  className="w-10 h-10"
+                />
                 <div>
                   <h3 className="font-bold text-primary">{flight.airline}</h3>
-                  <div className="text-sm text-secondary">Flight {flight.flightNumber}</div>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="text-sm text-secondary">Flight {flight.flightNumber}</span>
+                    {flight.source === 'Live' ? (
+                      <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Live GDS
+                      </span>
+                    ) : (
+                      <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1" title="Simulated demo flight. Not bookable on live GDS.">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Demo Flight
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
+
+              {flight.source !== 'Live' && (
+                <div className="mb-6 p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>Simulated Demo Flight: This flight is test sandbox inventory and cannot be ticketed on live airlines.</span>
+                </div>
+              )}
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative">
                 {/* Departure */}

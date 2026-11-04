@@ -4,61 +4,102 @@ import { authService } from '../services/auth.service';
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
- const [user, setUser] = useState(null);
- const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalConfig, setAuthModalConfig] = useState({});
 
- useEffect(() => {
- // Check if user is logged in on mount
- const loadUser = async () => {
- try {
- const response = await authService.getCurrentUser();
- setUser(response.data.user);
- } catch (error) {
- setUser(null);
- } finally {
- setLoading(false);
- }
- };
- loadUser();
- }, []);
+  useEffect(() => {
+    // Check if user is logged in on mount
+    const loadUser = async () => {
+      try {
+        const response = await authService.getCurrentUser();
+        setUser(response.data.user);
+      } catch (error) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadUser();
+  }, []);
 
- const login = async (credentials) => {
- const response = await authService.login(credentials);
- setUser(response.data.user);
- return response;
- };
+  const openAuthModal = useCallback((config = {}) => {
+    setAuthModalConfig(config);
+    setIsAuthModalOpen(true);
+  }, []);
 
- const loginWithGoogle = async (token) => {
- const response = await authService.googleLogin(token);
- setUser(response.data.user);
- return response;
- };
+  const closeAuthModal = useCallback(() => {
+    setIsAuthModalOpen(false);
+  }, []);
 
- const loginWithOtp = async (identifier, otp) => {
- const response = await authService.verifyOtp(identifier, otp);
- setUser(response.data.user);
- return response;
- };
+  const login = async (credentials) => {
+    const response = await authService.login(credentials);
+    if (response?.data?.user) {
+      setUser(response.data.user);
+    }
+    return response;
+  };
 
- const refreshUser = useCallback(async () => {
-  try {
-   const response = await authService.getCurrentUser();
-   setUser(response.data.user);
-  } catch {
-   // silent
-  }
- }, []);
+  const loginWithGoogle = async (token) => {
+    const response = await authService.googleLogin(token);
+    if (response?.data?.user) {
+      setUser(response.data.user);
+    }
+    return response;
+  };
 
- const logout = async () => {
-  await authService.logout();
-  setUser(null);
- };
+  const loginWithOtp = async (identifier, otp, purpose = 'LOGIN') => {
+    const response = await authService.verifyOtp(identifier, otp, purpose);
+    if (response?.data?.user) {
+      setUser(response.data.user);
+    }
+    return response;
+  };
 
- return (
-  <AuthContext.Provider value={{ user, loading, login, loginWithGoogle, loginWithOtp, logout, refreshUser }}>
-   {children}
-  </AuthContext.Provider>
- );
+  const completeProfile = async (profileData) => {
+    const response = await authService.completeProfile(profileData);
+    if (response?.data?.user) {
+      setUser(response.data.user);
+    }
+    return response;
+  };
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const response = await authService.getCurrentUser();
+      setUser(response.data.user);
+    } catch {
+      // silent
+    }
+  }, []);
+
+  const logout = async () => {
+    await authService.logout();
+    setUser(null);
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        setUser,
+        loading,
+        login,
+        loginWithGoogle,
+        loginWithOtp,
+        logout,
+        refreshUser,
+        isAuthModalOpen,
+        openAuthModal,
+        closeAuthModal,
+        authModalConfig,
+        completeProfile,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 export const useAuth = () => useContext(AuthContext);

@@ -20,7 +20,15 @@ const initialGuest = {
 export default function HotelGuestDetails() {
   const location = useLocation();
   const navigate = useNavigate();
-  const state = location.state;
+
+  const state = location.state || (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('smarttrip_hotel_draft') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+
   const [guest, setGuest] = useState(state?.guestData?.[0] || initialGuest);
   const [error, setError] = useState('');
 
@@ -47,6 +55,7 @@ export default function HotelGuestDetails() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
+    console.log('[DEBUG handleSubmit guest]', guest, 'state:', state);
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.email);
     const validMobile = /^\+?[1-9]\d{7,14}$/.test(guest.mobile.replace(/[\s()-]/g, ''));
     
@@ -68,8 +77,14 @@ export default function HotelGuestDetails() {
     }
 
     setError('');
+    const nextState = { ...state, guestData: [guest] };
+    try {
+      sessionStorage.setItem('smarttrip_hotel_draft', JSON.stringify(nextState));
+    } catch (err) {
+      console.warn('Failed to save guest draft', err);
+    }
     navigate(`/hotels/${state.hotel.id}/review`, {
-      state: { ...state, guestData: [guest] },
+      state: nextState,
     });
   };
 
@@ -91,15 +106,15 @@ export default function HotelGuestDetails() {
       <Card className="mb-8 shadow-sm border-theme-border bg-slate-50 dark:bg-slate-900/50">
         <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <h3 className="text-xl font-bold text-primary mb-1">{hotel.hotelName}</h3>
+            <h3 className="text-xl font-bold text-primary mb-1">{hotel.name || hotel.hotelName}</h3>
             <div className="flex items-center text-sm font-medium text-secondary">
               <MapPin className="w-4 h-4 mr-1 text-slate-400 shrink-0" />
-              {hotel.hotelCity || hotel.city || 'Location unavailable'}
+              {hotel.address || hotel.hotelCity || hotel.city || 'Location unavailable'}
             </div>
-            {hotel.roomType && (
+            {(hotel.roomType || state.room?.name) && (
               <div className="inline-flex items-center mt-3 bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300 px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wider">
                 <Bed className="w-3.5 h-3.5 mr-1" />
-                {hotel.roomType}
+                {state.room?.name || hotel.roomType}
               </div>
             )}
           </div>
@@ -136,10 +151,10 @@ export default function HotelGuestDetails() {
               </Select>
             </div>
             <div className="md:col-span-4">
-              <Input label="First Name" required value={guest.firstName} onChange={(event) => update('firstName', event.target.value)} placeholder="As per ID" />
+              <Input id="guestFirstName" label="First Name" required value={guest.firstName} onChange={(event) => update('firstName', event.target.value)} placeholder="As per ID" />
             </div>
             <div className="md:col-span-5">
-              <Input label="Last Name" required value={guest.lastName} onChange={(event) => update('lastName', event.target.value)} placeholder="As per ID" />
+              <Input id="guestLastName" label="Last Name" required value={guest.lastName} onChange={(event) => update('lastName', event.target.value)} placeholder="As per ID" />
             </div>
           </div>
 
@@ -154,7 +169,7 @@ export default function HotelGuestDetails() {
               </Select>
             </div>
             <div>
-              <Input label="Nationality" required value={guest.nationality} onChange={(event) => update('nationality', event.target.value)} placeholder="e.g. Indian" />
+              <Input id="guestNationality" label="Nationality" required value={guest.nationality} onChange={(event) => update('nationality', event.target.value)} placeholder="e.g. Indian" />
             </div>
           </div>
 
@@ -164,8 +179,8 @@ export default function HotelGuestDetails() {
           <div className="mb-4">
             <h4 className="text-sm font-bold text-primary uppercase tracking-widest mb-4 flex items-center gap-2">Contact Information</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <Input label="Email Address" type="email" required value={guest.email} onChange={(event) => update('email', event.target.value)} placeholder="booking@example.com" />
-              <Input label="Mobile Number" required value={guest.mobile} onChange={(event) => update('mobile', event.target.value)} placeholder="+91 98765 43210" />
+              <Input id="guestEmail" label="Email Address" type="email" required value={guest.email} onChange={(event) => update('email', event.target.value)} placeholder="booking@example.com" />
+              <Input id="guestMobile" label="Mobile Number" required value={guest.mobile} onChange={(event) => update('mobile', event.target.value)} placeholder="+91 98765 43210" />
             </div>
           </div>
 

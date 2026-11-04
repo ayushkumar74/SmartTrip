@@ -334,11 +334,11 @@ export default function AdminFlights() {
                 <div className="p-4 grid grid-cols-2 gap-4 bg-page">
                   <div>
                     <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Cabin Baggage</p>
-                    <p className="font-bold text-primary text-sm">{selectedFlight.cabinBaggageKg} kg ({selectedFlight.cabinBaggagePieces} piece{selectedFlight.cabinBaggagePieces > 1 ? 's' : ''})</p>
+                    <p className="font-bold text-primary text-sm">{selectedFlight.cabinBaggageKg ? `${selectedFlight.cabinBaggageKg} kg` : '7 kg'}{selectedFlight.cabinBaggagePieces ? ` (${selectedFlight.cabinBaggagePieces} piece${Number(selectedFlight.cabinBaggagePieces) > 1 ? 's' : ''})` : ''}</p>
                   </div>
                   <div>
                     <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Check-in Baggage</p>
-                    <p className="font-bold text-primary text-sm">{selectedFlight.checkInBaggageKg} kg ({selectedFlight.checkInBaggagePieces} piece{selectedFlight.checkInBaggagePieces > 1 ? 's' : ''})</p>
+                    <p className="font-bold text-primary text-sm">{selectedFlight.checkInBaggageKg ? `${selectedFlight.checkInBaggageKg} kg` : '15 kg'}{selectedFlight.checkInBaggagePieces ? ` (${selectedFlight.checkInBaggagePieces} piece${Number(selectedFlight.checkInBaggagePieces) > 1 ? 's' : ''})` : ''}</p>
                   </div>
                   {selectedFlight.baggageAllowance && (
                     <div className="col-span-2">

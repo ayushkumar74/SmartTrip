@@ -16,13 +16,13 @@ export const authService = {
     return response.data;
   },
 
-  async requestOtp(identifier) {
-    const response = await api.post('/auth/otp/request', { identifier, purpose: 'LOGIN' });
+  async requestOtp(identifier, purpose = 'LOGIN') {
+    const response = await api.post('/auth/otp/request', { identifier, purpose });
     return response.data;
   },
 
-  async verifyOtp(identifier, otp) {
-    const response = await api.post('/auth/otp/verify', { identifier, otp });
+  async verifyOtp(identifier, otp, purpose = 'LOGIN') {
+    const response = await api.post('/auth/otp/verify', { identifier, otp, purpose });
     return response.data;
   },
 
@@ -33,6 +33,11 @@ export const authService = {
 
   async getCurrentUser() {
     const response = await api.get('/auth/me');
+    return response.data;
+  },
+
+  async completeProfile(profileData) {
+    const response = await api.post('/auth/complete-profile', profileData);
     return response.data;
   },
 };

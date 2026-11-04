@@ -77,7 +77,7 @@ export default function Packages() {
             {packages.map((pkg) => (
               <div key={pkg.id} className="bg-surface rounded-xl overflow-hidden shadow-sm border border-theme-border hover:shadow-xl transition-shadow group flex flex-col">
                 <div className="relative h-56 overflow-hidden">
-                  <img src={pkg.imageUrl} alt={pkg.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                  <img src={pkg.imageUrl} alt={pkg.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                   <div className="absolute top-3 left-3 bg-slate-900/90 text-white px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest">{pkg.tag || 'Package'}</div>
                   <WishlistButton 
                     isWishlisted={isWishlisted('package', pkg.id)}

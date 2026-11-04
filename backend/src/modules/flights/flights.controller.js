@@ -6,9 +6,11 @@ import { validateFlightSearch } from '../../utils/requestValidation.js';
 export const flightController = {
   async searchFlights(req, res) {
     try {
-      const { from, to, date, returnDate, cabinClass, sortBy, sortOrder, adults, passengers, children, infants } = validateFlightSearch(req.query);
+      const validated = validateFlightSearch(req.query);
+      const { from, to, date, returnDate, cabinClass, sortBy, sortOrder, adults, passengers, children, infants } = validated;
       
       const flights = await flightService.searchFlights({
+        ...validated,
         from,
         to,
         date,
@@ -20,6 +22,7 @@ export const flightController = {
         passengers,
         children,
         infants,
+        source: req.query.source || req.query.provider || 'auto'
       });
 
       if (req.user) {
@@ -30,7 +33,12 @@ export const flightController = {
         }
       }
 
-      return sendSuccess(res, 200, 'Flights retrieved successfully', { flights });
+      return sendSuccess(res, 200, 'Flights retrieved successfully', {
+        flights,
+        isLive: flights.isLive ?? false,
+        providerSource: flights.providerSource || 'database',
+        demoFlights: flights.demoFlights || []
+      });
     } catch (error) {
       console.error('[Flight Search Error]:', error);
       return sendError(res, error.statusCode || 500, error.message);
@@ -39,13 +47,16 @@ export const flightController = {
 
   async getFareCalendar(req, res) {
     try {
-      const { from, to, date, adults, class: cabinClass } = req.query;
+      const { from, to, date, adults, class: cabinClass, source: requestedSource = 'auto' } = req.query;
       if (!from || !to || !date) {
         return sendError(res, 400, 'from, to, and date are required for fare calendar');
       }
 
-      const calendar = await flightService.getFareCalendar({ from, to, date, adults, cabinClass });
-      return sendSuccess(res, 200, 'Fare calendar retrieved', { calendar });
+      const result = await flightService.getFareCalendar({ from, to, date, adults, cabinClass, source: requestedSource });
+      const calendar = Array.isArray(result) ? result : (result.calendar || []);
+      const isLive = result.isLive ?? calendar.some(c => c.isLive);
+      const source = result.source ?? (isLive ? 'Live' : 'Demo');
+      return sendSuccess(res, 200, 'Fare calendar retrieved', { calendar, isLive, source });
     } catch (error) {
       console.error('[Fare Calendar Error]:', error);
       return sendError(res, error.statusCode || 500, error.message);

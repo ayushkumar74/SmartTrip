@@ -239,6 +239,7 @@ export default function PlanTrip() {
                   <MapPin className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-muted z-10" />
                   <input
                     type="text"
+                    aria-label="Destination"
                     placeholder="e.g. Paris, Tokyo, Bali..."
                     value={plan.destination}
                     onChange={e => handleDestinationChange(e.target.value)}
@@ -291,14 +292,14 @@ export default function PlanTrip() {
  <label className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-muted mb-4">
  <Calendar className="w-4 h-4" /> Start Date
  </label>
- <input type="date" min={todayIso()} value={plan.startDate} onChange={(e) => handleStartDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 outline-none" />
+ <input type="date" aria-label="Start date" min={todayIso()} value={plan.startDate} onChange={(e) => handleStartDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 outline-none" />
  </div>
  
  <div className="bg-surface p-6 rounded-2xl border-2 border-theme-border shadow-sm">
  <label className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-muted mb-4">
  <Calendar className="w-4 h-4" /> End Date
  </label>
- <input type="date" min={plan.startDate || todayIso()} value={plan.endDate} onChange={(e) => handleEndDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 outline-none" />
+ <input type="date" aria-label="End date" min={plan.startDate || todayIso()} value={plan.endDate} onChange={(e) => handleEndDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 outline-none" />
  </div>
  </div>
  <div className="grid grid-cols-1 md:grid-cols-1 gap-6 mb-8">

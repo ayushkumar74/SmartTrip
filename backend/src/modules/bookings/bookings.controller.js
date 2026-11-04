@@ -16,7 +16,8 @@ export const bookingController = {
       return sendSuccess(res, 201, 'Booking created successfully', { booking });
     } catch (error) {
       console.error('[Create Booking Error]:', error);
-      return sendError(res, error.message.includes('not found') ? 404 : 400, error.message);
+      const status = error.statusCode || (error.message?.includes('not found') ? 404 : 400);
+      return sendError(res, status, error.message);
     }
   },
 

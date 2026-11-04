@@ -6,6 +6,7 @@ import { Card, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { Loader2, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
+import AirlineLogo from '../components/flights/AirlineLogo';
 
 export default function BookingReview() {
   const { t, formatMoney } = useSettings();
@@ -13,10 +14,23 @@ export default function BookingReview() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const passenger = location.state?.passenger;
-  const selectedFare = location.state?.selectedFare;
+  const loadDraft = () => {
+    try {
+      const raw = sessionStorage.getItem(`smarttrip_flight_draft_${id}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      console.warn('[BookingReview] Failed to load draft from sessionStorage:', e);
+      return null;
+    }
+  };
 
-  const addOns = location.state?.addOns || {
+  const draft = loadDraft();
+  const passenger = location.state?.passenger || draft?.passenger || draft?.passengers?.[0] || null;
+  const passengers = location.state?.passengers || draft?.passengers || (passenger ? [passenger] : []);
+  const selectedFare = location.state?.selectedFare || draft?.selectedFare || null;
+  const searchContext = location.state?.searchContext || draft?.searchContext || null;
+
+  const addOns = location.state?.addOns || draft?.addOns || {
     seat: '',
     extraBaggageKg: 0,
     meal: 'NONE',
@@ -36,8 +50,8 @@ export default function BookingReview() {
     TEA_COFFEE: 'Tea/Coffee',
   };
 
-  const [flight, setFlight] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [flight, setFlight] = useState(location.state?.flight || draft?.flight || null);
+  const [loading, setLoading] = useState(!flight);
   const [error, setError] = useState('');
 
   const [bookingLoading, setBookingLoading] = useState(false);
@@ -66,7 +80,12 @@ export default function BookingReview() {
 
   useEffect(() => {
     if (!passenger) {
-      navigate(`/flights/${id}/passenger`);
+      setLoading(false);
+      return;
+    }
+
+    if (flight) {
+      setLoading(false);
       return;
     }
 
@@ -96,7 +115,20 @@ export default function BookingReview() {
     };
 
     fetchFlight();
-  }, [id, passenger, navigate]);
+  }, [id, passenger, flight]);
+
+  const formatFlightTime = (isoString) => {
+    if (!isoString) return '--:--';
+    const m = String(isoString).match(/T(\d{2}):(\d{2})/);
+    if (m) {
+      let h = parseInt(m[1], 10);
+      const min = m[2];
+      const ampm = h >= 12 ? 'pm' : 'am';
+      h = h % 12 || 12;
+      return `${h}:${min} ${ampm}`;
+    }
+    return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
 
   const handleConfirmBooking = async () => {
     if (isSubmitting.current) return;
@@ -131,7 +163,7 @@ export default function BookingReview() {
           /*
            * Backend expects an array of passengers.
            */
-          passengerData: [passenger],
+          passengerData: Array.isArray(passengers) && passengers.length > 0 ? passengers : [passenger],
 
           /*
            * Frontend sends selections only.
@@ -216,9 +248,14 @@ export default function BookingReview() {
 
       /*
        * Payment + booking succeeded.
-       * Clear pending booking reference.
+       * Clear pending booking reference and booking draft.
        */
       pendingBookingId.current = null;
+      try {
+        sessionStorage.removeItem(`smarttrip_flight_draft_${id}`);
+      } catch (e) {
+        console.warn('[BookingReview] Failed to remove draft from sessionStorage', e);
+      }
 
       /*
        * Redirect using the backend-confirmed booking ID.
@@ -254,38 +291,60 @@ export default function BookingReview() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="flex flex-col justify-center items-center py-20 gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-brand-600" />
+        <p className="text-sm font-bold text-slate-500">Loading booking review...</p>
+      </div>
+    );
+  }
+
+  if (!passenger) {
+    return (
+      <div className="max-w-xl mx-auto py-16 px-4 text-center">
+        <div className="bg-surface border border-theme-border rounded-2xl p-8 shadow-sm">
+          <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <h2 className="text-xl font-black text-primary mb-2">Booking Session Incomplete</h2>
+          <p className="text-secondary text-sm mb-6">
+            Passenger information is required to complete this reservation.
+          </p>
+          <Button
+            onClick={() => navigate(`/flights/${encodeURIComponent(id)}/passenger`)}
+            className="font-bold text-xs uppercase tracking-widest px-6 py-3 rounded-full"
+          >
+            Enter Passenger Details
+          </Button>
+        </div>
       </div>
     );
   }
 
   if (error || !flight) {
     return (
-      <div className="text-center py-12 text-red-600">
-        {error || 'Flight details are unavailable.'}
+      <div className="max-w-xl mx-auto py-16 px-4 text-center">
+        <div className="bg-surface border border-red-200 dark:border-red-900/50 rounded-2xl p-8 shadow-sm">
+          <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <h2 className="text-xl font-black text-primary mb-2">Flight Unavailable</h2>
+          <p className="text-secondary text-sm mb-6">{error || 'Flight details are unavailable.'}</p>
+          <Button onClick={() => navigate('/flights')} className="font-bold text-xs uppercase tracking-widest px-6 py-3 rounded-full">
+            Return to Flight Search
+          </Button>
+        </div>
       </div>
     );
   }
 
-  const baseFare =
-    Number(selectedFare?.price ?? flight.price ?? 0);
-
+  const passengerCount = Array.isArray(passengers) && passengers.length > 0 ? passengers.length : 1;
+  const baseFarePerPassenger = Number(selectedFare?.price ?? flight.price ?? 0);
+  const totalBaseFare = baseFarePerPassenger * passengerCount;
   const taxes = 45;
-
-  const addOnsTotal =
-    Number(addOns.addOnsTotal || 0);
+  const addOnsTotal = Number(addOns.addOnsTotal || 0);
 
   /*
    * This total is for display only.
-   *
    * The backend independently calculates the actual
    * booking amount before creating the Payment record.
    */
-  const displayedTotal =
-    baseFare +
-    taxes +
-    addOnsTotal;
+  const displayedTotal = totalBaseFare + taxes + addOnsTotal;
 
   return (
     <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
@@ -311,13 +370,15 @@ export default function BookingReview() {
           size="sm"
           onClick={() =>
             navigate(
-              `/flights/${id}/passenger`,
+              `/flights/${encodeURIComponent(id)}/passenger`,
               {
                 state: {
                   passenger,
+                  passengers,
                   flight,
                   addOns,
                   selectedFare,
+                  searchContext,
                 },
               }
             )
@@ -370,21 +431,12 @@ export default function BookingReview() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
 
               <div className="flex items-start gap-4">
-
-                {flight.airlineLogoUrl ? (
-                  <img
-                    src={flight.airlineLogoUrl}
-                    alt={flight.airline}
-                    className="h-10 w-10 object-contain bg-white rounded p-1 border border-slate-100"
-                  />
-                ) : (
-                  <span className="h-10 w-10 rounded bg-brand-50 text-brand-700 flex items-center justify-center text-sm font-black border border-brand-100">
-                    {flight.airlineCode ||
-                      flight.airline
-                        ?.slice(0, 2)
-                        .toUpperCase()}
-                  </span>
-                )}
+                <AirlineLogo
+                  logoUrl={flight.airlineLogoUrl}
+                  airlineCode={flight.airlineCode}
+                  airlineName={flight.airline}
+                  className="w-10 h-10"
+                />
 
                 <div>
 
@@ -392,9 +444,22 @@ export default function BookingReview() {
                     {flight.airline}
                   </p>
 
-                  <p className="text-sm font-medium text-secondary">
-                    {flight.flightNumber}
-                  </p>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <p className="text-sm font-medium text-secondary">
+                      {flight.flightNumber}
+                    </p>
+                    {flight.source === 'Live' ? (
+                      <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Live GDS
+                      </span>
+                    ) : (
+                      <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1" title="Simulated demo flight. Not bookable on live GDS.">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        Demo Flight
+                      </span>
+                    )}
+                  </div>
 
                 </div>
 
@@ -426,20 +491,19 @@ export default function BookingReview() {
 
             </div>
 
+            {flight.source !== 'Live' && (
+              <div className="mt-4 p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
+                <span>Simulated Demo Flight: This booking is for sandbox test evaluation only and cannot be ticketed on live airlines.</span>
+              </div>
+            )}
+
             <div className="mt-6 flex items-center justify-between bg-surface rounded-lg p-4 border border-slate-100 dark:border-slate-800">
 
               <div className="flex-1">
 
                 <p className="text-2xl font-black text-primary">
-                  {new Date(
-                    flight.departureTime
-                  ).toLocaleTimeString(
-                    'en-GB',
-                    {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }
-                  )}
+                  {formatFlightTime(flight.departureTime)}
                 </p>
 
                 <p className="font-bold text-primary mt-1">
@@ -497,15 +561,7 @@ export default function BookingReview() {
               <div className="flex-1 text-right">
 
                 <p className="text-2xl font-black text-primary">
-                  {new Date(
-                    flight.arrivalTime
-                  ).toLocaleTimeString(
-                    'en-GB',
-                    {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    }
-                  )}
+                  {formatFlightTime(flight.arrivalTime)}
                 </p>
 
                 <p className="font-bold text-primary mt-1">
@@ -527,104 +583,71 @@ export default function BookingReview() {
           <Card className="shadow-sm border-theme-border">
 
             <CardHeader
-              title="Passenger Details"
+              title={`Passenger Details (${passengers.length} Traveler${passengers.length > 1 ? 's' : ''})`}
               className="mb-4 pb-4 border-b border-theme-border"
             />
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-y-5 gap-x-4 text-sm">
-
-              <div>
-
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Full Name
-                </p>
-
-                <p className="font-bold text-primary">
-                  {[
-                    passenger.title,
-                    passenger.firstName,
-                    passenger.middleName,
-                    passenger.lastName,
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                </p>
-
-              </div>
-
-              <div>
-
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Date of Birth
-                </p>
-
-                <p className="font-bold text-primary">
-                  {new Date(
-                    passenger.dateOfBirth
-                  ).toLocaleDateString('en-GB')}
-                </p>
-
-              </div>
-
-              <div>
-
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Gender
-                </p>
-
-                <p className="font-bold text-primary">
-                  {passenger.gender}
-                </p>
-
-              </div>
-
-              <div>
-
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Nationality
-                </p>
-
-                <p className="font-bold text-primary">
-                  {passenger.nationality}
-                </p>
-
-              </div>
-
-              <div className="md:col-span-2">
-
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Contact
-                </p>
-
-                <p className="font-bold text-primary">
-
-                  {passenger.email}
-
-                  <span className="text-slate-300 mx-1">
-                    |
-                  </span>
-
-                  {passenger.mobile}
-
-                </p>
-
-              </div>
-
-              {isInternational &&
-                passenger.passportNumber && (
-                  <div className="col-span-2 md:col-span-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                      Passport Number
-                    </p>
-
-                    <p className="font-bold text-primary">
-                      {passenger.passportNumber}
-                    </p>
-
+            <div className="divide-y divide-slate-100 dark:divide-slate-800 space-y-5">
+              {passengers.map((p, idx) => (
+                <div key={`rev_p_${idx}`} className={idx > 0 ? 'pt-5' : ''}>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-black uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                      {idx === 0 ? 'Primary Passenger' : `Passenger ${idx + 1}`} ({p.type || 'Adult'})
+                    </span>
                   </div>
-                )}
 
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-4 text-sm">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-0.5">
+                        Full Name
+                      </p>
+                      <p className="font-bold text-primary">
+                        {[p.title, p.firstName, p.middleName, p.lastName].filter(Boolean).join(' ')}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-0.5">
+                        Date of Birth
+                      </p>
+                      <p className="font-bold text-primary">
+                        {p.dateOfBirth ? new Date(p.dateOfBirth).toLocaleDateString('en-GB') : '--'}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-0.5">
+                        Gender / Nationality
+                      </p>
+                      <p className="font-bold text-primary">
+                        {p.gender} • {p.nationality}
+                      </p>
+                    </div>
+
+                    {idx === 0 && (
+                      <div className="md:col-span-2">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-0.5">
+                          Contact
+                        </p>
+                        <p className="font-bold text-primary">
+                          {p.email} <span className="text-slate-300 mx-1">|</span> {p.mobile}
+                        </p>
+                      </div>
+                    )}
+
+                    {isInternational && p.passportNumber && (
+                      <div className="col-span-2 md:col-span-3 pt-2">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-0.5">
+                          Passport Number
+                        </p>
+                        <p className="font-bold text-primary">
+                          {p.passportNumber} ({p.passportIssuingCountry || 'N/A'})
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
 
           </Card>
@@ -756,15 +779,14 @@ export default function BookingReview() {
               <div className="flex justify-between items-center gap-4">
 
                 <span>
-                  Base Fare (1x Adult) -{' '}
-                  {selectedFare?.name ||
-                    'Saver'}
+                  Base Fare ({passengerCount}x Traveler{passengerCount > 1 ? 's' : ''}) -{' '}
+                  <span className="font-bold text-primary">{selectedFare?.name || 'Saver'}</span>
                 </span>
 
                 <span className="font-bold text-primary whitespace-nowrap">
 
                   {formatMoney(
-                    baseFare,
+                    totalBaseFare,
                     flight.currency
                   )}
 
@@ -911,17 +933,19 @@ export default function BookingReview() {
               disabled={!agreed}
             >
               {pendingBookingId.current
-                ? 'Retry Payment'
-                : t('common.confirm')}
+                ? (flight?.source === 'Live' ? 'Retry Pre-Production Payment' : 'Retry Demo Booking')
+                : (flight?.source === 'Live' ? 'Confirm Pre-Production Reservation (Test)' : 'Confirm Demo Booking (Simulated)')}
             </Button>
 
-            {/* SECURE */}
+            {/* PRE-PRODUCTION / MODE NOTICE */}
 
-            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-600">
+            <div className={`mt-5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest ${flight?.source === 'Live' ? 'text-brand-600 dark:text-brand-400' : 'text-amber-600'}`}>
 
               <CheckCircle className="h-4 w-4" />
 
-              Secure Transaction
+              {flight?.source === 'Live'
+                ? 'Pre-Production Sandbox • Test Confirmation (No Live Ticket Issued)'
+                : 'Simulated Demo Sandbox • No Payment Charged'}
 
             </div>
 

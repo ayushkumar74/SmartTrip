@@ -1,9 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense, Component } from 'react';
+import { Loader2 } from 'lucide-react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Login from './pages/Login';
-import Register from './pages/Register';
+import AuthModal from './components/auth/AuthModal';
 import Dashboard from './pages/Dashboard';
 import Profile from './pages/Profile';
 import FlightResults from './pages/FlightResults';
@@ -15,6 +15,8 @@ import TripDetails from './pages/TripDetails';
 import Explore from './pages/Explore';
 import PlanTrip from './pages/PlanTrip';
 import Hotels from './pages/Hotels';
+import HotelRoomSelection from './pages/HotelRoomSelection';
+import HotelGuestDetails from './pages/HotelGuestDetails';
 import HotelBookingReview from './pages/HotelBookingReview';
 import FlightAddons from './pages/FlightAddons';
 import Packages from './pages/Packages';
@@ -24,18 +26,52 @@ import Settings from './pages/Settings';
 import Notifications from './pages/Notifications';
 import Bookings from './pages/Bookings';
 import Wishlist from './pages/Wishlist';
-import AdminDashboard from './pages/admin-dashboard/AdminDashboard';
-import AdminUsers from './pages/admin-dashboard/AdminUsers';
-import AdminBookings from './pages/admin-dashboard/AdminBookings';
-import AdminPayments from './pages/admin-dashboard/AdminPayments';
-import AdminFlights from './pages/admin-dashboard/AdminFlights';
-import AdminHotels from './pages/admin-dashboard/AdminHotels';
-import AdminPackages from './pages/admin-dashboard/AdminPackages';
+const AdminDashboard = lazy(() => import('./pages/admin-dashboard/AdminDashboard'));
+const AdminUsers = lazy(() => import('./pages/admin-dashboard/AdminUsers'));
+const AdminBookings = lazy(() => import('./pages/admin-dashboard/AdminBookings'));
+const AdminPayments = lazy(() => import('./pages/admin-dashboard/AdminPayments'));
+const AdminFlights = lazy(() => import('./pages/admin-dashboard/AdminFlights'));
+const AdminHotels = lazy(() => import('./pages/admin-dashboard/AdminHotels'));
+const AdminPackages = lazy(() => import('./pages/admin-dashboard/AdminPackages'));
 import { SettingsProvider } from './context/SettingsContext';
 import DashboardLayout from './components/layout/DashboardLayout';
 import AdminLayout from './components/layout/AdminLayout';
 import InfoPage from './components/layout/InfoPage';
 import './index.css';
+
+class LazyErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('[LazyRoute Error]:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex flex-col items-center justify-center min-h-[300px] p-6 text-center">
+          <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
+            Unable to load page content. This may happen after a new update or connection drop.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm"
+          >
+            Refresh Page
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -48,23 +84,43 @@ const ScrollToTop = () => {
 };
 
 const ProtectedRoute = ({ children }) => {
- const { user, loading } = useAuth();
+ const { user, loading, openAuthModal } = useAuth();
  
  if (loading) return <div className="flex h-screen items-center justify-center">Loading...</div>;
- if (!user) return <Navigate to="/login" />;
+ if (!user) {
+   // Trigger modal overlay on the current page rather than hard-redirecting
+   // We need to render something; render a minimal shell and open the modal.
+   return <ModalRedirect onMount={openAuthModal} />;
+ }
  
  return children;
 };
 
+// Renders nothing visible but fires the auth modal on mount so the user can sign in
+const ModalRedirect = ({ onMount }) => {
+  useEffect(() => {
+    if (onMount) onMount({ reason: 'protected' });
+  }, [onMount]);
+  return <div className="flex h-screen items-center justify-center text-gray-400 text-sm">Please sign in to continue…</div>;
+};
+
 // Admin route guard: frontend UX check only
 const AdminProtectedRoute = ({ children }) => {
- const { user, loading } = useAuth();
+ const { user, loading, openAuthModal } = useAuth();
  
  if (loading) return <div className="flex h-screen items-center justify-center">Loading...</div>;
- if (!user) return <Navigate to="/login" />;
+ if (!user) return <ModalRedirect onMount={openAuthModal} />;
  if (user.role !== 'ADMIN') return <Navigate to="/dashboard" replace />;
  
  return children;
+};
+
+const RouteAuthModalTrigger = ({ view = 'login' }) => {
+  const { openAuthModal } = useAuth();
+  useEffect(() => {
+    openAuthModal({ view });
+  }, [openAuthModal, view]);
+  return <Navigate to="/dashboard" replace />;
 };
 
 function App() {
@@ -75,18 +131,18 @@ function App() {
  <AuthProvider>
  <Router>
  <ScrollToTop />
+ <AuthModal />
  <Routes>
  <Route path="/" element={<Navigate to="/dashboard" />} />
- <Route path="/login" element={<Login />} />
- <Route path="/register" element={<Register />} />
+ {/* /login and /register open the auth modal over the dashboard landing page */}
+ <Route path="/login" element={<RouteAuthModalTrigger view="login" />} />
+ <Route path="/register" element={<RouteAuthModalTrigger view="register" />} />
  <Route 
  path="/dashboard" 
  element={
- <ProtectedRoute>
  <DashboardLayout>
  <Dashboard />
  </DashboardLayout>
- </ProtectedRoute>
  } 
  />
  <Route 
@@ -163,6 +219,8 @@ function App() {
  <Route path="/plan" element={<ProtectedRoute><DashboardLayout><PlanTrip /></DashboardLayout></ProtectedRoute>} />
  <Route path="/plan-a-trip" element={<Navigate to="/plan" replace />} />
  <Route path="/hotels" element={<ProtectedRoute><DashboardLayout><Hotels /></DashboardLayout></ProtectedRoute>} />
+ <Route path="/hotels/:id/rooms" element={<ProtectedRoute><DashboardLayout><HotelRoomSelection /></DashboardLayout></ProtectedRoute>} />
+ <Route path="/hotels/:id/guest-details" element={<ProtectedRoute><DashboardLayout><HotelGuestDetails /></DashboardLayout></ProtectedRoute>} />
  <Route path="/hotels/:id/review" element={<ProtectedRoute><DashboardLayout><HotelBookingReview /></DashboardLayout></ProtectedRoute>} />
   <Route path="/flights/:id/addons" element={<ProtectedRoute><DashboardLayout><FlightAddons /></DashboardLayout></ProtectedRoute>} />
   <Route path="/packages" element={<ProtectedRoute><DashboardLayout><Packages /></DashboardLayout></ProtectedRoute>} />
@@ -179,17 +237,25 @@ function App() {
    element={
      <AdminProtectedRoute>
        <AdminLayout>
-         <Routes>
-           <Route path="/" element={<AdminDashboard />} />
-           <Route path="/users" element={<AdminUsers />} />
-           <Route path="/bookings" element={<AdminBookings />} />
-           <Route path="/payments" element={<AdminPayments />} />
-           <Route path="/flights" element={<AdminFlights />} />
-           <Route path="/hotels" element={<AdminHotels />} />
-           <Route path="/packages" element={<AdminPackages />} />
-           {/* Future routes will go here */}
-           <Route path="*" element={<Navigate to="/admin" replace />} />
-         </Routes>
+         <LazyErrorBoundary>
+           <Suspense fallback={
+             <div className="flex items-center justify-center h-64">
+               <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+             </div>
+           }>
+             <Routes>
+               <Route path="/" element={<AdminDashboard />} />
+               <Route path="/users" element={<AdminUsers />} />
+               <Route path="/bookings" element={<AdminBookings />} />
+               <Route path="/payments" element={<AdminPayments />} />
+               <Route path="/flights" element={<AdminFlights />} />
+               <Route path="/hotels" element={<AdminHotels />} />
+               <Route path="/packages" element={<AdminPackages />} />
+               {/* Future routes will go here */}
+               <Route path="*" element={<Navigate to="/admin" replace />} />
+             </Routes>
+           </Suspense>
+         </LazyErrorBoundary>
        </AdminLayout>
      </AdminProtectedRoute>
    } 
@@ -210,13 +276,16 @@ function App() {
 
  <Route path="/privacy" element={<ProtectedRoute><DashboardLayout><InfoPage title="Privacy Policy" eyebrow="Contact" subtitle="SmartTrip respects customer information and travel data privacy." body={['SmartTrip collects necessary account, booking, search, and travel preference information to provide a secure booking experience.', 'We use account and session data to personalize trip planning, support bookings, and maintain service reliability.', 'Customers may review their saved settings, trip history, and booking communications through their account and support channels.']} cta="Back to Dashboard" route="/dashboard" /></DashboardLayout></ProtectedRoute>} />
  <Route path="/terms" element={<ProtectedRoute><DashboardLayout><InfoPage title="Terms of Service" eyebrow="Contact" subtitle="SmartTrip booking and travel services are governed by clear platform usage and reservation rules." body={['SmartTrip provides services that connect customers with travel products, destination search, and booking workflows.', 'Customers should confirm destination information, checking dates, room selection, fare terms, and cancellation conditions before completing a booking.', 'Booking services are subject to provider availability, schedule changes, and applicable travel policies.']} cta="Search Flights" route="/flights" /></DashboardLayout></ProtectedRoute>} />
+ <Route path="*" element={<Navigate to="/dashboard" replace />} />
  </Routes>
  </Router>
  </AuthProvider>
  </SettingsProvider>
  );
 
- if (!googleClientId) {
+ const isGoogleConfigured = typeof googleClientId === 'string' && googleClientId.trim().length > 0 && googleClientId !== 'your_google_client_id_here' && !googleClientId.includes('placeholder');
+
+ if (!isGoogleConfigured) {
    return appShell;
  }
 

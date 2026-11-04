@@ -5,6 +5,15 @@ const flightOffer = { id: 'db_fallback_flight', price: 100 };
 const hotelOffer = { id: 'db_fallback_hotel', rooms: [] };
 
 async function testFlightFallback() {
+  for (const key of [
+    'TRAVELPORT_CLIENT_ID',
+    'TRAVELPORT_CLIENT_SECRET',
+    'TRAVELPORT_USERNAME',
+    'TRAVELPORT_PASSWORD',
+    'TRAVELPORT_PCC',
+  ]) {
+    process.env[key] = '';
+  }
   process.env.DUFFEL_API_KEY = 'controlled-test-key';
   const [{ flightService }, DuffelProvider, DatabaseFlightProvider] = await Promise.all([
     import('./src/modules/flights/flights.service.js'),
@@ -17,17 +26,30 @@ async function testFlightFallback() {
     DuffelProvider.prototype.searchFlights = async () => [{ id: 'duffel_success' }];
     let result = await flightService.searchFlights({ from: 'DEL', to: 'BOM', date: '2026-11-10' });
     assert(result[0].id === 'duffel_success', 'successful Duffel response was not used');
+    assert(result.providerSource === 'duffel' && result.isLive === true, 'Duffel response provenance was not preserved');
+
+    let fallbackCalled = false;
+    DuffelProvider.prototype.searchFlights = async () => [];
+    DatabaseFlightProvider.prototype.searchFlights = async () => { fallbackCalled = true; return [flightOffer]; };
+    result = await flightService.searchFlights({ from: 'DEL', to: 'BOM', date: '2026-11-10' });
+    assert(result.length === 0 && result.isLive === true, 'A successful empty Duffel result must remain an empty live result');
+    assert(!fallbackCalled, 'An authoritative empty Duffel response must not be replaced with demo inventory');
 
     DuffelProvider.prototype.searchFlights = async () => { throw markProviderError(new Error('timeout'), 'runtime'); };
     DatabaseFlightProvider.prototype.searchFlights = async () => [flightOffer];
     result = await flightService.searchFlights({ from: 'DEL', to: 'BOM', date: '2026-11-10' });
-    assert(result[0] === flightOffer, 'Duffel runtime failure did not use database fallback');
+    assert(result[0].id === flightOffer.id, 'Duffel runtime failure did not use database fallback');
+    assert(result[0].source === 'Demo' && result[0].providerSource === 'database' && result[0].isLive === false, 'Fallback demo inventory was mislabeled as live');
 
-    let fallbackCalled = false;
-    DuffelProvider.prototype.searchFlights = async () => { throw new Error('Invalid airport'); };
+    fallbackCalled = false;
+    DuffelProvider.prototype.searchFlights = async () => { throw markProviderError(new Error('Invalid airport'), 'client'); };
     DatabaseFlightProvider.prototype.searchFlights = async () => { fallbackCalled = true; return [flightOffer]; };
     await assertRejects(() => flightService.searchFlights({ from: 'BAD', to: 'BOM', date: '2026-11-10' }), 'Invalid airport');
-    assert(!fallbackCalled, 'invalid flight input triggered database fallback');
+    assert(!fallbackCalled, 'classified client errors must not trigger database fallback');
+
+    DuffelProvider.prototype.searchFlights = async () => { throw new Error('unexpected provider programming error'); };
+    await assertRejects(() => flightService.searchFlights({ from: 'DEL', to: 'BOM', date: '2026-11-10' }), 'unexpected provider programming error');
+    assert(!fallbackCalled, 'unclassified programming errors must not trigger database fallback');
 
     DuffelProvider.prototype.searchFlights = async () => { throw markProviderError(new Error('provider unavailable'), 'runtime'); };
     DatabaseFlightProvider.prototype.searchFlights = async () => { throw new Error('database unavailable'); };
@@ -81,19 +103,19 @@ async function testPlacesFallback() {
   const databaseSearch = placesService._dbFallbackSearch;
   try {
     placesService._googlePlacesSearch = async () => ({ results: [{ id: 'google_success' }], source: 'google' });
-    let result = await placesService.searchPlaces('Paris', 'city');
+    let result = await placesService.searchPlaces('Paris', 'all');
     assert(result.source === 'google', 'successful Google response was not used');
 
     placesService._googlePlacesSearch = async () => { throw markProviderError(new Error('Google timeout'), 'runtime'); };
     placesService._dbFallbackSearch = async () => ({ results: [{ id: 'db_place' }], source: 'database' });
-    result = await placesService.searchPlaces('Paris', 'city');
+    result = await placesService.searchPlaces('Paris', 'all');
     assert(result.source === 'database', 'Google runtime failure did not use database fallback');
 
     let fallbackCalled = false;
-    placesService._googlePlacesSearch = async () => { throw markProviderError(new Error('Google invalid request'), 'client'); };
     placesService._dbFallbackSearch = async () => { fallbackCalled = true; return { results: [], source: 'database' }; };
-    await assertRejects(() => placesService.searchPlaces('Paris', 'city'), 'Google invalid request');
-    assert(!fallbackCalled, 'Google client failure triggered database fallback');
+    result = await placesService.searchPlaces('P', 'all');
+    assert(result.source === 'empty', 'Short place queries should be rejected before provider lookup');
+    assert(!fallbackCalled, 'Invalid place input triggered database fallback');
     console.log('PLACES FALLBACK: PASS');
   } finally {
     placesService._googlePlacesSearch = externalSearch;

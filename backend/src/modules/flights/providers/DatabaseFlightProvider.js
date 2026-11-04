@@ -1,7 +1,6 @@
 import FlightProvider from './FlightProvider.js';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import prisma from '../../../config/prisma.js';
+import { formatFlightIsoTimestamp } from '../../../utils/flightTimezone.js';
 
 export default class DatabaseFlightProvider extends FlightProvider {
   /**
@@ -10,18 +9,19 @@ export default class DatabaseFlightProvider extends FlightProvider {
   _normalize(offer) {
     return {
       id: `db_${offer.id}`,
+      source: 'Demo',
+      providerSource: 'database',
+      isLive: false,
       airline: offer.airline.name,
       flightNumber: offer.flightNumber,
       departureAirport: offer.departureIata,
-      // We don't have departureCity directly on offer, but we could fetch it from Airport master if needed.
-      // For now, keeping the contract minimal.
       departureCity: offer.departureAirport?.city || offer.departureIata,
       departureCountryCode: offer.departureAirport?.countryCode,
       arrivalAirport: offer.arrivalIata,
       arrivalCity: offer.arrivalAirport?.city || offer.arrivalIata,
       arrivalCountryCode: offer.arrivalAirport?.countryCode,
-      departureTime: offer.departureTime,
-      arrivalTime: offer.arrivalTime,
+      departureTime: formatFlightIsoTimestamp(offer.departureTime, undefined, offer.departureIata, offer.departureAirport?.countryCode),
+      arrivalTime: formatFlightIsoTimestamp(offer.arrivalTime, undefined, offer.arrivalIata, offer.arrivalAirport?.countryCode),
       duration: `${Math.floor(offer.durationMinutes / 60)}h ${offer.durationMinutes % 60}m`,
       stops: offer.stops,
       cabinClass: offer.cabinClass,
@@ -57,30 +57,46 @@ export default class DatabaseFlightProvider extends FlightProvider {
     let whereClause = { active: true };
 
     if (criteria.from) {
-      whereClause.departureIata = { equals: criteria.from, mode: 'insensitive' };
+      whereClause.departureIata = { equals: criteria.from.trim(), mode: 'insensitive' };
     }
     if (criteria.to) {
-      whereClause.arrivalIata = { equals: criteria.to, mode: 'insensitive' };
+      whereClause.arrivalIata = { equals: criteria.to.trim(), mode: 'insensitive' };
     }
     if (criteria.cabinClass) {
-      whereClause.cabinClass = { equals: criteria.cabinClass, mode: 'insensitive' };
+      whereClause.cabinClass = { equals: criteria.cabinClass.trim(), mode: 'insensitive' };
     }
-    
-    // We will do a basic date match (same day)
-    if (criteria.date) {
-      const targetDate = new Date(criteria.date);
-      const nextDay = new Date(targetDate);
-      nextDay.setDate(nextDay.getDate() + 1);
 
-      whereClause.departureTime = {
-        gte: targetDate,
-        lt: nextDay
-      };
+    const passengerCount = Number(criteria.passengers || criteria.adults) || 1;
+    if (passengerCount > 1) {
+      whereClause.availableSeats = { gte: passengerCount };
+    }
+
+    // Robust UTC date match (covers entire calendar day regardless of local time)
+    if (criteria.date) {
+      const dateStr = typeof criteria.date === 'string' ? criteria.date.split('T')[0] : '';
+      if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        const [year, month, day] = dateStr.split('-').map(Number);
+        const startOfDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+        const endOfDay = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
+        whereClause.departureTime = {
+          gte: startOfDay,
+          lte: endOfDay,
+        };
+      } else {
+        const targetDate = new Date(criteria.date);
+        const nextDay = new Date(targetDate);
+        nextDay.setDate(nextDay.getDate() + 1);
+        whereClause.departureTime = {
+          gte: targetDate,
+          lt: nextDay,
+        };
+      }
     }
 
     const offers = await prisma.flightOffer.findMany({
       where: whereClause,
-      include: { airline: true }
+      include: { airline: true },
+      take: criteria.limit ? Number(criteria.limit) : 100,
     });
 
     const enrichedOffers = await this._withAirportNames(offers);
@@ -111,33 +127,45 @@ export default class DatabaseFlightProvider extends FlightProvider {
   }
 
   _generateFareOptions(basePrice) {
+    if (typeof basePrice !== 'number' || isNaN(basePrice) || basePrice < 1000) {
+      return [];
+    }
     return [
       {
         id: 'saver',
         name: 'Saver',
         price: basePrice,
+        currency: 'INR',
         cabinBaggage: '7kg',
         checkInBaggage: '15kg',
         cancellationFee: 'Non-refundable',
-        dateChangeFee: '₹3,000'
+        dateChangeFee: '₹3,000',
+        source: 'Demo',
+        isLive: false
       },
       {
         id: 'standard',
         name: 'Standard',
         price: basePrice + 1200,
+        currency: 'INR',
         cabinBaggage: '7kg',
         checkInBaggage: '15kg',
         cancellationFee: '₹2,500',
-        dateChangeFee: '₹1,500'
+        dateChangeFee: '₹1,500',
+        source: 'Demo',
+        isLive: false
       },
       {
         id: 'flex',
         name: 'Flex',
         price: basePrice + 3500,
+        currency: 'INR',
         cabinBaggage: '7kg',
         checkInBaggage: '25kg',
         cancellationFee: 'Free',
-        dateChangeFee: 'Free'
+        dateChangeFee: 'Free',
+        source: 'Demo',
+        isLive: false
       }
     ];
   }
@@ -147,41 +175,59 @@ export default class DatabaseFlightProvider extends FlightProvider {
       throw new Error('Missing required search criteria for calendar: from, to, date');
     }
 
-    const startDate = new Date(criteria.date);
-    startDate.setHours(0, 0, 0, 0);
-
-    const calendar = [];
-    
+    const [y, m, dayNum] = criteria.date.split('-').map(Number);
+    const dates = [];
     for (let i = 0; i < 7; i++) {
-      const d = new Date(startDate);
-      d.setDate(d.getDate() + i);
-      const nextDay = new Date(d);
-      nextDay.setDate(d.getDate() + 1);
-
-      const minOffer = await prisma.flightOffer.findFirst({
-        where: {
-          active: true,
-          departureIata: { equals: criteria.from, mode: 'insensitive' },
-          arrivalIata: { equals: criteria.to, mode: 'insensitive' },
-          departureTime: {
-            gte: d,
-            lt: nextDay
-          }
-        },
-        orderBy: {
-          priceINR: 'asc'
-        },
-        select: {
-          priceINR: true
-        }
-      });
-
-      calendar.push({
-        date: d.toISOString().split('T')[0],
-        price: minOffer ? parseFloat(minOffer.priceINR) : null
-      });
+      const d = new Date(Date.UTC(y, m - 1, dayNum + i, 0, 0, 0));
+      dates.push(d.toISOString().split('T')[0]);
     }
 
-    return calendar;
+    const startDate = new Date(Date.UTC(y, m - 1, dayNum, 0, 0, 0));
+    const endDate = new Date(Date.UTC(y, m - 1, dayNum + 7, 0, 0, 0));
+
+    const whereClause = {
+      active: true,
+      departureIata: { equals: criteria.from, mode: 'insensitive' },
+      arrivalIata: { equals: criteria.to, mode: 'insensitive' },
+      departureTime: {
+        gte: startDate,
+        lt: endDate
+      }
+    };
+
+    if (criteria.cabinClass) {
+      whereClause.cabinClass = { equals: criteria.cabinClass, mode: 'insensitive' };
+    }
+
+    const offers = await prisma.flightOffer.findMany({
+      where: whereClause,
+      select: {
+        departureTime: true,
+        priceINR: true
+      },
+      orderBy: {
+        priceINR: 'asc'
+      }
+    });
+
+    const minPriceByDate = new Map();
+    for (const offer of offers) {
+      const dateStr = offer.departureTime.toISOString().split('T')[0];
+      const price = parseFloat(offer.priceINR);
+      if (!minPriceByDate.has(dateStr) || price < minPriceByDate.get(dateStr)) {
+        minPriceByDate.set(dateStr, price);
+      }
+    }
+
+    return dates.map(dateStr => {
+      const price = minPriceByDate.get(dateStr) ?? null;
+      return {
+        date: dateStr,
+        price,
+        isLive: false,
+        source: 'Demo',
+        status: price !== null ? 'available' : 'no_flights'
+      };
+    });
   }
 }

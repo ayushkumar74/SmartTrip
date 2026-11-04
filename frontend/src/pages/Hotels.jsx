@@ -1,16 +1,33 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useSettings } from '../context/SettingsContext';
-import { Star, MapPin, Check, Search, ShieldCheck, Hotel, Calendar, Users, ChevronDown } from 'lucide-react';
+import { Star, MapPin, Check, Search, ShieldCheck, Hotel, Calendar, Users, ChevronDown, Sparkles } from 'lucide-react';
 import Button from '../components/ui/Button';
 import { hotelService } from '../services/hotel.service';
 import { placesService } from '../services/places.service';
 import { Loader2, AlertTriangle } from 'lucide-react';
 import WishlistButton from '../components/ui/WishlistButton';
 import { useWishlist } from '../hooks/useWishlist';
+import HotelImage from '../components/hotels/HotelImage';
 
 const todayIso = () => {
   const d = new Date();
+  const offset = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - offset * 60000);
+  return local.toISOString().slice(0, 10);
+};
+
+const tomorrowIso = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  const offset = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - offset * 60000);
+  return local.toISOString().slice(0, 10);
+};
+
+const dayAfterTomorrowIso = () => {
+  const d = new Date();
+  d.setDate(d.getDate() + 2);
   const offset = d.getTimezoneOffset();
   const local = new Date(d.getTime() - offset * 60000);
   return local.toISOString().slice(0, 10);
@@ -20,6 +37,18 @@ const isDateOnly = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+const FALLBACK_HOTEL_IMAGE = '/images/hotels/hotel_placeholder.svg';
+
+const getReviewDescriptor = (score) => {
+  const numeric = Number(score);
+  if (!numeric || numeric <= 0) return 'Guest Rating';
+  if (numeric >= 9.0) return 'Exceptional';
+  if (numeric >= 8.5) return 'Excellent';
+  if (numeric >= 8.0) return 'Very Good';
+  if (numeric >= 7.0) return 'Good';
+  return 'Pleasant';
 };
 
 export default function Hotels() {
@@ -36,10 +65,12 @@ export default function Hotels() {
   const initialChildren = parseInt(searchParams.get('children')) || 0;
   const initialRooms = parseInt(searchParams.get('rooms')) || 1;
 
+  const effectiveIn = initialIn || tomorrowIso();
+  const effectiveOut = initialOut || dayAfterTomorrowIso();
   const [dest, setDest] = useState(initialDest);
   const [selectedDestination, setSelectedDestination] = useState(initialDest ? { name: initialDest, id: null } : null);
-  const [checkIn, setCheckIn] = useState(initialIn);
-  const [checkOut, setCheckOut] = useState(initialOut);
+  const [checkIn, setCheckIn] = useState(effectiveIn);
+  const [checkOut, setCheckOut] = useState(effectiveOut);
   
   const [showHotelGuests, setShowHotelGuests] = useState(false);
   const [hotelAdults, setHotelAdults] = useState(initialAdults);
@@ -48,8 +79,8 @@ export default function Hotels() {
   
   const [searchQuery, setSearchQuery] = useState(initialDest);
   const [submittedSearch, setSubmittedSearch] = useState(
-    initialDest && isDateOnly(initialIn) && isDateOnly(initialOut) && initialOut > initialIn
-      ? { destination: initialDest, checkIn: initialIn, checkOut: initialOut, guests: initialAdults }
+    initialDest && isDateOnly(effectiveIn) && isDateOnly(effectiveOut) && effectiveOut > effectiveIn
+      ? { destination: initialDest, checkIn: effectiveIn, checkOut: effectiveOut, guests: initialAdults }
       : null
   );
   
@@ -62,7 +93,9 @@ export default function Hotels() {
   const [validationMsg, setValidationMsg] = useState('');
   const [destinationSuggestions, setDestinationSuggestions] = useState([]);
   const [destinationLoading, setDestinationLoading] = useState(false);
+  const [destinationError, setDestinationError] = useState('');
   const [showDestinationSuggestions, setShowDestinationSuggestions] = useState(false);
+  const [destinationHighlightedIndex, setDestinationHighlightedIndex] = useState(-1);
   const destinationTimer = useRef(null);
 
   useEffect(() => {
@@ -85,8 +118,8 @@ export default function Hotels() {
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const destination = params.get('search') || '';
-    const nextIn = params.get('in') || '';
-    const nextOut = params.get('out') || '';
+    const nextIn = params.get('in') || tomorrowIso();
+    const nextOut = params.get('out') || dayAfterTomorrowIso();
     const adults = parseInt(params.get('adults')) || 2;
     const validSearch = destination && isDateOnly(nextIn) && isDateOnly(nextOut) && nextOut > nextIn;
     setDest(destination);
@@ -126,6 +159,8 @@ export default function Hotels() {
     setSubmittedSearch(null);
     setHotels([]);
     setValidationMsg('');
+    setDestinationError('');
+    setDestinationHighlightedIndex(-1);
     if (destinationTimer.current) clearTimeout(destinationTimer.current);
     if (value.trim().length < 2) {
       setDestinationSuggestions([]);
@@ -133,15 +168,19 @@ export default function Hotels() {
       return;
     }
 
+    setShowDestinationSuggestions(true);
+    setDestinationLoading(true);
+
     destinationTimer.current = setTimeout(async () => {
-      setDestinationLoading(true);
+      setDestinationError('');
       try {
         const result = await placesService.searchPlaces(value.trim(), 'city');
         setDestinationSuggestions(Array.isArray(result?.results) ? result.results.slice(0, 6) : []);
         setShowDestinationSuggestions(true);
       } catch (err) {
         setDestinationSuggestions([]);
-        setShowDestinationSuggestions(false);
+        setDestinationError(err?.response?.data?.message || err?.message || 'Failed to search destinations');
+        setShowDestinationSuggestions(true);
       } finally {
         setDestinationLoading(false);
       }
@@ -153,14 +192,18 @@ export default function Hotels() {
     setSelectedDestination(suggestion);
     setDestinationSuggestions([]);
     setShowDestinationSuggestions(false);
+    setDestinationHighlightedIndex(-1);
     setValidationMsg('');
   };
 
   const handleSearch = () => {
-    if (!selectedDestination || dest.trim() !== selectedDestination.name) {
-      setValidationMsg('Select a destination from the suggestions');
+    console.log('[DEBUG handleSearch Hotels] dest:', dest, 'selectedDestination:', selectedDestination, 'checkIn:', checkIn, 'checkOut:', checkOut);
+    const cleanDest = dest.trim();
+    if (!cleanDest) {
+      setValidationMsg('Enter a destination or hotel name');
       return;
     }
+    const effectiveDest = selectedDestination?.name || cleanDest;
     if (!isDateOnly(checkIn)) {
       setValidationMsg('Select a check-in date');
       return;
@@ -175,9 +218,10 @@ export default function Hotels() {
     }
 
     setValidationMsg('');
-    setSearchQuery(dest);
-    setSubmittedSearch({ destination: dest.trim(), checkIn, checkOut, guests: hotelAdults });
-    let query = `/hotels?search=${encodeURIComponent(dest)}&in=${encodeURIComponent(checkIn)}&out=${encodeURIComponent(checkOut)}&adults=${hotelAdults}&children=${hotelChildren}&rooms=${hotelRooms}`;
+    setSelectedDestination(selectedDestination || { name: effectiveDest, id: null });
+    setSearchQuery(effectiveDest);
+    setSubmittedSearch({ destination: effectiveDest, checkIn, checkOut, guests: hotelAdults });
+    let query = `/hotels?search=${encodeURIComponent(effectiveDest)}&in=${encodeURIComponent(checkIn)}&out=${encodeURIComponent(checkOut)}&adults=${hotelAdults}&children=${hotelChildren}&rooms=${hotelRooms}`;
     navigate(query);
   };
 
@@ -203,53 +247,107 @@ export default function Hotels() {
     <div className="bg-slate-50 min-h-screen pb-20">
       
       {/* 1. Integrated Search Header */}
-      <div className="bg-white px-4 py-4 md:px-8 shadow-sm relative z-20 border-b border-slate-200">
+      <div className="bg-white px-4 py-4 md:px-6 shadow-sm relative z-20 border-b border-slate-200">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 shadow-inner">
           <div className="flex-2 flex items-center bg-white rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50 transition-colors border border-slate-200 relative">
             <Search className="w-5 h-5 text-slate-400 mr-2 shrink-0" />
             <input 
+              id="hotelDest"
+              aria-label="Destination or hotel name"
               type="text" 
               value={dest} 
               onChange={handleDestinationChange}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleSearch(); } }}
-              onFocus={() => { if (destinationSuggestions.length > 0) setShowDestinationSuggestions(true); }}
-              onBlur={() => setTimeout(() => setShowDestinationSuggestions(false), 180)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault();
+                  if (!showDestinationSuggestions) { setShowDestinationSuggestions(true); setDestinationHighlightedIndex(0); return; }
+                  setDestinationHighlightedIndex((prev) => (prev < destinationSuggestions.length - 1 ? prev + 1 : 0));
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  if (!showDestinationSuggestions) { setShowDestinationSuggestions(true); return; }
+                  setDestinationHighlightedIndex((prev) => (prev > 0 ? prev - 1 : destinationSuggestions.length - 1));
+                } else if (e.key === 'Enter') {
+                  e.preventDefault();
+                  if (showDestinationSuggestions && destinationSuggestions.length > 0) {
+                    const target = destinationHighlightedIndex >= 0
+                      ? destinationSuggestions[destinationHighlightedIndex]
+                      : (destinationSuggestions.find(s => s.name.toLowerCase() === dest.trim().toLowerCase()) || destinationSuggestions[0]);
+                    if (target) {
+                      selectDestination(target);
+                    }
+                  } else {
+                    handleSearch();
+                  }
+                } else if (e.key === 'Escape') {
+                  setShowDestinationSuggestions(false);
+                  setDestinationHighlightedIndex(-1);
+                }
+              }}
+              onFocus={() => {
+                if (dest.trim().length >= 2) {
+                  setShowDestinationSuggestions(true);
+                  if (destinationSuggestions.length === 0 && !destinationLoading) {
+                    handleDestinationChange({ target: { value: dest } });
+                  }
+                }
+              }}
+              onBlur={() => setTimeout(() => setShowDestinationSuggestions(false), 250)}
               placeholder="Destination or Hotel Name"
               className="bg-transparent border-none w-full text-slate-900 font-black text-sm p-0 outline-none focus:ring-0 uppercase" 
             />
             {destinationLoading && <Loader2 className="w-4 h-4 animate-spin text-slate-400" />}
-            {showDestinationSuggestions && destinationSuggestions.length > 0 && (
-              <div className="absolute z-50 left-0 right-0 top-full mt-2 bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
-                {destinationSuggestions.map((suggestion) => (
-                  <button
-                    key={suggestion.id}
-                    type="button"
-                    onMouseDown={(e) => { e.preventDefault(); selectDestination(suggestion); }}
-                    className="w-full text-left px-4 py-3 hover:bg-slate-100 border-b border-slate-200 last:border-0"
-                  >
-                    <div className="font-black text-slate-900 text-sm">{suggestion.name}</div>
-                    <div className="text-xs font-semibold text-slate-500">{suggestion.address}</div>
-                  </button>
-                ))}
+            {showDestinationSuggestions && (
+              <div data-testid="hotels-page-dest-dropdown" className="absolute z-50 left-0 right-0 top-full mt-2 bg-white border border-slate-200 rounded-lg shadow-xl overflow-hidden">
+                {destinationLoading ? (
+                  <div className="px-4 py-3 flex items-center gap-2 text-sm font-bold text-slate-600">
+                    <Loader2 className="w-4 h-4 animate-spin text-slate-400" /> Searching destinations…
+                  </div>
+                ) : destinationError ? (
+                  <div className="px-4 py-3 flex items-center gap-2 text-sm font-semibold text-red-500">
+                    <AlertTriangle className="w-4 h-4 shrink-0" /> {destinationError}
+                  </div>
+                ) : destinationSuggestions.length === 0 ? (
+                  <div className="px-4 py-3 text-sm font-semibold text-slate-500">No destinations found</div>
+                ) : (
+                  destinationSuggestions.map((suggestion, idx) => (
+                    <button
+                      key={suggestion.id || idx}
+                      type="button"
+                      data-testid={`hotels-page-dest-opt-${idx}`}
+                      onMouseEnter={() => setDestinationHighlightedIndex(idx)}
+                      onMouseDown={(e) => { e.preventDefault(); selectDestination(suggestion); }}
+                      className={`w-full text-left px-4 py-3 border-b border-slate-200 last:border-0 transition-colors ${
+                        idx === destinationHighlightedIndex ? 'bg-blue-50 text-blue-900 ring-1 ring-inset ring-blue-500/20' : 'hover:bg-slate-100'
+                      }`}
+                    >
+                      <div className="font-black text-slate-900 text-sm">{suggestion.name}</div>
+                      <div className="text-xs font-semibold text-slate-500">{suggestion.address}</div>
+                    </button>
+                  ))
+                )}
               </div>
             )}
           </div>
           <div className="flex-1 flex items-center bg-white rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50 transition-colors border border-slate-200">
+            <Calendar className="w-4 h-4 text-blue-600 mr-2 shrink-0" />
             <input 
               type="date" 
+              aria-label="Check-in date"
               min={todayIso()}
               value={checkIn} 
               onChange={handleCheckInChange} 
-              className="bg-transparent border-none w-full text-slate-900 font-bold text-sm p-0 outline-none focus:ring-0 uppercase" 
+              className="bg-transparent border-none w-full text-slate-900 font-bold text-sm p-0 outline-none focus:ring-0 uppercase cursor-pointer" 
             />
           </div>
           <div className="flex-1 flex items-center bg-white rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50 transition-colors border border-slate-200">
+            <Calendar className="w-4 h-4 text-blue-600 mr-2 shrink-0" />
             <input 
               type="date" 
+              aria-label="Check-out date"
               min={checkIn || todayIso()}
               value={checkOut} 
               onChange={handleCheckOutChange} 
-              className="bg-transparent border-none w-full text-slate-900 font-bold text-sm p-0 outline-none focus:ring-0 uppercase" 
+              className="bg-transparent border-none w-full text-slate-900 font-bold text-sm p-0 outline-none focus:ring-0 uppercase cursor-pointer" 
             />
           </div>
           <div className="flex-[1.2] flex items-center bg-white rounded-lg px-3 py-2 cursor-pointer hover:bg-slate-50 transition-colors border border-slate-200 relative" onClick={() => setShowHotelGuests(!showHotelGuests)}>
@@ -296,7 +394,7 @@ export default function Hotels() {
               </div>
             )}
           </div>
-          <button onClick={handleSearch} className="bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest text-xs px-6 py-2 rounded-lg transition-colors shadow">
+          <button id="searchHotelsBtn" onClick={handleSearch} className="bg-blue-600 hover:bg-blue-700 text-white font-black uppercase tracking-widest text-xs px-6 py-2 rounded-lg transition-colors shadow">
             Search
           </button>
         </div>
@@ -319,7 +417,7 @@ export default function Hotels() {
                     <h4 className="text-xs font-bold text-slate-900 uppercase tracking-widest">Price Range (Night)</h4>
                   </div>
                   <div className="text-sm font-bold text-slate-900 mb-2">Max: {formatCurrency(maxPrice, 'INR')}</div>
-                  <input type="range" min="500" max="50000" step="100" value={maxPrice} onChange={(e) => setMaxPrice(parseInt(e.target.value))} className="w-full accent-blue-600" />
+                  <input type="range" aria-label="Maximum price per night" min="500" max="50000" step="100" value={maxPrice} onChange={(e) => setMaxPrice(parseInt(e.target.value))} className="w-full accent-blue-600" />
                   <div className="flex justify-between text-xs font-semibold text-slate-500 mt-2">
                     <span>{formatCurrency(500, 'INR')}</span>
                     <span>{formatCurrency(50000, 'INR')}</span>
@@ -330,7 +428,7 @@ export default function Hotels() {
                   <div className="space-y-2">
                     {[5,4,3].map(star => (
                       <label key={star} className="flex items-center gap-3 cursor-pointer group">
-                        <input type="checkbox" checked={minStars === star} onChange={() => setMinStars(minStars === star ? 0 : star)} className="w-4 h-4 text-blue-600 rounded-sm border-slate-300" />
+                        <input type="checkbox" aria-label={`${star} stars and up`} checked={minStars === star} onChange={() => setMinStars(minStars === star ? 0 : star)} className="w-4 h-4 text-blue-600 rounded-sm border-slate-300" />
                         <span className="flex items-center text-sm font-semibold text-slate-700 group-hover:text-slate-900">
                           {star} <Star className="w-3 h-3 ml-1 fill-yellow-400 text-yellow-400" /> & up
                         </span>
@@ -347,9 +445,16 @@ export default function Hotels() {
             <div className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex justify-between items-center mb-4">
               <div>
                 <h2 className="text-xl font-black text-slate-900 tracking-tight">{submittedSearch ? `Properties in ${submittedSearch.destination}` : 'Search hotels'}</h2>
-                <p className="text-xs font-semibold text-slate-500 mt-0.5">{submittedSearch ? `${filteredHotels.length} properties found` : 'Choose a destination and stay dates, then search.'}</p>
+                <div className="flex items-center gap-2 mt-0.5">
+                  <p className="text-xs font-semibold text-slate-500">{submittedSearch ? `${filteredHotels.length} properties found` : 'Choose a destination and stay dates, then search.'}</p>
+                  {hotels.length > 0 && (
+                    <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                      Demo Catalog
+                    </span>
+                  )}
+                </div>
               </div>
-              <select className="text-xs font-bold uppercase tracking-widest bg-slate-50 border-none rounded px-3 py-2 cursor-pointer text-slate-700">
+              <select aria-label="Sort hotels by" className="text-xs font-bold uppercase tracking-widest bg-slate-50 border-none rounded px-3 py-2 cursor-pointer text-slate-700">
                 <option>Our Top Picks</option>
                 <option>Price (Low to High)</option>
                 <option>Rating (Highest)</option>
@@ -380,12 +485,42 @@ export default function Hotels() {
                   <p className="text-sm">{error}</p>
                 </div>
               ) : filteredHotels.length === 0 ? (
-                <div className="bg-white rounded-xl border border-slate-200 p-12 text-center shadow-sm">
-                  <Hotel className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-                  <h3 className="text-xl font-black text-slate-900 mb-2">No hotels found in {submittedSearch.destination} for these dates.</h3>
-                  <p className="text-slate-500 font-semibold mb-6">Try a different destination, date range, or filter.</p>
-                  <Button onClick={clearFilters} className="bg-blue-600 text-white uppercase tracking-widest text-xs px-6 py-3 rounded-full hover:bg-blue-700">
-                    Clear Filters
+                <div data-testid="hotel-empty-state" className="bg-white rounded-2xl border border-slate-200 p-8 md:p-12 text-center shadow-sm max-w-2xl mx-auto">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                    <Hotel className="w-7 h-7" />
+                  </div>
+                  <h3 className="text-xl font-black text-slate-900 mb-2">
+                    Demo inventory unavailable for &ldquo;{submittedSearch.destination}&rdquo;
+                  </h3>
+                  <p className="text-slate-600 text-sm leading-relaxed mb-6 max-w-lg mx-auto">
+                    SmartTrip is currently previewing a curated local hotel catalog. Live external Booking.com distribution partners are not connected in this demo environment, so real-time properties for this destination are not loaded.
+                  </p>
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6 text-left">
+                    <div className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                      Featured Demo Catalog Destinations
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {['New Delhi', 'Jaipur', 'Goa', 'Mumbai', 'Udaipur', 'Agra', 'Chennai'].map((city) => (
+                        <button
+                          key={city}
+                          type="button"
+                          onClick={() => {
+                            setDest(city);
+                            setSelectedDestination({ name: city, id: null });
+                            setSearchQuery(city);
+                            setSubmittedSearch({ destination: city, checkIn, checkOut, guests: hotelAdults });
+                            navigate(`/hotels?search=${encodeURIComponent(city)}&in=${encodeURIComponent(checkIn)}&out=${encodeURIComponent(checkOut)}&adults=${hotelAdults}&children=${hotelChildren}&rooms=${hotelRooms}`);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-blue-500 hover:bg-blue-50 text-xs font-bold text-slate-800 hover:text-blue-700 transition-colors cursor-pointer"
+                        >
+                          {city}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <Button onClick={clearFilters} className="bg-slate-800 text-white uppercase tracking-widest text-xs px-6 py-2.5 rounded-lg hover:bg-slate-900">
+                    Reset Search &amp; Filters
                   </Button>
                 </div>
               ) : filteredHotels.map(hotel => (
@@ -393,14 +528,17 @@ export default function Hotels() {
                   
                   {/* Left: Compact Property Image */}
                   <div className="w-full md:w-[210px] h-44 md:h-auto shrink-0 relative overflow-hidden cursor-pointer">
-                    <img 
-                      src={(hotel.images?.[0] || hotel.imageUrl)} 
-                      alt={hotel.name} 
+                    <HotelImage 
+                      src={hotel.images?.[0] || hotel.imageUrl} 
+                      alt={hotel.name}
+                      isVerified={hotel.isImageVerified}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
                     />
-                    <div className="absolute top-2 left-2 bg-slate-900/90 text-white px-2 py-1 rounded text-[10px] font-black uppercase tracking-widest shadow backdrop-blur-sm">
-                      {hotel.tag || 'Recommended'}
-                    </div>
+                    {hotel.tag && (
+                      <div className="absolute top-2 left-2 bg-slate-900/90 text-white px-2 py-1 rounded text-[10px] font-black uppercase tracking-widest shadow backdrop-blur-sm">
+                        {hotel.tag}
+                      </div>
+                    )}
                     <WishlistButton 
                       isWishlisted={isWishlisted('hotel', hotel.id)}
                       onToggle={() => toggleWishlist('hotel', hotel.id)}
@@ -411,15 +549,22 @@ export default function Hotels() {
                   {/* Middle: Details */}
                   <div className="flex-1 p-4 flex flex-col justify-between cursor-pointer border-r border-slate-200 min-w-0">
                     <div>
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <div className="flex">
-                          {[...Array(Math.floor(hotel.rating))].map((_, i) => (
+                          {[...Array(Math.floor(hotel.rating || 0))].map((_, i) => (
                             <Star key={i} className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
                           ))}
                         </div>
-                        <span className="bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded">
-                          {hotel.highlight || 'Top Rated'}
-                        </span>
+                        {(hotel.isDemo || hotel.provider === 'DATABASE' || hotel.id?.startsWith('db_')) && (
+                          <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 border border-slate-200/80 px-2 py-0.5 rounded tracking-wide">
+                            Demo inventory
+                          </span>
+                        )}
+                        {hotel.highlight && (
+                          <span className="bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded">
+                            {hotel.highlight}
+                          </span>
+                        )}
                       </div>
                       
                       <h3 className="font-black text-2xl text-slate-900 mb-1 group-hover:text-blue-600 transition-colors">
@@ -427,10 +572,14 @@ export default function Hotels() {
                       </h3>
                       
                       <div className="flex items-center text-xs font-semibold text-slate-500 mb-3 flex-wrap gap-1">
-                        <MapPin className="h-3.5 w-3.5 mr-1 text-slate-400" />
-                        <span className="text-blue-600 hover:underline truncate">{(hotel.address || hotel.location)}</span>
-                        <span className="mx-1">•</span>
-                        <span>{hotel.distance || '2 km from center'}</span>
+                        <MapPin className="h-3.5 w-3.5 mr-1 text-slate-400 shrink-0" />
+                        <span className="text-blue-600 hover:underline truncate">{hotel.address || hotel.location}</span>
+                        {(hotel.distance || hotel.distanceInfo) && (
+                          <>
+                            <span className="mx-1">•</span>
+                            <span>{hotel.distance || hotel.distanceInfo}</span>
+                          </>
+                        )}
                       </div>
                       
                       <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 mb-3">
@@ -446,15 +595,20 @@ export default function Hotels() {
                     </div>
                     
                     <div>
-                      {(hotel.cancellation ?? 'Free Cancellation').includes('Free') ? (
-                        <div className="flex items-center text-xs font-bold text-green-700">
-                          <ShieldCheck className="w-4 h-4 mr-1" /> {hotel.cancellation ?? 'Free Cancellation'}
-                        </div>
-                      ) : (
-                        <div className="text-xs font-bold text-slate-500">
-                          {hotel.cancellation}
-                        </div>
-                      )}
+                      {(() => {
+                        const policy = hotel.cancellation || hotel.rooms?.[0]?.cancellation;
+                        if (!policy) return null;
+                        const isFree = policy.toLowerCase().includes('free');
+                        return isFree ? (
+                          <div className="flex items-center text-xs font-bold text-green-700">
+                            <ShieldCheck className="w-4 h-4 mr-1 shrink-0" /> {policy}
+                          </div>
+                        ) : (
+                          <div className="text-xs font-bold text-slate-500">
+                            {policy}
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -462,12 +616,20 @@ export default function Hotels() {
                   <div className="w-full md:w-[210px] shrink-0 bg-slate-50 p-5 flex flex-col justify-between">
                     <div className="flex justify-end mb-4">
                       <div className="text-right mr-3">
-                        <div className="text-sm font-black text-slate-900">Excellent</div>
-                        <div className="text-[10px] font-semibold text-slate-500">{hotel.reviews || '342'} reviews</div>
+                        <div className="text-sm font-black text-slate-900">
+                          {getReviewDescriptor(hotel.reviewScore || hotel.rating)}
+                        </div>
+                        <div className="text-[10px] font-semibold text-slate-500">
+                          {(hotel.reviewCount || hotel.reviews) 
+                            ? `${Number(hotel.reviewCount || hotel.reviews).toLocaleString()} reviews`
+                            : 'Ratings unavailable'}
+                        </div>
                       </div>
-                      <div className="bg-blue-600 text-white font-black text-xl w-10 h-10 flex items-center justify-center rounded-lg rounded-tr-none shadow-sm">
-                        {hotel.rating}
-                      </div>
+                      {Boolean(hotel.reviewScore || hotel.rating) && (
+                        <div className="bg-blue-600 text-white font-black text-xl w-10 h-10 flex items-center justify-center rounded-lg rounded-tr-none shadow-sm">
+                          {hotel.reviewScore ? Number(hotel.reviewScore).toFixed(1) : hotel.rating}
+                        </div>
+                      )}
                     </div>
 
                     <div className="text-right mt-auto">
@@ -475,7 +637,7 @@ export default function Hotels() {
                         {formatMoney(getHotelPrice(hotel), hotel.rooms?.[0]?.currency || 'INR')}
                       </div>
                       <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">
-                        + Taxes & Fees / Night
+                        + Fees & Taxes at review
                       </div>
                       <Button onClick={() => navigate(`/hotels/${hotel.id}/rooms`, { state: { hotel, checkIn, checkOut, guests: `${hotelAdults + hotelChildren} Guests`, adults: hotelAdults, children: hotelChildren, rooms: hotelRooms, childAges: [] } })} className="w-full font-black rounded-lg text-xs py-3 uppercase tracking-widest shadow bg-blue-600 hover:bg-blue-700 text-white">
                         Select Room

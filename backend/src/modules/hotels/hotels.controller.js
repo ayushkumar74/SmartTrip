@@ -42,6 +42,8 @@ export const hotelController = {
         data: { hotel }
       });
     } catch (error) {
+      if (error.statusCode) return res.status(error.statusCode).json({ success: false, message: error.message });
+      if (error.message?.includes('not found')) return res.status(404).json({ success: false, message: 'Hotel not found' });
       next(error);
     }
   }

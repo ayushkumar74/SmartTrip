@@ -4,9 +4,10 @@ import { useAuth } from '../../context/AuthContext';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useSettings } from '../../context/SettingsContext';
 import { notificationService } from '../../services/notification.service';
+import BrandLogo from '../ui/BrandLogo';
 
 export default function TopHeader({ onMenuClick, isDashboard }) {
-  const { user, logout } = useAuth();
+  const { user, logout, openAuthModal } = useAuth();
   
   const [isSticky, setIsSticky] = useState(!isDashboard);
 
@@ -95,10 +96,10 @@ export default function TopHeader({ onMenuClick, isDashboard }) {
   const onLogout = async () => {
     try {
       await logout();
-      navigate('/login');
+      navigate('/dashboard');
       setOpen(false);
     } catch {
-      navigate('/login');
+      navigate('/dashboard');
     }
   };
 
@@ -113,22 +114,17 @@ export default function TopHeader({ onMenuClick, isDashboard }) {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-[64px] flex items-center justify-between">
       {/* Logo */}
       <div className="justify-self-start flex items-center">
-        <Link to="/dashboard" onClick={() => { if (!isHero) window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-center gap-2 shrink-0 group">
-          <div className={`p-1.5 rounded-lg transition-colors shadow-sm ${
-            isHero ? 'bg-white/20 group-hover:bg-white/30 backdrop-blur-sm' : 'bg-brand-600 group-hover:bg-brand-700'
-          }`}>
-            <Plane className={`h-4 w-4 ${isHero ? 'text-white' : 'text-white'}`} />
-          </div>
-          <span className={`text-lg font-black tracking-tight font-heading transition-colors ${
-            isHero ? 'text-white' : 'text-gray-900'
-          }`}>
-            Smart<span className={isHero ? 'text-white' : 'text-brand-600'}>Trip</span>
-          </span>
-        </Link>
+        <BrandLogo
+          variant={isHero ? 'hero' : 'default'}
+          to="/dashboard"
+          onClick={() => {
+            if (!isHero) window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
       </div>
 
       {/* Global Sticky Nav Items */}
-      <div className={`flex-1 flex justify-center overflow-x-auto no-scrollbar mx-4 transition-opacity duration-200 ${!isHero ? 'opacity-100 visible' : 'opacity-0 invisible hidden lg:block'}`}>
+      <div className={`flex-1 min-w-0 flex justify-center overflow-x-auto no-scrollbar mx-2 sm:mx-4 transition-opacity duration-200 ${!isHero ? 'opacity-100 visible' : 'opacity-0 invisible hidden lg:block'}`}>
         {!isHero && (
           <div className="flex gap-4 sm:gap-6">
             {navItems.map((item) => {
@@ -158,7 +154,7 @@ export default function TopHeader({ onMenuClick, isDashboard }) {
         {/* Wishlist link */}
         <Link
           to="/wishlists"
-          className={`hidden md:flex items-center gap-1.5 px-2 py-1.5 text-[14px] font-medium transition-colors ${
+          className={`hidden lg:flex items-center gap-1.5 px-2 py-1.5 text-[14px] font-medium transition-colors ${
             isHero ? 'text-white/90 hover:text-white' : 'text-gray-700 hover:text-brand-600'
           }`}
         >
@@ -169,7 +165,7 @@ export default function TopHeader({ onMenuClick, isDashboard }) {
         {/* My Trips link (desktop) */}
         <Link
           to="/my-trips"
-          className={`hidden md:flex items-center gap-1.5 px-2 py-1.5 text-[14px] font-medium transition-colors ${
+          className={`hidden lg:flex items-center gap-1.5 px-2 py-1.5 text-[14px] font-medium transition-colors ${
             isHero ? 'text-white/90 hover:text-white' : 'text-gray-700 hover:text-brand-600'
           }`}
         >
@@ -251,12 +247,13 @@ export default function TopHeader({ onMenuClick, isDashboard }) {
             )}
           </div>
         ) : (
-          <Link
-            to="/login"
+          <button
+            id="header-sign-in-btn"
+            onClick={() => openAuthModal({ reason: 'header' })}
             className="flex items-center gap-1.5 bg-brand-600 text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-brand-700 transition-colors shadow-sm"
           >
             Sign In
-          </Link>
+          </button>
         )}
 
         {/* Mobile menu button */}

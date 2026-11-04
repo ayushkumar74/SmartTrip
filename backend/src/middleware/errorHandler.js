@@ -10,8 +10,9 @@ export const errorHandler = (err, req, res, next) => {
   
   // Handle Zod Validation Errors
   if (err instanceof ZodError) {
-    const formattedErrors = err.errors.map((e) => ({
-      path: e.path.join('.'),
+    const list = Array.isArray(err.issues) ? err.issues : (Array.isArray(err.errors) ? err.errors : []);
+    const formattedErrors = list.map((e) => ({
+      path: Array.isArray(e.path) ? e.path.join('.') : String(e.path || ''),
       message: e.message,
     }));
     return sendError(res, 400, 'Validation Error', formattedErrors);

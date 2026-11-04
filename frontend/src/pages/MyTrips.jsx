@@ -51,7 +51,11 @@ export default function MyTrips() {
     const d = b.type === 'FLIGHT' ? b.flightBooking?.departureTime : b.hotelBooking?.checkIn;
     return d && new Date(d) >= now;
   });
-  const completed = bookings.filter(b => b.status === 'COMPLETED' || b.status === 'CANCELLED');
+  const completed = bookings.filter(b => {
+    if (b.status === 'COMPLETED' || b.status === 'CANCELLED') return true;
+    const d = b.type === 'FLIGHT' ? b.flightBooking?.departureTime : b.hotelBooking?.checkIn;
+    return Boolean(d && new Date(d) < now);
+  });
   const tabBookings = activeTab === 'upcoming' ? upcoming : completed;
 
   if (loading && tripsLoading) return (
@@ -242,7 +246,7 @@ export default function MyTrips() {
                 <div className="shrink-0 pr-4 flex items-center gap-3">
                   <div className="text-right hidden sm:block">
                     <div className="text-xs text-gray-400">Total</div>
-                    <div className="font-bold text-gray-900 text-sm">{formatCurrency(parseFloat(booking.totalAmount) || 0)}</div>
+                    <div className="font-bold text-gray-900 text-sm">{formatCurrency(parseFloat(booking.totalAmount) || 0, booking.currency)}</div>
                   </div>
                   <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-brand-500 transition-colors" />
                 </div>

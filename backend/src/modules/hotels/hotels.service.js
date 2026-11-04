@@ -12,7 +12,7 @@ if (process.env.BOOKING_API_KEY) {
   activeProvider = new BookingProvider(process.env.BOOKING_API_KEY);
 } else {
   console.log('⚠️ BOOKING_API_KEY not found. Falling back to Database Hotel Provider.');
-  activeProvider = new DatabaseHotelProvider();
+  activeProvider = databaseProvider;
 }
 
 export const hotelService = {

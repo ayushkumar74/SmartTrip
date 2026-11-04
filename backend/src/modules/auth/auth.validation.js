@@ -22,10 +22,11 @@ export const googleAuthSchema = z.object({
 
 export const otpRequestSchema = z.object({
   identifier: z.string().min(1, 'Email or phone is required').transform(val => val.toLowerCase()),
-  purpose: z.enum(['LOGIN']).default('LOGIN')
+  purpose: z.enum(['LOGIN', 'REGISTRATION']).default('LOGIN')
 });
 
 export const otpVerifySchema = z.object({
   identifier: z.string().min(1, 'Email or phone is required').transform(val => val.toLowerCase()),
-  otp: z.string().length(6, 'OTP must be exactly 6 digits')
+  otp: z.string().length(6, 'OTP must be exactly 6 digits'),
+  purpose: z.enum(['LOGIN', 'REGISTRATION']).default('LOGIN')
 });

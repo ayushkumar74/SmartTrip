@@ -45,6 +45,7 @@ router.post(
 );
 
 // Protected Routes
+router.post('/complete-profile', authenticate, authController.completeProfile);
 router.post('/logout', authenticate, authController.logoutUser);
 router.get('/me', authenticate, authController.getCurrentUser);
 

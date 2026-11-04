@@ -133,6 +133,9 @@ async function main() {
       hotelRecord = await prisma.hotel.update({
         where: { id: existing.id },
         data: {
+          address: hotel.address,
+          latitude: hotel.latitude,
+          longitude: hotel.longitude,
           starRating: hotel.starRating,
           reviewScore: hotel.reviewScore,
           reviewCount: hotel.reviewCount,
@@ -149,13 +152,20 @@ async function main() {
       hotelCount++;
     }
 
-    // Seed rooms for this hotel (skip if already exist)
+    // Seed rooms for this hotel (update if existing, create if new)
     if (rooms && rooms.length > 0) {
       for (const room of rooms) {
         const existingRoom = await prisma.room.findFirst({
           where: { hotelId: hotelRecord.id, name: room.name },
         });
-        if (!existingRoom) {
+        if (existingRoom) {
+          await prisma.room.update({
+            where: { id: existingRoom.id },
+            data: {
+              pricePerNightINR: room.pricePerNightINR,
+            },
+          });
+        } else {
           await prisma.room.create({
             data: { hotelId: hotelRecord.id, ...room },
           });
@@ -164,7 +174,7 @@ async function main() {
       }
     }
   }
-  console.log(`   ✅ ${hotelCount} hotels created/updated, ${roomCount} rooms created.\n`);
+  console.log(`   ✅ ${hotelCount} hotels created/updated, ${roomCount} new rooms created.\n`);
 
   // ── 5. HOLIDAY PACKAGES + ITINERARY ────────────────────────────────────
   console.log(`📦 Seeding ${PACKAGES_DATA.length} holiday packages...`);

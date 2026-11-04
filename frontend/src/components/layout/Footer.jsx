@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plane, Mail, Phone, Share2, Camera, Link2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import BrandLogo from '../ui/BrandLogo';
 
 export default function Footer() {
   return (
@@ -10,14 +11,7 @@ export default function Footer() {
 
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
-            <Link to="/dashboard" className="inline-flex items-center gap-1.5 group mb-3">
-              <div className="bg-brand-600 p-1 rounded-md group-hover:bg-brand-700 transition-colors">
-                <Plane className="h-3.5 w-3.5 text-white" />
-              </div>
-              <span className="text-base font-black tracking-tight text-gray-900">
-                Smart<span className="text-brand-600">Trip</span>
-              </span>
-            </Link>
+            <BrandLogo size="sm" to="/dashboard" className="mb-3" />
             <p className="text-xs text-gray-500 leading-relaxed max-w-[180px]">
               Plan, book and explore the world with confidence.
             </p>
@@ -124,9 +118,6 @@ export default function Footer() {
         <div className="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-[11px] text-gray-400">
             © {new Date().getFullYear()} SmartTrip. All rights reserved.
-          </p>
-          <p className="text-[11px] text-gray-400">
-            Made with ❤️ for travelers worldwide
           </p>
         </div>
       </div>

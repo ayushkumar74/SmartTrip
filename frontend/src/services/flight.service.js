@@ -14,27 +14,43 @@ const normalizeCabinClass = (value) => {
   return aliases[normalized] || normalized || 'ECONOMY';
 };
 
+// In-flight request deduplication map to prevent redundant concurrent network calls
+const inFlightRequests = new Map();
+
+function executeDeduplicated(key, fetcher, signal) {
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException('Aborted', 'AbortError'));
+  }
+
+  let inFlight = inFlightRequests.get(key);
+  if (!inFlight) {
+    inFlight = fetcher().finally(() => {
+      inFlightRequests.delete(key);
+    });
+    inFlightRequests.set(key, inFlight);
+  }
+
+  if (!signal) {
+    return inFlight;
+  }
+
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(new DOMException('Aborted', 'AbortError'));
+    signal.addEventListener('abort', onAbort, { once: true });
+    inFlight
+      .then(resolve, reject)
+      .finally(() => {
+        signal.removeEventListener('abort', onAbort);
+      });
+  });
+}
+
 export const flightService = {
   /**
    * Search flights using the SmartTrip backend.
-   *
-   * Supported criteria:
-   * {
-   *   from,
-   *   to,
-   *   date,
-   *   returnDate,
-   *   cabinClass / class,
-   *   adults,
-   *   passengers,
-   *   children,
-   *   infants,
-   *   childAges,
-   *   sortBy,
-   *   sortOrder
-   * }
+   * Deduplicates identical in-flight requests.
    */
-  searchFlights: async (criteria = {}) => {
+  searchFlights: async (criteria = {}, requestOptions = {}) => {
     const params = new URLSearchParams();
 
     if (criteria.from) {
@@ -93,23 +109,32 @@ export const flightService = {
       params.append('sortOrder', criteria.sortOrder);
     }
 
-    const response = await api.get(
-      `/flights/search?${params.toString()}`
-    );
+    if (criteria.source) {
+      params.append('source', criteria.source);
+    }
 
-    return response.data;
+    const requestKey = `search_${params.toString()}`;
+    return executeDeduplicated(
+      requestKey,
+      async () => {
+        const response = await api.get(`/flights/search?${params.toString()}`);
+        return response.data;
+      },
+      requestOptions.signal
+    );
   },
 
   /**
    * Get authoritative flight details from backend.
    */
-  getFlightDetails: async (flightId) => {
+  getFlightDetails: async (flightId, requestOptions = {}) => {
     if (!flightId) {
       throw new Error('Flight ID is required');
     }
 
     const response = await api.get(
-      `/flights/${encodeURIComponent(flightId)}`
+      `/flights/${encodeURIComponent(flightId)}`,
+      requestOptions
     );
 
     return response.data;
@@ -117,8 +142,9 @@ export const flightService = {
 
   /**
    * Get 7-day fare calendar for a route.
+   * Deduplicates identical in-flight calendar requests.
    */
-  getFareCalendar: async (criteria = {}) => {
+  getFareCalendar: async (criteria = {}, requestOptions = {}) => {
     const params = new URLSearchParams();
 
     if (criteria.from) {
@@ -152,10 +178,18 @@ export const flightService = {
       );
     }
 
-    const response = await api.get(
-      `/flights/fare-calendar?${params.toString()}`
-    );
+      if (criteria.source) {
+        params.append('source', criteria.source);
+      }
 
-    return response.data;
+    const requestKey = `cal_${params.toString()}`;
+    return executeDeduplicated(
+      requestKey,
+      async () => {
+        const response = await api.get(`/flights/fare-calendar?${params.toString()}`);
+        return response.data;
+      },
+      requestOptions.signal
+    );
   },
 };

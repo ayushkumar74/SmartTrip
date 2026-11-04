@@ -2,10 +2,12 @@ import prisma from '../../config/prisma.js';
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
 import { createNotification } from '../notifications/notifications.service.js';
+import { sendBookingConfirmationEmail } from '../../services/email.service.js';
 
 // ── Razorpay setup (lazy init — backend starts normally if keys absent) ────────
 const RAZORPAY_KEY_ID     = process.env.RAZORPAY_KEY_ID     || null;
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || null;
+const RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || null;
 const RAZORPAY_AVAILABLE  = !!(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);
 
 let _razorpayInstance = null;
@@ -155,11 +157,11 @@ export const paymentService = {
         error.statusCode = 404;
         throw error;
       }
+      if (booking.status === 'CANCELLED') throw new Error('Cannot verify payment for a cancelled booking');
       const payment = await tx.payment.findFirst({ where: { bookingId }, orderBy: { createdAt: 'desc' } });
       if (!payment) throw new Error('No payment record found for this booking');
       if (payment.status === 'COMPLETED' || payment.status === 'REFUNDED') return { payment, booking };
       if (payment.status !== 'PENDING') throw new Error('Payment is not eligible for verification');
-      if (booking.status === 'CANCELLED') throw new Error('Cannot verify payment for a cancelled booking');
       if (booking.status === 'CONFIRMED') throw new Error('Booking is already confirmed');
 
       if (RAZORPAY_AVAILABLE && RAZORPAY_KEY_SECRET) {
@@ -196,8 +198,41 @@ export const paymentService = {
         title: 'Payment Successful',
         message: `Payment completed for booking ${result.booking.bookingReference}.`,
       });
+
+      // Deliver booking confirmation to account owner
+      const accountOwner = await prisma.user.findUnique({ where: { id: userId } });
+      if (accountOwner?.email) {
+        sendBookingConfirmationEmail({
+          to: accountOwner.email,
+          recipientName: accountOwner.name,
+          bookingReference: result.booking.bookingReference,
+          bookingType: result.booking.type,
+          totalAmount: result.booking.totalAmount,
+          currency: result.booking.currency,
+        }).catch((err) => console.warn('[Email Confirmation Owner Error]:', err.message));
+      }
+
+      // If flight passenger has a separate email, send ticket confirmation to passenger
+      const firstPassenger = await prisma.passenger.findFirst({
+        where: { bookingId },
+        orderBy: { id: 'asc' },
+      });
+      if (
+        firstPassenger?.email &&
+        accountOwner?.email &&
+        firstPassenger.email.toLowerCase().trim() !== accountOwner.email.toLowerCase().trim()
+      ) {
+        sendBookingConfirmationEmail({
+          to: firstPassenger.email,
+          recipientName: `${firstPassenger.firstName} ${firstPassenger.lastName}`,
+          bookingReference: result.booking.bookingReference,
+          bookingType: result.booking.type,
+          totalAmount: result.booking.totalAmount,
+          currency: result.booking.currency,
+        }).catch((err) => console.warn('[Email Confirmation Passenger Error]:', err.message));
+      }
     } catch (error) {
-      console.error('[Notification Error]:', error.message);
+      console.error('[Notification/Email Error]:', error.message);
     }
     return updatedPayment;
   },
@@ -343,5 +378,130 @@ export const paymentService = {
       },
       orderBy: { createdAt: 'desc' },
     });
+  },
+
+  // ── Webhook ──────────────────────────────────────────────────────────────────
+
+  /**
+   * Handle Razorpay Webhook Events
+   */
+  async handleWebhook(rawBody, signature, eventData) {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || RAZORPAY_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      console.warn('⚠️ Webhook received but RAZORPAY_WEBHOOK_SECRET is not configured');
+      return { handled: false, message: 'Webhook secret not configured' };
+    }
+
+    // Verify signature using timingSafeEqual to prevent timing attacks
+    const expectedSignature = crypto
+      .createHmac('sha256', webhookSecret)
+      .update(rawBody)
+      .digest('hex');
+      
+    const expectedBuffer = Buffer.from(expectedSignature, 'utf8');
+    const signatureBuffer = Buffer.from(typeof signature === 'string' ? signature : '', 'utf8');
+
+    if (expectedBuffer.length !== signatureBuffer.length || !crypto.timingSafeEqual(expectedBuffer, signatureBuffer)) {
+      throw new Error('Invalid webhook signature');
+    }
+
+    const { event, payload } = eventData || {};
+    
+    // We only care about order.paid for now
+    if (event === 'order.paid') {
+      const order = payload?.order?.entity;
+      const paymentData = payload?.payment?.entity;
+      
+      if (!order || !paymentData) return { handled: false, message: 'Missing order or payment data' };
+
+      const razorpayOrderId = order.id;
+      const razorpayPaymentId = paymentData.id;
+
+      // Find the pending payment for this order
+      const payment = await prisma.payment.findFirst({
+        where: { 
+          OR: [
+            { razorpayOrderId: razorpayOrderId },
+            { transactionId: razorpayOrderId }
+          ]
+        }
+      });
+
+      if (!payment) {
+        console.warn(`[Webhook] Payment not found for order ${razorpayOrderId}`);
+        return { handled: false, message: 'Payment record not found' };
+      }
+
+      if (payment.status === 'COMPLETED') {
+        // Idempotency: Already processed
+        return { handled: true, message: 'Already processed' };
+      }
+      
+      const bookingId = payment.bookingId;
+
+      const result = await prisma.$transaction(async (tx) => {
+        await paymentLock(tx, bookingId);
+        
+        const currentPayment = await tx.payment.findUnique({ where: { id: payment.id } });
+        if (currentPayment.status === 'COMPLETED') {
+          return { success: true, alreadyProcessed: true };
+        }
+
+        const currentBooking = await tx.booking.findUnique({ where: { id: bookingId } });
+        if (!currentBooking) {
+          throw new Error('Booking not found');
+        }
+
+        if (currentBooking.status === 'CANCELLED') {
+          // Booking was cancelled before payment was captured; record payment for ledger/refund but do NOT resurrect booking
+          await tx.payment.update({
+            where: { id: payment.id },
+            data: {
+              status: 'COMPLETED',
+              razorpayPaymentId: razorpayPaymentId,
+              refundStatus: 'PENDING',
+              refundError: 'Payment received after booking cancellation; requires refund processing',
+            }
+          });
+          return { success: true, alreadyProcessed: false, cancelled: true, booking: currentBooking };
+        }
+
+        await tx.payment.update({
+          where: { id: payment.id },
+          data: {
+            status: 'COMPLETED',
+            razorpayPaymentId: razorpayPaymentId
+          }
+        });
+
+        const updatedBooking = await tx.booking.update({
+          where: { id: bookingId },
+          data: { status: 'CONFIRMED' }
+        });
+
+        return { success: true, alreadyProcessed: false, cancelled: false, booking: updatedBooking };
+      });
+
+      if (result.success && !result.alreadyProcessed && !result.cancelled && result.booking) {
+        try {
+          await createNotification({
+            userId: result.booking.userId,
+            type: 'PAYMENT_COMPLETED',
+            title: 'Payment Confirmed',
+            message: `Payment confirmed for booking ${result.booking.bookingReference}.`,
+          });
+        } catch (error) {
+          console.error('[Notification Error via Webhook]:', error.message);
+        }
+      }
+
+      if (result.cancelled) {
+        return { handled: true, message: 'Payment recorded for cancelled booking' };
+      }
+
+      return { handled: true, message: 'Payment and booking confirmed via webhook' };
+    }
+
+    return { handled: true, message: 'Event ignored' };
   },
 };

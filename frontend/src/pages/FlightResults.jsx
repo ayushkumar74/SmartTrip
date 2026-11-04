@@ -1,8 +1,9 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { flightService } from '../services/flight.service';
+import { placesService } from '../services/places.service';
 import Button from '../components/ui/Button';
-import { Plane, Loader2, X, ChevronRight, Check } from 'lucide-react';
+import { Plane, Loader2, X, ChevronRight, ChevronLeft, Check, AlertTriangle, Calendar, Users } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import AirportAutocomplete from '../components/flights/AirportAutocomplete';
 import AirlineLogo from '../components/flights/AirlineLogo';
@@ -13,73 +14,260 @@ const todayIso = () => {
   return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
 };
 
+const addDaysIso = (dateStr, days) => {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days, 12, 0, 0));
+  return dt.toISOString().slice(0, 10);
+};
+
+const formatDateParts = (dateStr) => {
+  if (!dateStr) return { weekday: '', dayMonth: '' };
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const weekday = dt.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+  const dayMonth = `${dt.getUTCDate()} ${dt.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' })}`;
+  return { weekday, dayMonth };
+};
+
+// In-memory module cache to persist calendar prices across booking navigation and tab returns
+const globalCalendarCache = new Map();
+
 // Subcomponent: 7-Day Fare Calendar
-function FareCalendar({ criteria, activeDate, onDateSelect }) {
+function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, activeDateSource, searchLoading, searchError, onDateSelect, onNavigateLeft, onNavigateRight, canNavigateLeft }) {
   const { formatMoney } = useSettings();
-  const [calendar, setCalendar] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const routeKey = criteria.from && criteria.to
+    ? `${criteria.from.toUpperCase()}_${criteria.to.toUpperCase()}_${criteria.adults || 1}_${criteria.class || 'Economy'}_${criteria.source || 'auto'}`
+    : '';
+
+  const [calendarMap, setCalendarMap] = useState(() => {
+    return routeKey && globalCalendarCache.has(routeKey)
+      ? { ...globalCalendarCache.get(routeKey) }
+      : {};
+  });
+  const [calendarSource, setCalendarSource] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [calendarError, setCalendarError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+
+  // Sync calendarMap when routeKey changes to prevent displaying stale route prices
+  useEffect(() => {
+    if (routeKey && globalCalendarCache.has(routeKey)) {
+      setCalendarMap({ ...globalCalendarCache.get(routeKey) });
+    } else {
+      setCalendarMap({});
+    }
+  }, [routeKey]);
+
+  // Sync activeDatePrice into calendarMap and global cache as soon as it resolves
+  useEffect(() => {
+    if (activeDate && activeDatePrice && activeDateSource && routeKey) {
+      setCalendarMap((prev) => {
+        if (prev[activeDate]?.price === activeDatePrice) return prev;
+        const updated = {
+          ...prev,
+          [activeDate]: {
+            ...(prev[activeDate] || {}),
+            date: activeDate,
+            price: activeDatePrice,
+            status: 'available',
+            isLive: activeDateSource === 'Live',
+            source: activeDateSource
+          }
+        };
+        globalCalendarCache.set(routeKey, updated);
+        return updated;
+      });
+    }
+  }, [activeDate, activeDatePrice, activeDateSource, routeKey]);
+
+  // Compute 7 visible dates strictly from windowStartDate
+  const dateList = useMemo(() => {
+    if (!windowStartDate) return [];
+    return Array.from({ length: 7 }, (_, i) => addDaysIso(windowStartDate, i));
+  }, [windowStartDate]);
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+
     const fetchCalendar = async () => {
-      if (!criteria.from || !criteria.to || !criteria.date) return;
+      if (!criteria.from || !criteria.to || !windowStartDate) return;
+
+      const cachedCalendar = routeKey ? globalCalendarCache.get(routeKey) : null;
+      const hasCompleteCachedWindow = dateList.length === 7 && dateList.every((date) => cachedCalendar?.[date] !== undefined);
+      if (hasCompleteCachedWindow) {
+        setCalendarMap({ ...cachedCalendar });
+        setCalendarSource(cachedCalendar[dateList[0]]?.source || null);
+        setCalendarError(false);
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
+      setCalendarError(false);
       try {
-        const res = await flightService.getFareCalendar(criteria);
-        if (active && res && res.data && res.data.calendar) {
-          setCalendar(res.data.calendar);
+        const res = await flightService.getFareCalendar(
+          {
+            from: criteria.from,
+            to: criteria.to,
+            date: windowStartDate,
+            adults: criteria.adults,
+            class: criteria.class,
+            source: criteria.source,
+          },
+          { signal: controller.signal }
+        );
+
+        if (active && res && res.data && Array.isArray(res.data.calendar)) {
+          const newEntries = {};
+          for (const item of res.data.calendar) {
+            newEntries[item.date] = {
+              price: item.price,
+              isLive: item.isLive,
+              source: item.source,
+              status: item.status || (typeof item.price === 'number' && item.price > 0 ? 'available' : 'no_flights'),
+            };
+          }
+          setCalendarMap((prev) => {
+            const merged = { ...prev, ...newEntries };
+            if (routeKey) globalCalendarCache.set(routeKey, merged);
+            return merged;
+          });
+          setCalendarSource(res.data.source || (res.data.isLive ? 'Live' : 'Demo'));
         }
       } catch (err) {
-        console.error('Fare calendar error:', err);
+        if (controller.signal.aborted) return;
+        console.error('[FareCalendar] Error fetching calendar:', err);
+        if (active) {
+          setCalendarError(true);
+        }
       } finally {
         if (active) setLoading(false);
       }
     };
+
     fetchCalendar();
-    return () => { active = false; };
-  }, [criteria.from, criteria.to, criteria.date]);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [criteria.from, criteria.to, windowStartDate, criteria.adults, criteria.class, criteria.source, retryKey, dateList, routeKey]);
 
-  if (loading) {
-    return (
-      <div className="bg-surface border-b border-theme-border flex items-center justify-center p-4">
-        <Loader2 className="w-5 h-5 animate-spin text-accent" />
-      </div>
-    );
-  }
-
-  if (calendar.length === 0) return null;
+  if (dateList.length === 0) return null;
 
   return (
-    <div className="bg-surface border-b border-theme-border overflow-x-auto no-scrollbar py-2">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2">
-        {calendar.map((item, idx) => {
-          const isSelected = item.date === activeDate;
-          const isPast = item.date < todayIso();
-          
-          return (
-            <button
-              key={item.date}
-              disabled={isPast || !item.price}
-              onClick={() => onDateSelect(item.date)}
-              className={`flex-1 min-w-[90px] py-2 px-3 rounded-xl border flex flex-col items-center transition-all ${
-                isSelected 
-                  ? 'bg-brand-50 border-brand-500 shadow-[0_0_0_1px_rgba(37,99,235,1)] dark:bg-brand-900/30 dark:border-brand-400' 
-                  : isPast 
-                    ? 'border-transparent opacity-30 cursor-not-allowed' 
-                    : !item.price 
-                      ? 'border-transparent opacity-50 cursor-not-allowed'
-                      : 'border-theme-border hover:border-brand-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              <div className={`text-xs font-bold mb-1 ${isSelected ? 'text-brand-700 dark:text-brand-300' : 'text-secondary'}`}>
-                {new Date(item.date).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
-              </div>
-              <div className={`text-sm font-black ${isSelected ? 'text-brand-700 dark:text-brand-300' : item.price ? 'text-primary' : 'text-muted'}`}>
-                {item.price ? formatMoney(item.price, 'INR') : '—'}
-              </div>
-            </button>
-          );
-        })}
+    <div className="bg-surface border-b border-theme-border py-2.5 shadow-sm transition-colors">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1.5 sm:gap-2">
+        {/* Left Arrow Button */}
+        <button
+          type="button"
+          disabled={!canNavigateLeft}
+          onClick={onNavigateLeft}
+          aria-label="Previous day"
+          title={canNavigateLeft ? 'Previous day' : 'Cannot navigate to past dates'}
+          className="p-1.5 sm:p-2 rounded-xl border border-theme-border bg-page hover:bg-elevated hover:border-brand-400 disabled:opacity-25 disabled:cursor-not-allowed transition-all shrink-0 text-primary shadow-xs"
+        >
+          <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+
+        {/* 7-Date Strip */}
+        <div className="flex-1 grid grid-cols-7 gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+          {dateList.map((dateStr) => {
+            const isSelected = dateStr === activeDate;
+            const isPast = dateStr < todayIso();
+            const { weekday, dayMonth } = formatDateParts(dateStr);
+
+            const entry = calendarMap[dateStr];
+
+            // Selected date uses authoritative lowest price from current results if available (unless search errored)
+            const isSelectedDateError = isSelected && Boolean(searchError);
+            const isSelectedDatePending = isSelected && !searchError && (
+              searchLoading || (loading && entry === undefined && activeDatePrice == null)
+            );
+            const price = isSelectedDatePending
+              ? null
+              : isSelected
+                ? (isSelectedDateError ? null : (activeDatePrice !== undefined && activeDatePrice !== null ? activeDatePrice : entry?.price))
+                : entry?.price;
+
+            const isPending = isSelectedDatePending || (loading && !isSelected && entry === undefined);
+            const isError = entry?.status === 'error' || isSelectedDateError || (calendarError && entry === undefined);
+            const isDemo = entry?.source === 'Demo' || (!entry?.isLive && calendarSource === 'Demo');
+
+            return (
+              <button
+                key={dateStr}
+                type="button"
+                disabled={isPast}
+                onClick={() => onDateSelect(dateStr)}
+                className={`py-2 px-1 sm:px-2 rounded-xl border flex flex-col items-center justify-center transition-all min-w-[65px] sm:min-w-0 select-none ${
+                  isSelected
+                    ? 'bg-brand-50 border-brand-500 shadow-md ring-2 ring-brand-500/25 dark:bg-brand-950/40 dark:border-brand-400'
+                    : isPast
+                      ? 'border-transparent opacity-30 cursor-not-allowed bg-transparent'
+                      : price === null
+                        ? 'border-theme-border/70 hover:border-brand-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 bg-page'
+                        : 'border-theme-border hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:shadow-xs bg-page'
+                }`}
+              >
+                {/* Date & Weekday */}
+                <div className={`text-[10px] sm:text-xs font-black uppercase tracking-wider mb-0.5 sm:mb-1 ${
+                  isSelected ? 'text-brand-700 dark:text-brand-300' : 'text-secondary'
+                }`}>
+                  <span>{weekday}</span>, <span>{dayMonth}</span>
+                </div>
+
+                {/* Price / Status */}
+                <div className={`text-xs sm:text-sm font-black flex items-center justify-center gap-1 h-5 sm:h-6 min-w-0 transition-opacity duration-300 ${
+                  isSelected
+                    ? 'text-brand-700 dark:text-brand-300'
+                    : typeof price === 'number' && price > 0
+                      ? 'text-primary'
+                      : 'text-muted'
+                }`}>
+                  {isPending ? (
+                    <span className="inline-block w-10 sm:w-14 h-3.5 sm:h-4 bg-slate-200/80 dark:bg-slate-700/80 rounded animate-pulse" />
+                  ) : isError ? (
+                    <span className="text-[10px] sm:text-[11px] font-bold text-amber-600 dark:text-amber-400">Unavailable</span>
+                  ) : typeof price === 'number' && price > 0 ? (
+                    <div className="flex items-center gap-1 animate-fade-in">
+                      <span>{formatMoney(price, 'INR')}</span>
+                      {isDemo && !isSelected && (
+                        <span className="text-[8px] font-extrabold uppercase px-1 py-0.2 bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded">
+                          Demo
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-[10px] sm:text-[11px] font-semibold text-muted">No flights</span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right Arrow Button */}
+        <button
+          type="button"
+          onClick={onNavigateRight}
+          aria-label="Next day"
+          title="Next day"
+          className="p-1.5 sm:p-2 rounded-xl border border-theme-border bg-page hover:bg-elevated hover:border-brand-400 transition-all shrink-0 text-primary shadow-xs"
+        >
+          <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+        </button>
+
+        {calendarError && (
+          <button
+            type="button"
+            onClick={() => setRetryKey((k) => k + 1)}
+            className="text-[11px] font-bold text-brand-600 hover:text-brand-700 underline shrink-0 px-2"
+          >
+            Retry
+          </button>
+        )}
       </div>
     </div>
   );
@@ -93,19 +281,37 @@ function ViewFaresModal({ flight, onClose, onBook }) {
   const [visible, setVisible] = useState(false);
   useEffect(() => { setVisible(true); }, []);
 
-  const fareOptions = flight.fareOptions || [
-    // Fallback just in case
-    { id: 'regular', name: 'Regular', price: flight.price, cabinBaggage: flight.cabinBaggageKg ? `${flight.cabinBaggageKg}kg` : 'Check Airline', checkInBaggage: flight.checkInBaggageKg ? `${flight.checkInBaggageKg}kg` : 'Check Airline', cancellationFee: 'Check rules', dateChangeFee: 'Check rules' }
+  const rawFareOptions = flight.fareOptions || [
+    { id: 'standard', name: 'Standard', price: flight.price, cabinBaggage: flight.cabinBaggageKg ? `${flight.cabinBaggageKg}kg` : '7kg', checkInBaggage: flight.checkInBaggageKg ? `${flight.checkInBaggageKg}kg` : '15kg', cancellationFee: 'Check rules', dateChangeFee: 'Check rules' }
   ];
+
+  // Strictly maximum THREE genuine fare choices per product requirement
+  const fareOptions = rawFareOptions.slice(0, 3);
+
+  const modalWidthClass = fareOptions.length === 1 ? 'max-w-md' : fareOptions.length === 2 ? 'max-w-2xl' : 'max-w-4xl';
+  const gridClass = fareOptions.length === 1 ? 'grid-cols-1 max-w-sm mx-auto' : fareOptions.length === 2 ? 'grid-cols-1 md:grid-cols-2 max-w-xl mx-auto' : 'grid-cols-1 md:grid-cols-3';
 
   return (
     <div className={`fixed inset-0 z-[999] bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 transition-all duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}>
-      <div className={`w-full max-w-4xl bg-surface/95 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-t-2xl sm:rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden flex flex-col max-h-[90vh] transition-all duration-300 transform ${visible ? 'translate-y-0 scale-100' : 'translate-y-12 sm:translate-y-8 scale-95'}`}>
+      <div className={`w-full ${modalWidthClass} bg-surface/95 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-t-2xl sm:rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden flex flex-col max-h-[90vh] transition-all duration-300 transform ${visible ? 'translate-y-0 scale-100' : 'translate-y-12 sm:translate-y-8 scale-95'}`}>
         
         {/* Header */}
         <div className="p-4 sm:p-6 border-b border-theme-border flex justify-between items-center bg-white/50 dark:bg-slate-900/50">
           <div>
-            <h2 className="text-xl font-black text-primary">Select a Fare</h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-xl font-black text-primary">Select a Fare</h2>
+              {flight.source === 'Live' ? (
+                <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  Live GDS
+                </span>
+              ) : (
+                <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  Demo Flight • Test Pricing
+                </span>
+              )}
+            </div>
             <div className="text-sm font-semibold text-secondary mt-1 flex items-center gap-2">
               <AirlineLogo logoUrl={flight.airlineLogoUrl} airlineCode={flight.airlineCode} airlineName={flight.airline} className="w-5 h-5" />
               <span>{flight.departureAirport} → {flight.arrivalAirport}</span>
@@ -116,10 +322,18 @@ function ViewFaresModal({ flight, onClose, onBook }) {
           <button onClick={onClose} className="p-2 hover:bg-elevated rounded-full transition-colors text-secondary"><X className="w-6 h-6" /></button>
         </div>
 
+        {/* Demo Flight Notice */}
+        {flight.source !== 'Live' && (
+          <div className="bg-amber-500/10 border-b border-amber-500/25 px-4 sm:px-6 py-2.5 text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+            <span className="shrink-0 font-black uppercase tracking-wider text-[10px] bg-amber-500/20 px-1.5 py-0.5 rounded">Notice</span>
+            <span>Simulated demo inventory. Fares and rules are for test evaluation only and not bookable on live GDS.</span>
+          </div>
+        )}
+
         {/* Fare Options */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-surface">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {fareOptions.map((fare, idx) => (
+          <div className={`grid gap-4 ${gridClass}`}>
+            {fareOptions.map((fare) => (
               <div key={fare.id} className="border border-theme-border hover:border-brand-500 hover:shadow-lg rounded-xl flex flex-col transition-all cursor-pointer group bg-page" onClick={() => onBook(flight, fare)}>
                 <div className="p-5 border-b border-theme-border bg-slate-50 dark:bg-slate-900/30 rounded-t-xl">
                   <div className="text-lg font-black text-primary mb-1 uppercase tracking-wider">{fare.name}</div>
@@ -158,7 +372,17 @@ function ViewFaresModal({ flight, onClose, onBook }) {
                 </div>
 
                 <div className="p-5 pt-0">
-                  <Button className="w-full font-black uppercase tracking-widest text-xs py-3" onClick={(e) => { e.stopPropagation(); onBook(flight, fare); }}>Book {fare.name}</Button>
+                  <Button
+                    className="w-full font-black uppercase tracking-widest text-xs py-3"
+                    onClick={(e) => { e.stopPropagation(); onBook(flight, fare); }}
+                  >
+                    {flight.source === 'Live' ? `Book ${fare.name}` : `Simulate ${fare.name} (Demo)`}
+                  </Button>
+                  {flight.source !== 'Live' && (
+                    <p className="text-[10px] text-center font-semibold text-amber-700/80 dark:text-amber-400/80 mt-1.5">
+                      Simulated test fare • No payment card charged
+                    </p>
+                  )}
                 </div>
               </div>
             ))}
@@ -187,6 +411,7 @@ export default function FlightResults() {
   const urlChildAges = searchParams.get('childAges') || '';
   const urlClass    = searchParams.get('class')  || 'Economy';
   const urlFare     = searchParams.get('fare')   || 'Regular';
+  const urlSource   = searchParams.get('source') || '';
 
   // ── Search-bar input state (separate from URL params) ────────────────────────
   const [displayFrom, setDisplayFrom] = useState(urlFrom);
@@ -197,14 +422,66 @@ export default function FlightResults() {
   const [returnDate, setReturnDate] = useState(urlReturnDate);
   const [validationMsg, setValidationMsg] = useState('');
 
+  // Stable 7-day fare calendar window start date
+  const [windowStartDate, setWindowStartDate] = useState(urlDate);
+
+  // Sync windowStartDate only when urlDate moves outside the current 7-day window
+  useEffect(() => {
+    if (!urlDate) return;
+    const winEnd = addDaysIso(windowStartDate, 6);
+    if (urlDate < windowStartDate || urlDate > winEnd) {
+      setWindowStartDate(urlDate);
+    }
+  }, [urlDate]);
+
+  const handleNavigateLeft = () => {
+    if (windowStartDate <= todayIso()) return;
+    setWindowStartDate((prev) => addDaysIso(prev, -1));
+  };
+
+  const handleNavigateRight = () => {
+    setWindowStartDate((prev) => addDaysIso(prev, 1));
+  };
+
   // When URL changes (new search landed), sync the search bar displays
   useEffect(() => {
     setDisplayFrom(urlFrom);
     setDisplayTo(urlTo);
     setSearchDate(urlDate);
     setReturnDate(urlReturnDate);
-    setFromAirport(null);
-    setToAirport(null);
+
+    if (urlFrom) {
+      const match = placesService.matchLocalAirports(urlFrom)[0];
+      if (match) {
+        setFromAirport({
+          code: match.iataCode || match.code || urlFrom,
+          name: match.displayName || match.name,
+          city: match.city,
+          country: match.country,
+        });
+      } else {
+        setFromAirport({ code: urlFrom, name: urlFrom, city: urlFrom, country: '' });
+      }
+    } else {
+      setFromAirport(null);
+    }
+
+    if (urlTo) {
+      const match = placesService.matchLocalAirports(urlTo)[0];
+      if (match) {
+        setToAirport({
+          code: match.iataCode || match.code || urlTo,
+          name: match.displayName || match.name,
+          city: match.city,
+          country: match.country,
+        });
+      } else {
+        setToAirport({ code: urlTo, name: urlTo, city: urlTo, country: '' });
+      }
+    } else {
+      setToAirport(null);
+    }
+
     setValidationMsg('');
   }, [urlFrom, urlTo, urlDate, urlReturnDate]);
 
@@ -216,49 +493,72 @@ export default function FlightResults() {
 
   const [selectedFlightForFares, setSelectedFlightForFares] = useState(null);
 
+  const lowestPriceForActiveDate = useMemo(() => {
+    if (!flights || flights.length === 0) return null;
+    const validPrices = flights.map((f) => f.price).filter((p) => typeof p === 'number' && p > 0);
+    return validPrices.length > 0 ? Math.min(...validPrices) : null;
+  }, [flights]);
+  const activeDateSource = flights.length > 0 && flights.every((flight) => flight.source === 'Live')
+    ? 'Live'
+    : flights.length > 0
+      ? 'Demo'
+      : null;
+
+  const searchSeqRef = useRef(0);
+
   useEffect(() => {
-    let active = true;
-    const fetchFlights = async () => {
-      if (!urlFrom || !urlTo) {
-        setFlights([]);
-        setLoading(false);
-        return;
-      }
-    try {
-      setLoading(true);
-      setSearchError('');
-      const data = await flightService.searchFlights({
-        from: urlFrom,
-        to: urlTo,
-        date: urlDate,
-        returnDate: urlReturnDate,
-        adults: Number(urlAdults) || 1,
-        children: Number(urlChildren) || 0,
-        infants: Number(urlInfants) || 0,
-        childAges: urlChildAges,
-        class: urlClass,
-        sortBy: 'price',
-        sortOrder: 'asc',
-      });
-      if (active) {
-        const offers = data.data.flights || [];
-        let fetched = Array.from(new Map(offers.map((flight) => [flight.id, flight])).values());
-        
-        setFlights(fetched);
-      }
-    } catch (err) {
-      console.error(err);
-      if (active) {
-        setFlights([]);
-        setSearchError('We could not load flights right now. Please try again.');
-      }
-    } finally {
-      if (active) setLoading(false);
+    if (!urlFrom || !urlTo) {
+      setFlights([]);
+      setLoading(false);
+      return;
     }
+
+    const seq = ++searchSeqRef.current;
+    const controller = new AbortController();
+    const startTime = performance.now();
+
+    setLoading(true);
+    setSearchError('');
+    setFlights([]); // Clear old results immediately so previous date flights do not persist while loading
+
+    flightService.searchFlights({
+      from: urlFrom,
+      to: urlTo,
+      date: urlDate,
+      returnDate: urlReturnDate,
+      adults: Number(urlAdults) || 1,
+      children: Number(urlChildren) || 0,
+      infants: Number(urlInfants) || 0,
+      childAges: urlChildAges,
+      class: urlClass,
+      sortBy: 'price',
+      sortOrder: 'asc',
+      source: urlSource || undefined,
+    }, { signal: controller.signal })
+      .then((data) => {
+        if (seq !== searchSeqRef.current) return;
+        console.log(`[FlightResults] Search for ${urlFrom}->${urlTo} on ${urlDate} returned in ${(performance.now() - startTime).toFixed(0)}ms`);
+        const offers = data.data.flights || [];
+        const fetched = Array.from(new Map(offers.map((flight) => [flight.id, flight])).values());
+        setFlights(fetched);
+      })
+      .catch((err) => {
+        if (controller.signal.aborted || seq !== searchSeqRef.current) return;
+        console.error('[FlightResults] Search error:', err);
+        setFlights([]);
+        const errorMsg = err.response?.data?.message || err.message || 'We could not load flights right now. Please try again.';
+        setSearchError(errorMsg);
+      })
+      .finally(() => {
+        if (seq === searchSeqRef.current) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      controller.abort();
     };
-    fetchFlights();
-    return () => { active = false; };
-  }, [urlFrom, urlTo, urlDate, urlAdults, urlChildren, urlInfants, urlClass, urlFare, retryCount]);
+  }, [urlFrom, urlTo, urlDate, urlReturnDate, urlAdults, urlChildren, urlInfants, urlClass, urlFare, urlSource, retryCount]);
 
   const handleFromTextChange = (text) => {
     setDisplayFrom(text);
@@ -273,21 +573,38 @@ export default function FlightResults() {
   };
 
   const handleFromSelect = (airport) => {
+    if (toAirport && toAirport.code === airport.code) {
+      setValidationMsg('Origin and destination cannot be the same airport.');
+      return;
+    }
     setFromAirport(airport);
-    setDisplayFrom(airport.code || airport.city || airport.name);
+    setDisplayFrom(airport.city || airport.code || airport.name);
     setValidationMsg('');
   };
 
   const handleToSelect = (airport) => {
+    if (fromAirport && fromAirport.code === airport.code) {
+      setValidationMsg('Destination and origin cannot be the same airport.');
+      return;
+    }
     setToAirport(airport);
-    setDisplayTo(airport.code || airport.city || airport.name);
+    setDisplayTo(airport.city || airport.code || airport.name);
     setValidationMsg('');
   };
 
-  const executeSearch = (overrideDate = null) => {
-    const effectiveFrom = fromAirport ? fromAirport.code : (displayFrom.trim().length === 3 ? displayFrom.trim().toUpperCase() : null);
-    const effectiveTo = toAirport ? toAirport.code : (displayTo.trim().length === 3 ? displayTo.trim().toUpperCase() : null);
+  const executeSearch = (overrideDate = null, overrideSource = undefined) => {
+    let effectiveFrom = fromAirport ? fromAirport.code : (displayFrom.trim().length === 3 ? displayFrom.trim().toUpperCase() : null);
+    let effectiveTo = toAirport ? toAirport.code : (displayTo.trim().length === 3 ? displayTo.trim().toUpperCase() : null);
     
+    if (!effectiveFrom && displayFrom.trim()) {
+      const match = placesService.matchLocalAirports(displayFrom.trim())[0];
+      if (match) effectiveFrom = match.iataCode || match.code;
+    }
+    if (!effectiveTo && displayTo.trim()) {
+      const match = placesService.matchLocalAirports(displayTo.trim())[0];
+      if (match) effectiveTo = match.iataCode || match.code;
+    }
+
     if (!effectiveFrom || !effectiveTo || effectiveFrom === effectiveTo) {
       setValidationMsg('Please select valid and distinct departure/destination airports.');
       return;
@@ -303,6 +620,8 @@ export default function FlightResults() {
     qs += `&adults=${encodeURIComponent(urlAdults)}&children=${encodeURIComponent(urlChildren)}&infants=${encodeURIComponent(urlInfants)}`;
     if (urlChildAges) qs += `&childAges=${encodeURIComponent(urlChildAges)}`;
     qs += `&class=${encodeURIComponent(urlClass)}&fare=${encodeURIComponent(urlFare)}`;
+    const effectiveSource = overrideSource !== undefined ? overrideSource : urlSource;
+    if (effectiveSource) qs += `&source=${encodeURIComponent(effectiveSource)}`;
     
     navigate(qs);
   };
@@ -311,13 +630,89 @@ export default function FlightResults() {
     setSelectedFlightForFares(null);
 
     const fareId = selectedFare?.id || 'saver';
+    const fareName = selectedFare?.name || (fareId === 'flex' ? 'Flex' : fareId === 'standard' ? 'Standard' : 'Saver');
+    const farePrice = selectedFare?.price ?? flight.price;
+    const adults = Math.max(1, parseInt(urlAdults, 10) || 1);
+    const children = Math.max(0, parseInt(urlChildren, 10) || 0);
+    const infants = Math.max(0, parseInt(urlInfants, 10) || 0);
 
-    navigate(
-      `/flights/${encodeURIComponent(flight.id)}/passenger?fare=${encodeURIComponent(fareId)}`
-    );
+    const bookingDraft = {
+      flightId: flight.id,
+      flight,
+      selectedFare: {
+        id: fareId,
+        name: fareName,
+        price: farePrice,
+        cabinBaggage: selectedFare?.cabinBaggage,
+        checkInBaggage: selectedFare?.checkInBaggage,
+        cancellationFee: selectedFare?.cancellationFee,
+        dateChangeFee: selectedFare?.dateChangeFee,
+      },
+      searchContext: {
+        from: flight.departureAirport,
+        to: flight.arrivalAirport,
+        date: searchDate,
+        adults,
+        children,
+        infants,
+        totalPassengers: adults + children + infants,
+        cabinClass: urlClass,
+      },
+    };
+
+    const draftJson = JSON.stringify(bookingDraft);
+
+    // 1. Maintain draft in current tab's sessionStorage
+    try {
+      sessionStorage.setItem(`smarttrip_flight_draft_${flight.id}`, draftJson);
+    } catch (draftError) {
+      console.warn('[FlightResults] Could not store draft in sessionStorage:', draftError);
+    }
+
+    // 2. Cross-tab handoff via localStorage (scoped specifically to this flight ID)
+    try {
+      localStorage.setItem(`smarttrip_flight_handoff_${flight.id}`, draftJson);
+    } catch (handoffError) {
+      console.warn('[FlightResults] Could not store handoff in localStorage:', handoffError);
+    }
+
+    const query = new URLSearchParams({
+      fare: fareId,
+      adults: String(adults),
+      children: String(children),
+      infants: String(infants),
+      date: searchDate,
+    });
+
+    const targetUrl = `/flights/${encodeURIComponent(flight.id)}/passenger?${query.toString()}`;
+
+    // 3. Open Passenger Details in a new browser tab
+    let newTab = null;
+    try {
+      newTab = window.open(targetUrl, '_blank');
+      setSelectedFlightForFares(null);
+    } catch (err) {
+      console.warn('[FlightResults] window.open failed:', err);
+    }
+
+    // 4. Graceful fallback if popup blocker prevented opening new tab
+    if (!newTab || newTab.closed || typeof newTab.closed === 'undefined') {
+      navigate(targetUrl, { state: bookingDraft });
+    }
   };
 
-  const formatTime = (isoString) => new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const formatTime = (isoString) => {
+    if (!isoString) return '--:--';
+    const m = String(isoString).match(/T(\d{2}):(\d{2})/);
+    if (m) {
+      let h = parseInt(m[1], 10);
+      const min = m[2];
+      const ampm = h >= 12 ? 'pm' : 'am';
+      h = h % 12 || 12;
+      return `${h}:${min} ${ampm}`;
+    }
+    return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  };
 
   return (
     <div className="bg-page pb-16">
@@ -327,29 +722,72 @@ export default function FlightResults() {
         <div className="bg-surface border-b border-theme-border text-primary transition-colors">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-start md:items-center gap-3">
             <div className="flex items-start gap-2 bg-page border border-transparent focus-within:border-brand-500 transition-colors p-1.5 rounded-lg w-full md:w-auto flex-1 min-w-0">
-              <AirportAutocomplete id="resultsFrom" value={displayFrom} airport={fromAirport} onChange={handleFromTextChange} onSelect={handleFromSelect} placeholder="From" className="w-full text-sm font-black" />
+              <AirportAutocomplete
+                id="resultsFrom"
+                value={displayFrom}
+                airport={fromAirport}
+                onChange={handleFromTextChange}
+                onSelect={handleFromSelect}
+                placeholder="From"
+                className="w-full text-sm font-black"
+                disabledCode={toAirport?.code}
+                disabledReason="destination"
+              />
             </div>
             <span className="text-muted hidden md:block shrink-0"><ChevronRight className="w-4 h-4"/></span>
             <div className="flex items-start gap-2 bg-page border border-transparent focus-within:border-brand-500 transition-colors p-1.5 rounded-lg w-full md:w-auto flex-1 min-w-0">
-              <AirportAutocomplete id="resultsTo" value={displayTo} airport={toAirport} onChange={handleToTextChange} onSelect={handleToSelect} placeholder="To" className="w-full text-sm font-black" />
+              <AirportAutocomplete
+                id="resultsTo"
+                value={displayTo}
+                airport={toAirport}
+                onChange={handleToTextChange}
+                onSelect={handleToSelect}
+                placeholder="To"
+                className="w-full text-sm font-black"
+                disabledCode={fromAirport?.code}
+                disabledReason="origin"
+              />
             </div>
             <div className="flex items-center gap-2 bg-page border border-theme-border p-1.5 rounded-lg w-full md:w-auto flex-1">
-              <input type="date" value={searchDate} min={todayIso()} onChange={(e) => setSearchDate(e.target.value)} className="bg-transparent border-none font-bold text-sm p-1 outline-none w-full text-primary" />
+              <Calendar className="w-4 h-4 text-brand-600 shrink-0 ml-1" />
+              <input
+                type="date"
+                aria-label="Departure date"
+                value={searchDate}
+                min={todayIso()}
+                onChange={(e) => setSearchDate(e.target.value)}
+                className="bg-transparent border-none font-bold text-sm p-1 outline-none w-full text-primary cursor-pointer"
+              />
             </div>
-            <div className="flex items-center gap-2 bg-page border border-theme-border p-2 rounded-lg w-full md:w-auto flex-[0.8]">
-              <div className="font-bold text-[10px] uppercase tracking-widest text-secondary truncate">
-                {parseInt(urlAdults) + parseInt(urlChildren) + parseInt(urlInfants)} Traveller{parseInt(urlAdults) + parseInt(urlChildren) + parseInt(urlInfants) !== 1 ? 's' : ''} · {urlClass}
+            <div className="flex items-center gap-2 bg-page border border-theme-border p-2 rounded-lg w-full md:w-auto min-w-[170px] flex-[0.9]">
+              <Users className="w-4 h-4 text-brand-600 shrink-0" />
+              <div className="font-bold text-xs uppercase tracking-wider text-primary truncate flex items-center gap-1.5">
+                <span>{parseInt(urlAdults, 10) + parseInt(urlChildren, 10) + parseInt(urlInfants, 10)} Traveller{parseInt(urlAdults, 10) + parseInt(urlChildren, 10) + parseInt(urlInfants, 10) !== 1 ? 's' : ''}</span>
+                <span className="text-muted">·</span>
+                <span className="text-brand-600 bg-brand-50 dark:bg-brand-950/60 px-1.5 py-0.5 rounded text-[11px] font-black">{urlClass}</span>
               </div>
             </div>
-            <button onClick={() => executeSearch()} className="bg-brand-600 hover:bg-brand-700 text-white font-black text-xs uppercase tracking-widest px-6 py-3 rounded-lg transition-colors w-full md:w-auto shrink-0 shadow-sm">
-              Update
+            <button onClick={() => executeSearch()} className="bg-brand-600 hover:bg-brand-700 text-white font-black text-xs uppercase tracking-widest px-6 py-3 rounded-lg transition-colors w-full md:w-auto shrink-0 shadow-sm cursor-pointer">
+              Search
             </button>
           </div>
           {validationMsg && <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pb-2"><p className="text-red-500 text-xs font-bold">{validationMsg}</p></div>}
         </div>
         
         {/* 7-Day Fare Calendar included in the sticky block */}
-        <FareCalendar criteria={{ from: urlFrom, to: urlTo, date: urlDate }} activeDate={urlDate} onDateSelect={(d) => executeSearch(d)} />
+        <FareCalendar
+          criteria={{ from: urlFrom, to: urlTo, adults: urlAdults, class: urlClass, source: urlSource || undefined }}
+          windowStartDate={windowStartDate}
+          activeDate={urlDate}
+          activeDatePrice={lowestPriceForActiveDate}
+          activeDateSource={activeDateSource}
+          searchLoading={loading}
+          searchError={searchError}
+          onDateSelect={(d) => executeSearch(d)}
+          onNavigateLeft={handleNavigateLeft}
+          onNavigateRight={handleNavigateRight}
+          canNavigateLeft={windowStartDate > todayIso()}
+        />
       </div>
 
       {/* ── 3. Filters + Sort + Results ────────────────────────────────────────────── */}
@@ -364,15 +802,15 @@ export default function FlightResults() {
               </div>
               <div className="p-4 space-y-4">
                 <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
+                  <input type="checkbox" aria-label="Non Stop flights filter" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
                   <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Non Stop</span>
                 </label>
                 <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
+                  <input type="checkbox" aria-label="Morning Departures filter" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
                   <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Morning Departures</span>
                 </label>
                 <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
+                  <input type="checkbox" aria-label="Refundable Fares filter" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
                   <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Refundable Fares</span>
                 </label>
               </div>
@@ -385,7 +823,7 @@ export default function FlightResults() {
               <h2 className="text-xl font-black text-primary">
                 {urlFrom && urlTo ? `Flights from ${urlFrom} to ${urlTo}` : 'Search for Flights'}
               </h2>
-              <select className="text-xs font-bold uppercase tracking-widest bg-surface border border-theme-border rounded-lg px-3 py-2 cursor-pointer text-primary focus:ring-1 focus:ring-brand-500 outline-none">
+              <select aria-label="Sort flights by" className="text-xs font-bold uppercase tracking-widest bg-surface border border-theme-border rounded-lg px-3 py-2 cursor-pointer text-primary focus:ring-1 focus:ring-brand-500 outline-none">
                 <option>Cheapest First</option>
                 <option>Fastest First</option>
               </select>
@@ -404,11 +842,36 @@ export default function FlightResults() {
               <div className="bg-surface rounded-2xl border border-red-200 dark:border-red-900/50 py-16 px-6 text-center shadow-sm">
                 <Plane className="w-12 h-12 text-red-500 mx-auto mb-4" />
                 <h3 className="text-xl font-black text-primary mb-2">Flight search unavailable</h3>
-                <p className="text-secondary font-semibold mb-6">{searchError}</p>
-                <Button onClick={() => setRetryCount((count) => count + 1)} className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">Retry search</Button>
+                <p className="text-secondary font-semibold mb-6 max-w-lg mx-auto">{searchError}</p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Button onClick={() => setRetryCount((count) => count + 1)} className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
+                    Retry search
+                  </Button>
+                  <Button onClick={() => executeSearch(addDaysIso(urlDate || todayIso(), 1))} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
+                    Search Tomorrow ({formatDateParts(addDaysIso(urlDate || todayIso(), 1)).dayMonth})
+                  </Button>
+                  {urlSource !== 'demo' && (
+                    <Button onClick={() => executeSearch(urlDate, 'demo')} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full text-amber-600 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30">
+                      Explore Demo Inventory
+                    </Button>
+                  )}
+                </div>
               </div>
             ) : flights && flights.length > 0 ? (
               <div className="space-y-4">
+                {flights.length > 0 && flights.every(f => f.source !== 'Live') && (
+                  <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-3 shadow-sm mb-4">
+                    <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
+                    <div>
+                      <div className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                        Demo Sandbox Inventory
+                      </div>
+                      <p className="text-xs font-medium text-amber-700/90 dark:text-amber-400/90 mt-0.5">
+                        Live GDS flights are not available for this route in the pre-production sandbox agency. Displaying simulated demo inventory for testing. Fares cannot be ticketed on live airlines.
+                      </p>
+                    </div>
+                  </div>
+                )}
                 {flights.map((flight, index) => (
                   <div key={flight.id} className="min-w-0 bg-surface rounded-2xl shadow-sm border border-theme-border hover:border-brand-500/50 hover:shadow-lg transition-all duration-300 flex flex-col md:flex-row p-5 relative group animate-fade-in" style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}>
                     
@@ -416,7 +879,20 @@ export default function FlightResults() {
                     <div className="w-full md:w-[220px] flex items-center gap-4 shrink-0 mb-5 md:mb-0">
                       <AirlineLogo logoUrl={flight.airlineLogoUrl} airlineCode={flight.airlineCode} airlineName={flight.airline} className="w-12 h-12 text-lg" />
                       <div>
-                        <div className="font-black text-primary text-base leading-tight">{flight.airline || flight.airlineCode}</div>
+                        <div className="font-black text-primary text-base leading-tight flex items-center gap-2">
+                          <span>{flight.airline || flight.airlineCode}</span>
+                          {flight.source === 'Live' ? (
+                            <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                              Live GDS
+                            </span>
+                          ) : (
+                            <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1" title="Simulated demo flight. Not bookable on live GDS.">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                              Demo Flight
+                            </span>
+                          )}
+                        </div>
                         <div className="text-xs font-bold uppercase tracking-widest text-secondary mt-0.5">{flight.flightNumber}</div>
                       </div>
                     </div>
@@ -470,9 +946,25 @@ export default function FlightResults() {
             ) : (
               <div className="bg-surface rounded-2xl border border-theme-border py-20 px-6 text-center shadow-sm">
                 <Plane className="w-12 h-12 text-muted mx-auto mb-4" />
-                <h3 className="text-xl font-black text-primary mb-2">No flights found</h3>
-                <p className="text-secondary font-semibold mb-6">Try adjusting your travel dates or filters.</p>
-                <Button onClick={() => navigate('/')} className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">Return to Dashboard</Button>
+                <h3 className="text-xl font-black text-primary mb-2">No flights found for this route</h3>
+                <p className="text-secondary font-semibold mb-6 max-w-md mx-auto">
+                  {urlSource === 'demo'
+                    ? 'No demo flights match the selected route and date. Try another date or return to dashboard.'
+                    : 'Live GDS inventory is not provisioned for this route in the Travelport pre-production training partition. You can try another date or explore demo inventory.'}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Button onClick={() => executeSearch(addDaysIso(urlDate || todayIso(), 1))} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
+                    Search Tomorrow
+                  </Button>
+                  {urlSource !== 'demo' && (
+                    <Button onClick={() => executeSearch(urlDate, 'demo')} className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white">
+                      Explore Demo Inventory
+                    </Button>
+                  )}
+                  <Button onClick={() => navigate('/')} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
+                    Return to Dashboard
+                  </Button>
+                </div>
               </div>
             )}
           </div>

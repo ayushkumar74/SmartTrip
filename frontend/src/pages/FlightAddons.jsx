@@ -1,18 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Armchair, Briefcase, Plane, Utensils, Check } from 'lucide-react';
+import { Armchair, Briefcase, Plane, Utensils, Check, AlertTriangle, Loader2, Users, Info, ShieldCheck, X } from 'lucide-react';
 import { Card, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { useSettings } from '../context/SettingsContext';
+import { flightService } from '../services/flight.service';
 
-const seatRows = [
-  { row: 12, seats: ['12A', '12B', '12C', '12D', '12E', '12F'], exit: false },
-  { row: 13, seats: ['13A', '13B', '13C', '13D', '13E', '13F'], exit: true },
-  { row: 14, seats: ['14A', '14B', '14C', '14D', '14E', '14F'], exit: false },
-  { row: 15, seats: ['15A', '15B', '15C', '15D', '15E', '15F'], exit: false },
+const CABIN_ROWS = [
+  { row: 1, exit: false, extraLegroom: true, label: 'Front Row', price: 699 },
+  { row: 2, exit: false, extraLegroom: false, label: 'Forward', price: 499 },
+  { row: 3, exit: false, extraLegroom: false, label: 'Forward', price: 499 },
+  { row: 4, exit: false, extraLegroom: false, label: 'Forward', price: 499 },
+  { row: 5, exit: false, extraLegroom: false, label: 'Standard', price: 399 },
+  { row: 6, exit: false, extraLegroom: false, label: 'Standard', price: 399 },
+  { row: 7, exit: false, extraLegroom: false, label: 'Standard', price: 399 },
+  { row: 8, exit: false, extraLegroom: false, label: 'Standard', price: 399 },
+  { row: 9, exit: false, extraLegroom: false, label: 'Standard', price: 399 },
+  { row: 10, exit: false, extraLegroom: false, label: 'Standard', price: 399 },
+  { row: 11, exit: true, extraLegroom: true, label: 'Exit Row', price: 799 },
+  { row: 12, exit: true, extraLegroom: true, label: 'Exit Row', price: 799 },
+  { row: 13, exit: false, extraLegroom: false, label: 'Standard', price: 350 },
+  { row: 14, exit: false, extraLegroom: false, label: 'Standard', price: 350 },
+  { row: 15, exit: false, extraLegroom: false, label: 'Standard', price: 350 },
+  { row: 16, exit: false, extraLegroom: false, label: 'Standard', price: 250 },
+  { row: 17, exit: false, extraLegroom: false, label: 'Standard', price: 250 },
+  { row: 18, exit: false, extraLegroom: false, label: 'Standard', price: 250 },
+  { row: 19, exit: false, extraLegroom: false, label: 'Standard', price: 250 },
+  { row: 20, exit: false, extraLegroom: false, label: 'Aft Cabin', price: 250 },
 ];
 
-const occupiedSeats = new Set(['12C', '13D', '15A']);
+const OCCUPIED_SEATS = new Set([
+  '1C', '2A', '2D', '3B', '4F', '5A', '7C', '8E', '10B',
+  '11C', '12D', '14A', '15F', '17C', '18B', '20E'
+]);
 
 const baggageOptions = [
   [0, 'No extra baggage', 0],
@@ -34,23 +54,30 @@ const mealOptions = [
   ['TEA_COFFEE', 'Tea/Coffee', 90, 'Beverages'],
 ];
 
-const seatPriceFor = (seat) =>
-  seat && seat.startsWith('13')
-    ? 799
-    : seat
-      ? 499
-      : 0;
+const seatPriceFor = (seat) => {
+  if (!seat) return 0;
+  const rowNum = parseInt(seat, 10);
+  const matched = CABIN_ROWS.find((r) => r.row === rowNum);
+  return matched ? matched.price : 350;
+};
 
 const getSeatType = (seat) => {
   if (!seat) return '';
-
-  const letter = seat.slice(-1);
-
+  const letter = seat.slice(-1).toUpperCase();
   if (['A', 'F'].includes(letter)) return 'Window';
   if (['B', 'E'].includes(letter)) return 'Middle';
   if (['C', 'D'].includes(letter)) return 'Aisle';
-
   return '';
+};
+
+const getSeatCategory = (seat) => {
+  if (!seat) return '';
+  const rowNum = parseInt(seat, 10);
+  const matched = CABIN_ROWS.find((r) => r.row === rowNum);
+  if (matched?.exit) return 'Exit Row (Extra Legroom)';
+  if (matched?.extraLegroom) return 'Front Row (Extra Legroom)';
+  if (matched && matched.price >= 450) return 'Preferred Forward';
+  return 'Standard Economy';
 };
 
 function OptionCard({
@@ -119,21 +146,122 @@ export default function FlightAddons() {
   const navigate = useNavigate();
   const { state } = useLocation();
 
-  const passenger = state?.passenger;
-  const flight = state?.flight;
-  const selectedFare = state?.selectedFare;
+  const loadDraft = () => {
+    try {
+      const raw = sessionStorage.getItem(`smarttrip_flight_draft_${id}`);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      console.warn('[FlightAddons] Error reading draft from sessionStorage', e);
+      return null;
+    }
+  };
 
-  const [seat, setSeat] = useState('');
+  const draft = loadDraft();
+  const [flight, setFlight] = useState(state?.flight || draft?.flight || null);
+  const [loadingFlight, setLoadingFlight] = useState(!flight);
+  const [passenger, setPassenger] = useState(state?.passenger || draft?.passenger || draft?.passengers?.[0] || null);
+  const [passengers, setPassengers] = useState(state?.passengers || draft?.passengers || (passenger ? [passenger] : []));
+  const [selectedFare, setSelectedFare] = useState(state?.selectedFare || draft?.selectedFare || null);
+  const searchContext = state?.searchContext || draft?.searchContext || null;
+
+  const [activePassengerIndex, setActivePassengerIndex] = useState(0);
+  const [selectedSeats, setSelectedSeats] = useState(() => {
+    if (state?.addOns?.passengerSeats) return { ...state.addOns.passengerSeats };
+    if (draft?.addOns?.passengerSeats) return { ...draft.addOns.passengerSeats };
+    if (state?.addOns?.seat) return { 0: state.addOns.seat };
+    if (draft?.addOns?.seat) return { 0: draft.addOns.seat };
+    return {};
+  });
   const [hoverSeat, setHoverSeat] = useState('');
-  const [extraBaggageKg, setExtraBaggageKg] = useState(0);
-  const [meal, setMeal] = useState('NONE');
-  const [activeMealTab, setActiveMealTab] =
-    useState('Vegetarian');
+  const [extraBaggageKg, setExtraBaggageKg] = useState(state?.addOns?.extraBaggageKg || draft?.addOns?.extraBaggageKg || 0);
+  const [meal, setMeal] = useState(state?.addOns?.meal || draft?.addOns?.meal || 'NONE');
+  const [activeMealTab, setActiveMealTab] = useState('Vegetarian');
+
+  const getPassengerName = (p, idx) => {
+    if (!p) return `Traveller ${idx + 1}`;
+    if (p.name) return p.name;
+    const full = `${p.title ? p.title + ' ' : ''}${p.firstName || ''} ${p.lastName || ''}`.trim();
+    return full || `Traveller ${idx + 1}`;
+  };
+
+  const handleSeatClick = (seatCode, isOccupied) => {
+    if (isOccupied) return;
+
+    setSelectedSeats((prev) => {
+      const next = { ...prev };
+      // If clicking already selected seat for active passenger, deselect it
+      if (next[activePassengerIndex] === seatCode) {
+        delete next[activePassengerIndex];
+        return next;
+      }
+
+      // Check if another passenger already has this seat
+      const otherPassengerIdx = Object.keys(next).find(
+        (idx) => Number(idx) !== activePassengerIndex && next[idx] === seatCode
+      );
+      if (otherPassengerIdx !== undefined) {
+        return prev;
+      }
+
+      // Assign to active passenger
+      next[activePassengerIndex] = seatCode;
+      return next;
+    });
+
+    // Auto-advance to next unassigned passenger if any
+    const nextUnassigned = passengers.findIndex((_, idx) => idx !== activePassengerIndex && !selectedSeats[idx]);
+    if (nextUnassigned !== -1 && !selectedSeats[activePassengerIndex]) {
+      setActivePassengerIndex(nextUnassigned);
+    }
+  };
+
+  const handleRemoveSeat = (passengerIdx) => {
+    setSelectedSeats((prev) => {
+      const next = { ...prev };
+      delete next[passengerIdx];
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!flight && id) {
+      setLoadingFlight(true);
+      flightService.getFlightDetails(id)
+        .then((data) => {
+          if (data?.data?.flight) {
+            setFlight(data.data.flight);
+          }
+        })
+        .catch((err) => console.error('[FlightAddons] Failed to load flight details:', err))
+        .finally(() => setLoadingFlight(false));
+    }
+  }, [id, flight]);
+
+  if (loadingFlight) {
+    return (
+      <div className="flex flex-col justify-center items-center min-h-[60vh] gap-3">
+        <Loader2 className="h-10 w-10 text-brand-600 animate-spin" />
+        <p className="text-sm font-bold text-slate-500">Loading flight details...</p>
+      </div>
+    );
+  }
 
   if (!passenger || !flight) {
     return (
-      <div className="max-w-3xl mx-auto py-16 text-center text-red-600 font-medium">
-        Please complete passenger details first.
+      <div className="max-w-xl mx-auto py-16 px-4 text-center">
+        <div className="bg-surface border border-theme-border rounded-2xl p-8 shadow-sm">
+          <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <h2 className="text-xl font-black text-primary mb-2">Passenger Details Required</h2>
+          <p className="text-secondary text-sm mb-6">
+            Please provide passenger information before selecting flight extras.
+          </p>
+          <Button
+            onClick={() => navigate(`/flights/${encodeURIComponent(id)}/passenger`)}
+            className="font-bold text-xs uppercase tracking-widest px-6 py-3 rounded-full"
+          >
+            Enter Passenger Details
+          </Button>
+        </div>
       </div>
     );
   }
@@ -147,7 +275,9 @@ export default function FlightAddons() {
       ([kg]) => kg === extraBaggageKg
     )?.[2] || 0;
 
-  const seatPrice = seatPriceFor(seat);
+  const totalSeatPrice = Object.values(selectedSeats).reduce((sum, s) => sum + seatPriceFor(s), 0);
+  const seatString = Object.values(selectedSeats).filter(Boolean).join(', ');
+  const seatPrice = totalSeatPrice;
   const mealPrice = selectedMeal[2];
 
   const addOnsTotal =
@@ -155,55 +285,87 @@ export default function FlightAddons() {
     baggagePrice +
     mealPrice;
 
-  const includedCabin = flight.cabinBaggageKg
-    ? `${flight.cabinBaggageKg} kg / ${flight.cabinBaggagePieces} piece`
-    : flight.baggage || 'See fare rules';
+  const formatBaggage = (kg, pieces, fallback = 'See fare rules') => {
+    const hasKg = kg !== undefined && kg !== null && kg !== '';
+    const hasPieces = pieces !== undefined && pieces !== null && pieces !== '' && pieces !== 'undefined';
+    if (hasKg && hasPieces) {
+      const p = Number(pieces);
+      return `${kg} kg / ${pieces} piece${p > 1 ? 's' : ''}`;
+    }
+    if (hasKg) {
+      return `${kg} kg`;
+    }
+    if (hasPieces) {
+      const p = Number(pieces);
+      return `${pieces} piece${p > 1 ? 's' : ''}`;
+    }
+    return fallback;
+  };
 
-  const includedCheckIn = flight.checkInBaggageKg
-    ? `${flight.checkInBaggageKg} kg / ${flight.checkInBaggagePieces} piece`
-    : 'See fare rules';
+  const includedCabin = formatBaggage(
+    flight.cabinBaggageKg,
+    flight.cabinBaggagePieces,
+    flight.baggage || 'See fare rules'
+  );
+
+  const includedCheckIn = formatBaggage(
+    flight.checkInBaggageKg,
+    flight.checkInBaggagePieces,
+    'See fare rules'
+  );
 
   const currency = (amount) =>
     formatMoney(amount, flight.currency);
 
-  /*
-   * Keep the existing SmartTrip review flow.
-   *
-   * Frontend sends the user's selections to the review page.
-   * Final fare/booking amount must still be validated
-   * by the backend when the booking is created.
-   */
-  const continueToReview = () =>
+  const continueToReview = () => {
+    const addOnsData = {
+      seat: seatString,
+      passengerSeats: selectedSeats,
+      seatType: Object.values(selectedSeats).map(s => `${s} (${getSeatType(s)})`).join(', '),
+      extraBaggageKg,
+      meal,
+      mealName: selectedMeal[1] || 'No meal',
+      addOnsTotal,
+      includedCabin,
+      includedCheckIn,
+      seatPrice: totalSeatPrice,
+      baggagePrice,
+      mealPrice,
+      isDemoSeatMap: true,
+    };
+
+    try {
+      const current = loadDraft() || {};
+      sessionStorage.setItem(
+        `smarttrip_flight_draft_${id}`,
+        JSON.stringify({
+          ...current,
+          flight,
+          passenger,
+          passengers,
+          selectedFare,
+          addOns: addOnsData,
+          searchContext,
+        })
+      );
+    } catch (e) {
+      console.warn('[FlightAddons] Error saving draft to sessionStorage', e);
+    }
+
     navigate(
       `/flights/${encodeURIComponent(id)}/review`,
       {
         state: {
           passenger,
+          passengers,
           flight,
           selectedFare,
-
-          addOns: {
-            seat,
-            seatType: getSeatType(seat),
-
-            extraBaggageKg,
-
-            meal,
-            mealName:
-              selectedMeal[1] || 'No meal',
-
-            addOnsTotal,
-
-            includedCabin,
-            includedCheckIn,
-
-            seatPrice,
-            baggagePrice,
-            mealPrice,
-          },
+          addOns: addOnsData,
+          searchContext,
         },
       }
     );
+  };
 
   const mealCategories = [
     'Vegetarian',
@@ -228,270 +390,348 @@ export default function FlightAddons() {
       <div className="space-y-6">
 
         {/* SEAT SELECTION */}
-
         <Card className="overflow-hidden border-slate-200 shadow-sm">
-
-          <div className="bg-white px-6 py-5 border-b border-slate-100 flex items-center gap-3">
-
-            <div className="p-2 bg-brand-50 text-brand-600 rounded-lg">
-              <Armchair className="w-5 h-5" />
+          <div className="bg-white dark:bg-slate-900 px-6 py-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-brand-50 text-brand-600 dark:bg-brand-950/40 dark:text-brand-400 rounded-xl">
+                <Armchair className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                    Aircraft Seat Selection
+                  </h2>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">
+                    Demo Aircraft Layout
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  Select your preferred seats for all travellers on flight {flight.flightNumber || flight.flightId || ''}
+                </p>
+              </div>
             </div>
 
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                Seat selection
-              </h2>
-
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Select your preferred seat in the cabin
-              </p>
+            {/* Quick summary chip */}
+            <div className="text-right">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                Total Seat Extras
+              </span>
+              <span className="text-base font-black text-brand-600 dark:text-brand-400">
+                {totalSeatPrice > 0 ? currency(totalSeatPrice) : 'Included / Free'}
+              </span>
             </div>
-
           </div>
 
-          <div className="p-8 bg-slate-50/50">
+          {/* Demo disclaimer banner */}
+          <div className="bg-amber-50/80 dark:bg-amber-950/30 border-b border-amber-200/60 dark:border-amber-900/50 px-6 py-3 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+            <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-bold">Illustrative seat map — preview only:</span> Live airline seat reservation is not supported by the sandbox GDS. Seat selections are recorded as travel preferences for review and will not guarantee airline seat assignments.
+            </div>
+          </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-5 text-[11px] font-bold text-slate-500 mb-10 uppercase tracking-widest">
+          <div className="p-6 sm:p-8 bg-slate-50/60 dark:bg-slate-950/40">
+            {/* Multi-passenger Selector Tabs */}
+            {passengers.length > 1 && (
+              <div className="mb-8">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5" /> Select traveller to assign seat:
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  {passengers.map((p, idx) => {
+                    const assignedSeat = selectedSeats[idx];
+                    const isActive = activePassengerIndex === idx;
+                    return (
+                      <button
+                        key={`pass_tab_${idx}`}
+                        type="button"
+                        onClick={() => setActivePassengerIndex(idx)}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
+                          isActive
+                            ? 'bg-brand-600 text-white border-brand-600 shadow-sm ring-2 ring-brand-500/30'
+                            : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-brand-300'
+                        }`}
+                      >
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black ${
+                          isActive ? 'bg-white text-brand-600' : 'bg-slate-100 dark:bg-slate-700 text-slate-600'
+                        }`}>
+                          P{idx + 1}
+                        </span>
+                        <span>{getPassengerName(p, idx)}</span>
+                        {assignedSeat ? (
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                            isActive ? 'bg-brand-700 text-white' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          }`}>
+                            Seat {assignedSeat}
+                          </span>
+                        ) : (
+                          <span className={`text-[10px] italic ${isActive ? 'text-brand-200' : 'text-slate-400'}`}>
+                            (No seat)
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-              <span className="flex items-center">
-                <div className="w-4 h-4 rounded border border-brand-200 bg-white mr-2" />
-                Available
+            {/* Cabin Legend */}
+            <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-8 uppercase tracking-wider">
+              <span className="flex items-center gap-1.5">
+                <div className="w-4 h-4 rounded border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-600" />
+                Standard
               </span>
-
-              <span className="flex items-center">
-                <div className="w-4 h-4 rounded bg-brand-500 mr-2" />
-                Selected
+              <span className="flex items-center gap-1.5">
+                <div className="w-4 h-4 rounded border border-indigo-300 bg-indigo-50 dark:bg-indigo-950/50" />
+                Front Row ({currency(699)})
               </span>
-
-              <span className="flex items-center">
-                <div className="w-4 h-4 rounded bg-slate-200 mr-2" />
+              <span className="flex items-center gap-1.5">
+                <div className="w-4 h-4 rounded border border-amber-300 bg-amber-50 dark:bg-amber-950/50" />
+                Exit Row ({currency(799)})
+              </span>
+              <span className="flex items-center gap-1.5">
+                <div className="w-4 h-4 rounded bg-brand-600 shadow-sm" />
+                Selected (Active)
+              </span>
+              {passengers.length > 1 && (
+                <span className="flex items-center gap-1.5">
+                  <div className="w-4 h-4 rounded bg-slate-700 text-white text-[8px] flex items-center justify-center font-black">P2</div>
+                  Other Traveller
+                </span>
+              )}
+              <span className="flex items-center gap-1.5">
+                <div className="w-4 h-4 rounded bg-slate-200 dark:bg-slate-700/60" />
                 Occupied
               </span>
-
-              <span className="flex items-center">
-                <div className="w-4 h-4 rounded border-amber-300 bg-amber-50 mr-2" />
-                Exit Row
-              </span>
-
             </div>
 
-            <div className="relative max-w-[340px] mx-auto min-w-[300px]">
-
-              <div className="absolute inset-0 bg-white border border-slate-200 rounded-t-[140px] rounded-b-[40px] shadow-sm pointer-events-none" />
-
-              <div className="relative z-10 pt-10 pb-10 px-8">
-
-                <div className="flex flex-col items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-slate-300 mb-10">
-
-                  <Plane className="w-6 h-6 text-slate-200 -rotate-90 mb-1" />
-
-                  COCKPIT
-
+            {/* Aircraft Fuselage Container (Scrollable Cabin Viewport) */}
+            <div className="relative max-w-[460px] mx-auto pb-4">
+              <div className="max-h-[560px] overflow-y-auto overflow-x-hidden px-2 py-2 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-100/60 dark:bg-slate-900/60 shadow-inner">
+                {/* Aircraft Nose & Cockpit */}
+                <div className="relative pt-6 pb-4 px-6 rounded-t-[140px] bg-gradient-to-b from-slate-200 via-slate-100 to-white dark:from-slate-800 dark:via-slate-850 dark:to-slate-900 border-t-2 border-x-2 border-slate-300 dark:border-slate-700 shadow-sm text-center">
+                  <div className="flex justify-center items-center gap-3 mb-2">
+                    <div className="w-8 h-4 rounded-tl-xl rounded-br-sm bg-slate-900 dark:bg-slate-950 border border-slate-600 shadow-inner -rotate-6" />
+                    <div className="w-8 h-4 rounded-tr-xl rounded-bl-sm bg-slate-900 dark:bg-slate-950 border border-slate-600 shadow-inner rotate-6" />
+                  </div>
+                  <div className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400 dark:text-slate-500">
+                    Cockpit • Forward Cabin
+                  </div>
+                  {/* Front Galley / Lavatory Indicator */}
+                  <div className="mt-4 pt-3 border-t border-dashed border-slate-200 dark:border-slate-700/60 flex items-center justify-around text-[10px] font-bold text-slate-400">
+                    <span>WC Lavatory</span>
+                    <span className="text-slate-300">|</span>
+                    <span>Galley / Service</span>
+                    <span className="text-slate-300">|</span>
+                    <span>WC Lavatory</span>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-[1fr_1fr_1fr_32px_1fr_1fr_1fr] gap-2 mb-4 text-center text-[10px] font-black text-slate-400">
+                {/* Main Fuselage & Seat Grid */}
+                <div className="bg-white dark:bg-slate-900 border-x-2 border-slate-300 dark:border-slate-700 px-3 sm:px-6 py-5 relative">
+                  {/* Column Letters Header */}
+                  <div className="grid grid-cols-[repeat(3,1fr)_36px_repeat(3,1fr)] gap-1.5 sm:gap-2 mb-3 text-center text-xs font-black text-slate-400">
+                    <div>A<span className="block text-[8px] font-medium text-slate-400">Window</span></div>
+                    <div>B<span className="block text-[8px] font-medium text-slate-400">Middle</span></div>
+                    <div>C<span className="block text-[8px] font-medium text-slate-400">Aisle</span></div>
+                    <div className="text-[9px] uppercase tracking-wider text-slate-300 pt-1">Row</div>
+                    <div>D<span className="block text-[8px] font-medium text-slate-400">Aisle</span></div>
+                    <div>E<span className="block text-[8px] font-medium text-slate-400">Middle</span></div>
+                    <div>F<span className="block text-[8px] font-medium text-slate-400">Window</span></div>
+                  </div>
 
-                  <div>A</div>
-                  <div>B</div>
-                  <div>C</div>
-                  <div></div>
-                  <div>D</div>
-                  <div>E</div>
-                  <div>F</div>
+                  {/* Seat Rows Loop */}
+                  <div className="space-y-2.5">
+                    {CABIN_ROWS.map(({ row, exit, extraLegroom, price }) => {
+                      const renderSeat = (seatCode) => {
+                        const isOccupied = OCCUPIED_SEATS.has(seatCode);
+                        const assignedPassengerIdx = Object.keys(selectedSeats).find(
+                          (idx) => selectedSeats[idx] === seatCode
+                        );
+                        const isSelectedByActive = selectedSeats[activePassengerIndex] === seatCode;
+                        const isSelectedByOther = assignedPassengerIdx !== undefined && !isSelectedByActive;
+                        const seatType = getSeatType(seatCode);
+                        const category = getSeatCategory(seatCode);
 
-                </div>
+                        let buttonClasses = 'h-11 sm:h-12 w-full rounded-t-xl rounded-b-md border-2 text-[10px] font-black flex flex-col items-center justify-center transition-all duration-150 relative focus:outline-none focus:ring-2 focus:ring-brand-500 ';
 
-                <div className="space-y-4 relative">
+                        if (isOccupied) {
+                          buttonClasses += 'bg-slate-100 text-slate-300 dark:bg-slate-800/40 dark:text-slate-600 border-slate-200 dark:border-slate-800 cursor-not-allowed';
+                        } else if (isSelectedByActive) {
+                          buttonClasses += 'bg-brand-600 text-white border-brand-700 shadow-md ring-2 ring-brand-400/60 scale-[1.04] z-10';
+                        } else if (isSelectedByOther) {
+                          buttonClasses += 'bg-slate-700 text-white border-slate-800 shadow-sm z-10 cursor-not-allowed';
+                        } else if (exit) {
+                          buttonClasses += 'bg-amber-50/80 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200 border-amber-300 hover:border-amber-500 hover:bg-amber-100';
+                        } else if (extraLegroom) {
+                          buttonClasses += 'bg-indigo-50/80 text-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-200 border-indigo-200 hover:border-indigo-400 hover:bg-indigo-100';
+                        } else {
+                          buttonClasses += 'bg-white text-slate-700 dark:bg-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-brand-400 hover:bg-brand-50';
+                        }
 
-                  {seatRows.map(
-                    ({ row, seats, exit }) => (
+                        const ariaDescription = `${seatCode}, ${seatType}, ${category}, ${currency(price)}, ${
+                          isOccupied ? 'Occupied' : isSelectedByActive ? 'Selected by current traveller' : isSelectedByOther ? 'Selected by other traveller' : 'Available'
+                        }`;
 
-                      <div
-                        key={row}
-                        className="relative group"
-                      >
+                        return (
+                          <div
+                            key={seatCode}
+                            className="relative"
+                            onMouseEnter={() => !isOccupied && setHoverSeat(seatCode)}
+                            onMouseLeave={() => setHoverSeat('')}
+                          >
+                            <button
+                              type="button"
+                              disabled={isOccupied || isSelectedByOther}
+                              onClick={() => handleSeatClick(seatCode, isOccupied)}
+                              aria-label={ariaDescription}
+                              className={buttonClasses}
+                            >
+                              {isSelectedByActive ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />
+                                  <span className="text-[8px] font-bold text-brand-100">{seatCode}</span>
+                                </>
+                              ) : isSelectedByOther ? (
+                                <>
+                                  <span className="text-[9px] font-black">P{Number(assignedPassengerIdx) + 1}</span>
+                                  <span className="text-[8px] text-slate-300">{seatCode}</span>
+                                </>
+                              ) : isOccupied ? (
+                                <span className="text-[9px] text-slate-300 dark:text-slate-600">✕</span>
+                              ) : (
+                                <>
+                                  <span className="text-[10px]">{seatCode.slice(-1)}</span>
+                                  <span className="text-[8px] opacity-75 font-normal">₹{price}</span>
+                                </>
+                              )}
+                            </button>
 
-                        {exit && (
-                          <div className="absolute -left-7 top-1/2 -translate-y-1/2 text-[9px] font-black text-amber-500 uppercase -rotate-90 tracking-widest hidden sm:block">
-                            Exit
+                            {/* Hover Tooltip */}
+                            {!isOccupied && !isSelectedByOther && hoverSeat === seatCode && (
+                              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max bg-slate-900 text-white text-xs px-3 py-2 rounded-xl shadow-xl z-50 pointer-events-none animate-in fade-in zoom-in-95 duration-150">
+                                <div className="font-black text-sm">Seat {seatCode}</div>
+                                <div className="text-[10px] text-slate-300 font-medium">{seatType} • {category}</div>
+                                <div className="text-brand-300 font-bold mt-0.5">{currency(price)}</div>
+                                <div className="text-[9px] text-amber-300 mt-1">
+                                  {isSelectedByActive ? 'Click to deselect' : `Click to assign to ${getPassengerName(passengers[activePassengerIndex], activePassengerIndex)}`}
+                                </div>
+                                <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900" />
+                              </div>
+                            )}
                           </div>
-                        )}
+                        );
+                      };
 
-                        {exit && (
-                          <div className="absolute -right-7 top-1/2 -translate-y-1/2 text-[9px] font-black text-amber-500 uppercase rotate-90 tracking-widest hidden sm:block">
-                            Exit
-                          </div>
-                        )}
-
-                        {exit && (
-                          <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-[1px] bg-amber-200/50 -z-10" />
-                        )}
-
-                        <div className="grid grid-cols-[1fr_1fr_1fr_32px_1fr_1fr_1fr] gap-2 items-center">
-
-                          {seats.map(
-                            (value, index) => {
-
-                              const occupied =
-                                occupiedSeats.has(value);
-
-                              const selected =
-                                seat === value;
-
-                              let seatClasses =
-                                'h-11 w-full rounded-t-lg rounded-b-sm border-2 text-[10px] font-bold flex items-center justify-center transition-all duration-200 relative group-seat focus:outline-none focus:ring-2 focus:ring-brand-500/50 ';
-
-                              if (occupied) {
-                                seatClasses +=
-                                  'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed';
-                              } else if (selected) {
-                                seatClasses +=
-                                  'bg-brand-500 text-white border-brand-500 shadow-md scale-105 z-10';
-                              } else if (exit) {
-                                seatClasses +=
-                                  'bg-amber-50 text-amber-600 border-amber-200 hover:border-amber-400 hover:bg-amber-100';
-                              } else {
-                                seatClasses +=
-                                  'bg-white text-slate-600 border-slate-200 hover:border-brand-400 hover:bg-brand-50';
-                              }
-
-                              return (
-                                <React.Fragment key={value}>
-
-                                  {index === 3 && (
-                                    <div className="text-center text-xs font-black text-slate-300 select-none">
-                                      {row}
-                                    </div>
-                                  )}
-
-                                  <div
-                                    className="relative"
-                                    onMouseEnter={() =>
-                                      !occupied &&
-                                      setHoverSeat(value)
-                                    }
-                                    onMouseLeave={() =>
-                                      setHoverSeat('')
-                                    }
-                                  >
-
-                                    <button
-                                      type="button"
-                                      disabled={occupied}
-                                      onClick={() =>
-                                        setSeat(value)
-                                      }
-                                      aria-label={`${value} ${
-                                        exit
-                                          ? 'exit row'
-                                          : ''
-                                      }`}
-                                      className={seatClasses}
-                                    >
-
-                                      {selected && (
-                                        <Check
-                                          className="w-4 h-4 text-white"
-                                          strokeWidth={3}
-                                        />
-                                      )}
-
-                                    </button>
-
-                                    {!occupied &&
-                                      hoverSeat === value &&
-                                      !selected && (
-
-                                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max bg-slate-900 text-white text-xs px-3 py-2 rounded-lg shadow-xl z-50 pointer-events-none animate-in fade-in zoom-in-95 duration-150">
-
-                                          <div className="font-bold mb-0.5">
-                                            Seat {value}
-                                          </div>
-
-                                          <div className="text-[10px] font-medium text-slate-300 mb-1.5">
-                                            {getSeatType(value)}
-                                          </div>
-
-                                          <div className="text-brand-300 font-bold">
-                                            {currency(
-                                              seatPriceFor(value)
-                                            )}
-                                          </div>
-
-                                          <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-slate-900" />
-
-                                        </div>
-
-                                      )}
-
-                                  </div>
-
-                                </React.Fragment>
-                              );
-                            }
+                      return (
+                        <div key={row} className="relative group/row">
+                          {exit && (
+                            <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded px-2 py-0.5 mb-1.5">
+                              <span>◄ Exit Door</span>
+                              <span>Emergency Exit Row • Extra Legroom</span>
+                              <span>Exit Door ►</span>
+                            </div>
                           )}
 
+                          <div className="grid grid-cols-[repeat(3,1fr)_36px_repeat(3,1fr)] gap-1.5 sm:gap-2 items-center">
+                            {['A', 'B', 'C'].map((letter) => renderSeat(`${row}${letter}`))}
+                            <div className="text-center text-xs font-black text-slate-400 dark:text-slate-500 select-none py-1">
+                              {row}
+                            </div>
+                            {['D', 'E', 'F'].map((letter) => renderSeat(`${row}${letter}`))}
+                          </div>
                         </div>
-
-                      </div>
-
-                    )
-                  )}
-
+                      );
+                    })}
+                  </div>
                 </div>
 
-              </div>
-
-            </div>
-
-            <div className="mt-10 mx-auto max-w-sm bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between shadow-sm transition-all duration-300">
-
-              <div className="flex flex-col">
-
-                <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">
-                  Selected Seat
-                </span>
-
-                {seat ? (
-                  <div className="flex items-center gap-2">
-
-                    <span className="text-lg font-black text-slate-900">
-                      {seat}
-                    </span>
-
-                    <span className="w-1 h-1 rounded-full bg-slate-300" />
-
-                    <span className="text-sm font-medium text-slate-600">
-                      {getSeatType(seat)}
-                    </span>
-
+                {/* Aircraft Aft & Tail */}
+                <div className="pt-4 pb-6 px-6 rounded-b-[48px] bg-gradient-to-t from-slate-200 via-slate-100 to-white dark:from-slate-800 dark:via-slate-850 dark:to-slate-900 border-b-2 border-x-2 border-slate-300 dark:border-slate-700 shadow-sm text-center">
+                  <div className="flex items-center justify-around text-[10px] font-bold text-slate-400 pb-2 border-b border-dashed border-slate-200 dark:border-slate-700/60 mb-2">
+                    <span>WC Lavatory</span>
+                    <span className="text-slate-300">|</span>
+                    <span>Rear Galley</span>
+                    <span className="text-slate-300">|</span>
+                    <span>WC Lavatory</span>
                   </div>
-                ) : (
-                  <span className="text-sm font-medium text-slate-500">
-                    None selected
-                  </span>
-                )}
-
+                  <div className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 dark:text-slate-500">
+                    Aft Cabin • Aircraft Tail
+                  </div>
+                </div>
               </div>
-
-              <div className="text-right">
-
-                <span className="block text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">
-                  Price
-                </span>
-
-                <span className="text-lg font-black text-brand-600">
-                  {seat
-                    ? currency(seatPrice)
-                    : '—'}
-                </span>
-
-              </div>
-
             </div>
 
-          </div>
+            {/* Selected Seats Summary Bar */}
+            <div data-testid="selected-seats-summary" className="mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                    Selected Cabin Seats
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {Object.keys(selectedSeats).length} of {passengers.length} traveller{passengers.length > 1 ? 's' : ''} assigned
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block">Total Seat Cost</span>
+                  <span className="text-xl font-black text-brand-600 dark:text-brand-400">
+                    {totalSeatPrice > 0 ? currency(totalSeatPrice) : 'Included / ₹0'}
+                  </span>
+                </div>
+              </div>
 
+              {/* Per-traveller seat list */}
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 pt-3">
+                {passengers.map((p, idx) => {
+                  const assignedSeat = selectedSeats[idx];
+                  return (
+                    <div key={`summary_p_${idx}`} className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-black text-[10px] flex items-center justify-center">
+                          P{idx + 1}
+                        </span>
+                        <div>
+                          <span className="font-bold text-slate-900 dark:text-white">{getPassengerName(p, idx)}</span>
+                          <span className="text-slate-400 text-[11px] ml-1.5">({p.type || 'Adult'})</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        {assignedSeat ? (
+                          <>
+                            <div className="text-right">
+                              <span className="font-black text-sm text-slate-900 dark:text-white">Seat {assignedSeat}</span>
+                              <span className="text-[10px] text-slate-500 block">
+                                {getSeatType(assignedSeat)} • {getSeatCategory(assignedSeat)} ({currency(seatPriceFor(assignedSeat))})
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveSeat(idx)}
+                              title="Remove seat selection"
+                              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-red-500 transition-colors"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setActivePassengerIndex(idx)}
+                            className="text-brand-600 hover:underline font-bold text-xs"
+                          >
+                            + Choose seat
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </Card>
 
         {/* BAGGAGE */}
@@ -713,7 +953,7 @@ export default function FlightAddons() {
                 <div className="flex justify-between items-center text-sm font-medium">
 
                   <span className="text-slate-300">
-                    Seat {seat ? `(${seat})` : ''}
+                    Seat {seatString ? `(${seatString})` : ''}
                   </span>
 
                   <span className="text-white">

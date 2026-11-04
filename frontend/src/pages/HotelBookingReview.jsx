@@ -3,9 +3,10 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { bookingService } from '../services/booking.service';
 import { Card, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import { Loader2, AlertTriangle, CheckCircle, MapPin, Star, Check } from 'lucide-react';
+import { Loader2, AlertTriangle, CheckCircle, MapPin, Star, Check, ShieldCheck } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { useAuth } from '../context/AuthContext';
+import HotelImage from '../components/hotels/HotelImage';
 
 const isDateOnly = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
@@ -19,7 +20,14 @@ export default function HotelBookingReview() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const state = location.state;
+
+  const state = location.state || (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('smarttrip_hotel_draft') || 'null');
+    } catch {
+      return null;
+    }
+  })();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -30,6 +38,7 @@ export default function HotelBookingReview() {
   const [bookingError, setBookingError] = useState('');
   const [agreed, setAgreed] = useState(false);
   const isSubmitting = useRef(false);
+  const pendingBookingId = useRef(null);
 
   useEffect(() => {
     if (!state?.hotel) {
@@ -75,10 +84,16 @@ export default function HotelBookingReview() {
         guestData,
       };
 
-      const response = await bookingService.createHotelBooking(payload);
-      const bookingId = response.data.booking.id;
+      let bookingId = pendingBookingId.current;
+      if (!bookingId) {
+        const response = await bookingService.createHotelBooking(payload);
+        bookingId = response.data.booking.id;
+        pendingBookingId.current = bookingId;
+      }
+
       await bookingService.payBooking(bookingId);
       const confirmed = await bookingService.getBookingDetails(bookingId);
+      try { sessionStorage.removeItem('smarttrip_hotel_draft'); } catch {}
       // Redirect to the backend-fetched booking confirmation
       navigate(`/my-trips/${confirmed.data.booking.id}`, { state: { newBooking: true } });
     } catch (err) {
@@ -99,7 +114,7 @@ export default function HotelBookingReview() {
   const nights = validStay ? Math.ceil((checkOutDate - checkInDate) / (1000 * 3600 * 24)) : 0;
   const room = state.room || hotel.rooms?.find((candidate) => candidate.id === state.roomId) || hotel.rooms?.[0];
   const roomPrice = Number(room?.price);
-  const roomCurrency = room?.currency || 'USD';
+  const roomCurrency = room?.currency || 'INR';
   const hasRoomPrice = Number.isFinite(roomPrice) && roomPrice >= 0;
   const primaryGuest = state.guestData?.[0];
 
@@ -131,13 +146,14 @@ export default function HotelBookingReview() {
           <Card className="shadow-sm border-theme-border">
             <CardHeader title="Hotel Summary" className="mb-4 pb-4 border-b border-theme-border" />
             <div className="flex flex-col sm:flex-row gap-6 items-start">
-              {hotel.images?.[0] || hotel.imageUrl ? (
-                <img src={hotel.images?.[0] || hotel.imageUrl} alt={hotel.name} className="w-full sm:w-48 h-32 object-cover rounded-lg shadow-sm border border-slate-100 dark:border-slate-800" />
-              ) : (
-                <div className="w-full sm:w-48 h-32 bg-brand-50 dark:bg-brand-900/20 rounded-lg flex items-center justify-center border border-brand-100 dark:border-brand-800/50">
-                  <MapPin className="w-8 h-8 text-brand-300" />
-                </div>
-              )}
+              <div className="w-full sm:w-48 h-32 shrink-0">
+                <HotelImage 
+                  src={hotel.images?.[0] || hotel.imageUrl} 
+                  alt={hotel.name} 
+                  isVerified={hotel.isImageVerified}
+                  className="w-full h-full object-cover rounded-lg shadow-sm border border-slate-100 dark:border-slate-800" 
+                />
+              </div>
               <div className="flex-1 w-full">
                 <div className="flex mb-1">
                   {[...Array(Math.floor(hotel.rating || 0))].map((_, i) => (
@@ -249,11 +265,14 @@ export default function HotelBookingReview() {
             
             <div className="space-y-3 text-sm font-medium text-secondary mb-6">
               <div className="flex justify-between items-center">
-                <span>Room (1x Room x {nights} Nights)</span>
+                <span>Room Subtotal ({nights} night{nights === 1 ? '' : 's'})</span>
                 <span className="font-bold text-primary">{validStay && hasRoomPrice ? formatMoney(roomPrice * nights, roomCurrency) : 'Unavailable'}</span>
               </div>
               <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-700">
-                <span>Taxes & Fees</span>
+                <div>
+                  <span>Platform & Service Fee</span>
+                  <span className="text-[11px] text-muted block font-normal">Fixed fee per booking</span>
+                </div>
                 <span className="font-bold text-primary">{validStay && hasRoomPrice ? formatMoney(45, roomCurrency) : 'Unavailable'}</span>
               </div>
               
@@ -296,8 +315,8 @@ export default function HotelBookingReview() {
               Confirm Booking
             </Button>
             
-            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-600">
-              <CheckCircle className="h-4 w-4" /> Secure Transaction
+            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wider text-slate-500">
+              <ShieldCheck className="h-4 w-4 text-slate-400" /> Demo Booking · Simulated Payment
             </div>
           </Card>
         </div>

@@ -6,30 +6,55 @@ import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
 import { Loader2, ArrowLeft, Plane, Hotel, Users, Receipt, Star, Check, MapPin } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
+import AirlineLogo from '../components/flights/AirlineLogo';
+import HotelImage from '../components/hotels/HotelImage';
 
 export default function TripDetails() {
  const { formatMoney } = useSettings();
  const { id } = useParams();
  const navigate = useNavigate();
 
- const [booking, setBooking] = useState(null);
- const [loading, setLoading] = useState(true);
- const [error, setError] = useState('');
+ const [bookingState, setBookingState] = useState({ id: null, booking: null, loading: true, error: '' });
+ const { booking, loading, error } = bookingState.id === id
+   ? bookingState
+   : { booking: null, loading: true, error: '' };
  const [cancelLoading, setCancelLoading] = useState(false);
 
- const fetchBooking = async () => {
-   try {
-     const data = await bookingService.getBookingDetails(id);
-     setBooking(data.data.booking);
-   } catch (err) {
-     setError('Failed to load trip details. It may not exist or you do not have permission.');
-   } finally {
-     setLoading(false);
-   }
- };
-
  useEffect(() => {
+   let isCurrent = true;
+
+   const fetchBooking = async () => {
+     try {
+       const data = await bookingService.getBookingDetails(id);
+       if (!isCurrent) return;
+
+       const fetchedBooking = data?.data?.booking;
+       if (!fetchedBooking || fetchedBooking.id !== id) {
+         setBookingState({
+           id,
+           booking: null,
+           loading: false,
+           error: 'Failed to load trip details. It may not exist or you do not have permission.',
+         });
+         return;
+       }
+
+       setBookingState({ id, booking: fetchedBooking, loading: false, error: '' });
+     } catch {
+       if (!isCurrent) return;
+       setBookingState({
+         id,
+         booking: null,
+         loading: false,
+         error: 'Failed to load trip details. It may not exist or you do not have permission.',
+       });
+     }
+   };
+
    fetchBooking();
+   return () => {
+     isCurrent = false;
+   };
  }, [id]);
 
  const handleCancel = async () => {
@@ -40,10 +65,13 @@ export default function TripDetails() {
      setCancelLoading(true);
      const response = await bookingService.cancelBooking(id, 'User requested cancellation');
     const updated = response.data.booking;
-     setBooking(updated);
-     setError('');
+     setBookingState((current) => current.id === id
+       ? { ...current, booking: updated, error: '' }
+       : current);
    } catch (err) {
-     setError(err?.response?.data?.message || 'Unable to cancel this booking.');
+     setBookingState((current) => current.id === id
+       ? { ...current, error: err?.response?.data?.message || 'Unable to cancel this booking.' }
+       : current);
    } finally {
      setCancelLoading(false);
    }
@@ -70,34 +98,46 @@ export default function TripDetails() {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-black font-heading text-primary uppercase tracking-tight">{flight ? 'SmartTrip Electronic Flight Ticket' : hotel ? 'SmartTrip Hotel Booking Voucher' : 'SmartTrip Package Booking Voucher'}</h1>
+            <h1 className="text-2xl font-black font-heading text-primary uppercase tracking-tight">{flight ? 'SmartTrip Flight Booking Confirmation' : hotel ? 'SmartTrip Hotel Booking Voucher' : 'SmartTrip Package Booking Voucher'}</h1>
             <p className="text-sm font-bold text-secondary mt-1">SmartTrip Booking Reference: <span className="font-mono text-primary">{booking.bookingReference}</span></p>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          {(hotel?.provider === 'DATABASE' || payment?.transactionId?.startsWith('dev_mock_') || flight?.smartTripTicketId?.startsWith('ST-DEMO')) && (
+            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded">
+              Demo Booking
+            </span>
+          )}
           <Badge variant={booking.status === 'CONFIRMED' ? 'green' : booking.status === 'PENDING' ? 'yellow' : booking.status === 'CANCELLED' ? 'red' : 'gray'} className="text-sm px-3 py-1">
             {booking.status}
           </Badge>
         </div>
       </div>
       <div className="print:hidden flex flex-wrap gap-3 mb-6">
-        <Button variant="outline" onClick={() => window.print()}>{flight ? 'Print Ticket / Save PDF' : 'Print Voucher / Save PDF'}</Button>
+        <Button variant="outline" onClick={() => window.print()}>{flight ? 'Print Confirmation / Save PDF' : 'Print Voucher / Save PDF'}</Button>
         <Button variant="outline" onClick={() => navigate('/my-trips')}>Back to My Trips</Button>
       </div>
 
       <div className="space-y-6 print:space-y-4">
+        {flight && !flight.smartTripTicketId && (
+          <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 rounded-xl p-4 text-xs font-medium text-blue-900 dark:text-blue-300 flex items-start gap-3 print:hidden">
+            <Plane className="w-4 h-4 shrink-0 text-blue-600 mt-0.5" />
+            <div>
+              <span className="font-bold">Pre-Production Reservation:</span> SmartTrip application booking is confirmed. Live airline ticket issuance is not supported by the Travelport pre-production GDS account.
+            </div>
+          </div>
+        )}
         {flight && (
           <Card className="shadow-sm border-theme-border print:shadow-none print:border-gray-300">
             <CardHeader title="Flight Itinerary" className="mb-4 pb-4 border-b border-theme-border print:border-gray-300" />
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-theme-border print:border-gray-300">
               <div className="flex items-center gap-4">
-                {flight.airlineLogoUrl ? (
-                  <img src={flight.airlineLogoUrl} alt={flight.airline} className="h-12 w-12 object-contain bg-white rounded p-1 border border-slate-200" />
-                ) : (
-                  <span className="h-12 w-12 rounded bg-brand-50 text-brand-700 flex items-center justify-center text-lg font-black border border-brand-100">
-                    {flight.airlineCode || flight.airline?.slice(0, 2).toUpperCase()}
-                  </span>
-                )}
+                <AirlineLogo
+                  logoUrl={flight.airlineLogoUrl}
+                  airlineCode={flight.airlineCode}
+                  airlineName={flight.airline}
+                  className="w-12 h-12"
+                />
                 <div>
                   <p className="font-bold text-primary text-lg">{flight.airline}</p>
                   <p className="text-sm font-bold text-secondary">{flight.flightNumber}</p>
@@ -157,7 +197,7 @@ export default function TripDetails() {
             <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 print:border-gray-200 bg-slate-50 dark:bg-slate-900/50 print:bg-transparent rounded-lg p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
               <div>
                 <p className="text-xs font-semibold text-muted mb-1">SmartTrip Ticket ID</p>
-                <p className="font-mono font-bold text-primary text-base">{flight.smartTripTicketId || 'Issued after confirmation'}</p>
+                <p className="font-mono font-bold text-primary text-base">{flight.smartTripTicketId || 'Not issued — pre-production flow'}</p>
               </div>
               {flight.providerPnr && (
                 <div className="text-left sm:text-right">
@@ -173,13 +213,9 @@ export default function TripDetails() {
           <Card className="shadow-sm border-theme-border print:shadow-none print:border-gray-300">
             <CardHeader title="HOTEL BOOKING VOUCHER" className="mb-4 pb-4 border-b border-theme-border print:border-gray-300" />
             <div className="flex flex-col md:flex-row gap-6 items-start pb-6 border-b border-theme-border print:border-gray-300">
-              {hotel.hotelImageUrl ? (
-                <img src={hotel.hotelImageUrl} alt={hotel.hotelName} className="w-full md:w-56 h-36 object-cover rounded-lg shadow-sm border border-slate-100 dark:border-slate-800" />
-              ) : (
-                <div className="w-full md:w-56 h-36 bg-brand-50 dark:bg-brand-900/20 flex items-center justify-center rounded-lg border border-brand-100 dark:border-brand-800/50">
-                  <Hotel className="h-10 w-10 text-brand-400" />
-                </div>
-              )}
+              <div className="w-full md:w-56 h-36 shrink-0 rounded-lg overflow-hidden shadow-sm border border-slate-100 dark:border-slate-800">
+                <HotelImage src={hotel.hotelImageUrl} alt={hotel.hotelName} className="w-full h-full object-cover" />
+              </div>
               <div className="flex-1 w-full">
                 <div className="flex mb-1">
                   {[...Array(Math.floor(hotel.hotelRating || 0))].map((_, i) => (
@@ -335,11 +371,14 @@ export default function TripDetails() {
             </h3>
             <div className="space-y-3 text-sm font-medium text-secondary">
               <div className="flex justify-between items-center">
-                <span>{hotel ? 'Room Amount' : pkg ? 'Package Amount' : 'Base Fare'}</span>
+                <span>{hotel ? (hotelNights > 0 ? `Room Subtotal (${hotelNights} night${hotelNights === 1 ? '' : 's'})` : 'Room Subtotal') : pkg ? 'Package Amount' : 'Base Fare'}</span>
                 <span className="font-bold text-primary">{formatMoney(flight ? flightBaseFare : (parseFloat(booking.totalAmount) - 45 + (hotel?.discount || 0)), booking.currency)}</span>
               </div>
               <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800 print:border-gray-200">
-                <span>Taxes & Fees</span>
+                <div>
+                  <span>{hotel ? 'Platform & Service Fee' : 'Taxes & Fees'}</span>
+                  {hotel && <span className="text-[11px] text-muted block font-normal print:hidden">Fixed fee per booking</span>}
+                </div>
                 <span className="font-bold text-primary">{formatMoney(45, booking.currency)}</span>
               </div>
               
@@ -362,9 +401,14 @@ export default function TripDetails() {
               </div>
               
               <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 print:border-gray-300 bg-slate-50 dark:bg-slate-900/50 print:bg-transparent rounded p-3 flex justify-between items-center">
-                <span className="text-xs font-semibold uppercase tracking-wider text-muted">Payment Status</span>
+                <div>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted block">Payment Status</span>
+                  {(payment?.transactionId?.startsWith('dev_mock_') || !payment?.razorpayPaymentId) && (
+                    <span className="text-[10px] text-slate-400 font-medium">Simulated development transaction</span>
+                  )}
+                </div>
                 <Badge variant={payment?.status === 'SUCCESS' || payment?.status === 'COMPLETED' ? 'green' : payment?.status === 'PENDING' ? 'yellow' : payment?.status === 'REFUNDED' ? 'blue' : 'gray'} className="text-xs">
-                  {payment?.status || 'PENDING'}
+                  {payment?.transactionId?.startsWith('dev_mock_') ? 'SIMULATED' : (payment?.status || 'PENDING')}
                 </Badge>
               </div>
 

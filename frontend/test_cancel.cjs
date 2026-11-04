@@ -1,73 +1,70 @@
-const { chromium } = require('playwright');
+const puppeteer = require('puppeteer');
+const path = require('path');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await puppeteer.launch({
+    headless: 'new',
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1280,900']
+  });
   const page = await browser.newPage();
-  
-  try {
-    console.log('Navigating to login...');
-    await page.goto('http://localhost:5173/login');
-    await page.fill('input[type="email"]', 'demo@smarttrip.com');
-    await page.fill('input[type="password"]', 'demo123');
-    await page.click('button[type="submit"]');
-    
-    // Wait for the URL to change to dashboard, without waiting for 'load'
-    await page.waitForURL('**/dashboard', { waitUntil: 'domcontentloaded' });
-    console.log('Login successful.');
+  await page.setViewport({ width: 1280, height: 900 });
 
-    console.log('Navigating to My Trips...');
-    await page.goto('http://localhost:5173/my-trips', { waitUntil: 'domcontentloaded' });
-    
-    // Wait for trips to render
-    await page.waitForSelector('text=Upcoming');
-    
-    const bookingLinks = await page.$$('a[href^="/bookings/"]');
-    if (bookingLinks.length === 0) {
-      console.log('No bookings found. Try to find a hotel or flight booking link.');
-      await browser.close();
-      return;
-    }
+  page.on('dialog', async dialog => {
+    console.log('Dialog popped:', dialog.message());
+    await dialog.accept();
+  });
 
-    const href = await bookingLinks[0].getAttribute('href');
-    console.log(`Navigating to booking: ${href}`);
+  // Login
+  await page.goto('http://localhost:5174/login', { waitUntil: 'networkidle2' });
+  await page.waitForSelector('#email');
+  await page.evaluate(() => {
+    const setVal = (sel, val) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(el, val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    setVal('#email', 'tester@example.com');
+    setVal('#password', 'Password123');
+  });
+  await new Promise(r => setTimeout(r, 200));
+  await page.click('button[type="submit"]');
+  await page.waitForFunction(() => window.location.pathname.includes('/dashboard'), { timeout: 10000 });
 
-    await page.goto(`http://localhost:5173${href}`, { waitUntil: 'domcontentloaded' });
-    
-    // Wait for "Cancel Booking" button
-    const cancelBtn = await page.waitForSelector('button:has-text("Cancel Booking")', { timeout: 5000 }).catch(() => null);
-    if (!cancelBtn) {
-      console.log('Cancel Booking button not found. It might be already cancelled.');
-      await browser.close();
-      return;
-    }
+  const bookingId = 'e9b076f6-fc8d-4eb1-a9e6-a1d9e6ed77a6';
+  await page.goto(`http://localhost:5174/my-trips/${bookingId}`, { waitUntil: 'networkidle2' });
+  await new Promise(r => setTimeout(r, 1500));
 
-    // Accept any dialog
-    page.on('dialog', async dialog => {
-      console.log(`Dialog message: ${dialog.message()}`);
-      await dialog.accept();
-    });
+  console.log('Finding Cancel Booking button...');
+  const cancelBtn = await page.evaluateHandle(() => {
+    return Array.from(document.querySelectorAll('button')).find(b => b.innerText.includes('Cancel Booking'));
+  });
 
-    console.log('Clicking Cancel Booking...');
+  if (cancelBtn && (await cancelBtn.asElement())) {
+    console.log('Clicking Cancel Booking button...');
     await cancelBtn.click();
-    
-    // Wait for a little bit to see what happens
-    await page.waitForTimeout(2000);
-    
-    // Check if there is an error message
-    const errorMsg = await page.$('.text-red-600');
-    if (errorMsg) {
-      console.log('Error message found:', await errorMsg.textContent());
-    } else {
-      const isCancelled = await page.$('text="CANCELLED"');
-      if (isCancelled) {
-        console.log('Status updated to CANCELLED successfully!');
-      } else {
-        console.log('Status did not update to CANCELLED. Still processing?');
-      }
-    }
-  } catch (error) {
-    console.error('Test failed:', error);
-  } finally {
-    await browser.close();
+    await new Promise(r => setTimeout(r, 3000));
+
+    const cancelScreenshot = path.join(__dirname, 'audit_screenshots', 'post_upgrade_audit', '07_cancelled_voucher.png');
+    await page.screenshot({ path: cancelScreenshot, fullPage: false });
+    console.log(`Saved screenshot: ${cancelScreenshot}`);
+
+    const res = await page.evaluate(() => {
+      const text = document.body.innerText;
+      return {
+        isCancelled: text.includes('CANCELLED'),
+        cancellationStatus: text.includes('Cancellation Status'),
+        hasRefundReference: text.includes('Refund Reference') || text.includes('Development/Mock')
+      };
+    });
+    console.log('Cancellation test result:', JSON.stringify(res, null, 2));
+  } else {
+    console.log('Cancel button not found or already cancelled');
+    const cancelScreenshot = path.join(__dirname, 'audit_screenshots', 'post_upgrade_audit', '07_cancelled_voucher.png');
+    await page.screenshot({ path: cancelScreenshot, fullPage: false });
   }
+
+  await browser.close();
 })();

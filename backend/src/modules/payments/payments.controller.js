@@ -74,4 +74,40 @@ export const paymentController = {
       return handleErr(res, err);
     }
   },
+
+  /**
+   * POST /api/v1/payments/webhook
+   * Razorpay Webhook Endpoint
+   */
+  async handleWebhook(req, res) {
+    try {
+      const signature = req.headers['x-razorpay-signature'];
+      if (!signature) {
+        return sendError(res, 400, 'Missing Razorpay signature');
+      }
+
+      // express.json({ verify: ... }) sets req.rawBody
+      const rawBody = req.rawBody;
+      if (!rawBody) {
+        return sendError(res, 400, 'Missing raw request body');
+      }
+
+      const result = await paymentService.handleWebhook(rawBody, signature, req.body);
+      if (!result.handled) {
+        // Return 400 if signature failed or secret not configured, else 200 to acknowledge but ignore
+        if (result.message.includes('signature')) {
+          return sendError(res, 400, result.message);
+        }
+      }
+
+      return sendSuccess(res, 200, 'Webhook processed', result);
+    } catch (err) {
+      console.error('[Razorpay Webhook Error]:', err.message);
+      if (err.message === 'Invalid webhook signature') {
+        return sendError(res, 400, 'Invalid signature');
+      }
+      // Return HTTP 500 for transient/database failures so Razorpay retries webhook delivery
+      return sendError(res, 500, 'Internal error processing payment webhook');
+    }
+  },
 };

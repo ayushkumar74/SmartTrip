@@ -4,7 +4,10 @@ import { authenticate } from '../../middleware/auth.middleware.js';
 
 const router = express.Router();
 
-// All payment routes require authentication
+// Webhooks from Razorpay do not have a user JWT and must be authenticated via their own signature.
+router.post('/webhook', paymentController.handleWebhook);
+
+// All other payment routes require user authentication
 router.use(authenticate);
 
 router.post('/initiate',       paymentController.initiatePayment);

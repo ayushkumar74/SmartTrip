@@ -6,8 +6,9 @@ export const validateRequest = (schema) => {
       schema.parse(req.body);
       next();
     } catch (error) {
-      const formattedErrors = error.errors.map(err => ({
-        field: err.path.join('.'),
+      const list = Array.isArray(error.issues) ? error.issues : (Array.isArray(error.errors) ? error.errors : []);
+      const formattedErrors = list.map(err => ({
+        field: Array.isArray(err.path) ? err.path.join('.') : String(err.path || ''),
         message: err.message
       }));
       return sendError(res, 400, 'Validation failed', formattedErrors);

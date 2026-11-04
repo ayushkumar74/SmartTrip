@@ -332,13 +332,27 @@ img:not([src]), img[src=""], img.error-fallback {
     rgba(37, 99, 235, 1) 100%
   );
   animation: electricRotate 3s linear infinite;
+  animation-play-state: paused;
   filter: blur(2px);
-}
-
-.smarttrip-auth-electric-wrapper:hover .smarttrip-auth-electric-clip {
-  opacity: 0.4;
 }
 
 .smarttrip-auth-electric-wrapper:focus-within .smarttrip-auth-electric-clip {
   opacity: 1;
+}
+
+.smarttrip-auth-electric-wrapper:focus-within .smarttrip-auth-electric-border {
+  animation-play-state: running;
+}
+
+/* ─── Accessibility Modifiers ─────────────────────────────────────────────── */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+
+html.text-scale-large {
+  font-size: 108%;
 }

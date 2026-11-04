@@ -78,7 +78,7 @@ function ImgWithFallback({ src, alt, className }) {
       </div>
     );
   }
-  return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />;
+  return <img src={src} alt={alt} loading="lazy" className={className} onError={() => setFailed(true)} />;
 }
 
 export default function TravelInspiration() {

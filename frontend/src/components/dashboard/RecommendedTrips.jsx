@@ -11,7 +11,7 @@ function ImgWithFallback({ src, alt, className }) {
       <MapPin className="w-8 h-8 text-blue-300" />
     </div>;
   }
-  return <img src={src} alt={alt} className={className} onError={() => setFailed(true)} />;
+  return <img src={src} alt={alt} loading="lazy" className={className} onError={() => setFailed(true)} />;
 }
 
 export default function RecommendedTrips() {

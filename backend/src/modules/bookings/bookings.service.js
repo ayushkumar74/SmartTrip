@@ -31,7 +31,7 @@ const enrichBookingDetails = async (booking) => {
   const enriched = addCancellationCurrency({ ...booking });
   if (booking.flightBooking?.externalBookingId) {
     try {
-      let flight;
+      let flight = null;
       if (booking.flightBooking.externalBookingId.startsWith('db_')) {
         const offer = await prisma.flightOffer.findUnique({
           where: { id: booking.flightBooking.externalBookingId.replace('db_', '') },
@@ -57,23 +57,42 @@ const enrichBookingDetails = async (booking) => {
           stops: offer.stops,
         };
       } else {
-        flight = await flightService.getFlightDetails(booking.flightBooking.externalBookingId);
+        try {
+          flight = await flightService.getFlightDetails(booking.flightBooking.externalBookingId);
+        } catch (offerError) {
+          console.warn('[Booking Flight Details] Provider offer unavailable or expired; reconstructing from stored booking and master data:', offerError.message);
+        }
       }
-      if (!flight) throw new Error('Flight offer not found');
+
+      // Fetch airport master data for departure & arrival locations to ensure complete display
+      const depIata = flight?.departureAirport || booking.flightBooking.departureLocation;
+      const arrIata = flight?.arrivalAirport || booking.flightBooking.arrivalLocation;
+      const airportRecords = await prisma.airport.findMany({
+        where: { iataCode: { in: [depIata, arrIata].filter(Boolean) } },
+        select: { iataCode: true, city: true, countryCode: true, name: true }
+      });
+      const airportsMap = new Map(airportRecords.map(a => [a.iataCode, a]));
+
+      // Infer airline from flight number prefix if flight metadata is not available
+      const carrierPrefix = booking.flightBooking.flightNumber?.match(/^[A-Za-z0-9]{2}/)?.[0]?.toUpperCase() || null;
+      const airlineRecord = carrierPrefix ? await prisma.airline.findUnique({ where: { iataCode: carrierPrefix } }) : null;
+
       enriched.flightBooking = {
         ...booking.flightBooking,
-        airline: flight.airline,
-        airlineCode: flight.airlineCode,
-        airlineIcaoCode: flight.airlineIcaoCode,
-        airlineLogoUrl: flight.airlineLogoUrl,
-        departureAirport: flight.departureAirport,
-        arrivalAirport: flight.arrivalAirport,
-        departureCity: flight.departureCity,
-        arrivalCity: flight.arrivalCity,
-        cabinClass: flight.cabinClass,
-        duration: flight.duration,
-        currency: flight.currency,
-        stops: flight.stops,
+        airline: flight?.airline || airlineRecord?.name || booking.flightBooking.flightNumber,
+        airlineCode: flight?.airlineCode || carrierPrefix || null,
+        airlineIcaoCode: flight?.airlineIcaoCode || airlineRecord?.icaoCode || null,
+        airlineLogoUrl: flight?.airlineLogoUrl || airlineRecord?.logoUrl || null,
+        departureAirport: depIata,
+        arrivalAirport: arrIata,
+        departureCity: flight?.departureCity || airportsMap.get(depIata)?.city || depIata,
+        arrivalCity: flight?.arrivalCity || airportsMap.get(arrIata)?.city || arrIata,
+        departureCountryCode: flight?.departureCountryCode || airportsMap.get(depIata)?.countryCode || null,
+        arrivalCountryCode: flight?.arrivalCountryCode || airportsMap.get(arrIata)?.countryCode || null,
+        cabinClass: flight?.cabinClass || booking.flightBooking.fareClass || 'ECONOMY',
+        duration: flight?.duration || null,
+        currency: booking.currency,
+        stops: flight?.stops ?? 0,
       };
     } catch (error) {
       console.warn('[Booking Flight Details] Unable to enrich booking:', error.message);
@@ -112,6 +131,12 @@ export const bookingService = {
     const flight = await flightService.getFlightDetails(flightId);
     if (!flight) throw new Error('Flight not found');
 
+    if (flight.expiresAt && new Date(flight.expiresAt) <= new Date()) {
+      const err = new Error('This flight offer has expired. Please search again to get current availability and pricing.');
+      err.statusCode = 410;
+      throw err;
+    }
+
     const airports = await Promise.all([
       prisma.airport.findUnique({ where: { iataCode: flight.departureAirport }, select: { countryCode: true } }),
       prisma.airport.findUnique({ where: { iataCode: flight.arrivalAirport }, select: { countryCode: true } }),
@@ -134,13 +159,18 @@ export const bookingService = {
 
     // 2. Calculate authoritative total (server-side, never from client)
     const fare = flight.fareOptions?.find(f => f.id === fareId);
-    if (!fare) throw new Error('Selected fare is not available for this flight');
+    if (!fare) {
+      const availableFares = (flight.fareOptions || []).map(f => f.name || f.id).join(', ');
+      throw new Error(`Selected fare "${fareId}" is not available for this flight. Available fare(s): ${availableFares || 'None'}.`);
+    }
     const basePrice = fare.price;
 
     const BASE_TAX = 45; // fixed tax per booking
     const totalAmount = parseFloat((basePrice * passengerData.length + BASE_TAX + addOnsTotal).toFixed(2));
     const currency = flight.currency || 'USD';
     const bookingReference = genRef('ST-FLT');
+    const isDuffel = flightId.startsWith('duffel');
+    const isTravelport = flightId.startsWith('tp_');
 
     // 3. Atomic transaction: Booking + FlightBooking + Passengers + Payment
     const booking = await prisma.$transaction(async (tx) => {
@@ -158,10 +188,10 @@ export const bookingService = {
       await tx.flightBooking.create({
         data: {
           bookingId:         newBooking.id,
-          provider:          flightId.startsWith('duffel') ? 'DUFFEL' : 'DATABASE',
+          provider:          isDuffel ? 'DUFFEL' : isTravelport ? 'TRAVELPORT' : 'DATABASE',
           externalBookingId: flightId,
           flightOfferId:     flightId.startsWith('db_') ? flightId.replace('db_', '') : null,
-          fareClass:         fareId,
+          fareClass:         fare.id,
           flightNumber:      flight.flightNumber,
           departureLocation: flight.departureAirport,
           arrivalLocation:   flight.arrivalAirport,
@@ -171,7 +201,7 @@ export const bookingService = {
           extraBaggageKg: extraBaggageKg || null,
           meal: meal === 'NONE' ? null : meal,
           addOnsTotal,
-          smartTripTicketId: `ST-TKT-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
+          smartTripTicketId: (isDuffel || isTravelport) ? null : `ST-DEMO-TKT-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
         },
       });
 
@@ -516,7 +546,7 @@ export const bookingService = {
     if (!cancellationStart.created) {
       const booking = await prisma.booking.findUnique({
         where: { id: bookingId },
-        include: { flightBooking: true, hotelBooking: true, passengers: true, payments: true, cancellations: true },
+        include: { flightBooking: true, hotelBooking: true, packageBooking: true, passengers: true, payments: true, cancellations: true },
       });
       return addCancellationCurrency(booking);
     }
@@ -548,6 +578,7 @@ export const bookingService = {
       include: {
         flightBooking: true,
         hotelBooking: true,
+        packageBooking: true,
         passengers: true,
         payments: true,
         cancellations: true,
