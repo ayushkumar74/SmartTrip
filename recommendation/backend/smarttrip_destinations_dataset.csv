@@ -1,0 +1,1001 @@
+destination_name,country,state_or_region,destination_type,budget_level,avg_trip_cost_inr,recommended_duration_days,rating,best_season,suitable_for,activities,popularity_score
+Goa (North Goa),India,Goa,Beach,Medium,28000,3,4.4,Nov-Mar,"Family, Couple, Friends, Honeymoon","Beach walks, Beach volleyball, Beach shacks, Flea market shopping, Sunset viewing",87
+Goa (South Goa),India,Goa,Beach,Medium,20500,3,4.6,Nov-Mar,"Family, Couple, Friends, Honeymoon","Dolphin spotting, Beach shacks, Swimming, Cruise on Mandovi, Sunset viewing",84
+Gokarna,India,Karnataka,Beach,Medium,23500,4,4.5,Oct-Mar,"Family, Couple, Friends","Beach volleyball, Beach shacks, Dolphin spotting, Temple architecture tours, Sunbathing",65
+Varkala,India,Kerala,Beach,Medium,34000,5,4.2,Sep-Mar,"Family, Couple, Solo, Friends, Honeymoon","Dolphin spotting, Beach volleyball, Photography, Backwater cruise, Sunset viewing",79
+Kovalam,India,Kerala,Beach,High,35500,5,4.3,Sep-Mar,"Family, Couple, Friends, Honeymoon","Dolphin spotting, Water sports, Swimming, Tea and spice plantation tour, Beach shacks",77
+Alibaug,India,Maharashtra,Beach,Medium,26500,5,4.3,Nov-Feb,"Family, Couple, Friends","Sunset viewing, Swimming, Seafood tasting, Monsoon trekking, Dolphin spotting",56
+Tarkarli,India,Maharashtra,Beach,Medium,30500,5,4.1,Nov-Feb,"Family, Couple, Friends, Adventure","Sunset viewing, Photography, Sunbathing, Vada pav tasting, Beach shacks",47
+Diu,India,Daman and Diu,Beach,Medium,19000,3,4.1,Nov-Feb,"Family, Couple, Solo, Friends","Beach volleyball, Water sports, Seafood tasting, Sunbathing",28
+Digha,India,West Bengal,Beach,Medium,21500,5,4.2,Oct-Mar,"Couple, Friends","Swimming, Sunset viewing, Photography, Bengali sweets tasting, Seafood tasting",45
+Marari Beach,India,Kerala,Beach,Medium,17000,3,3.8,Sep-Mar,"Family, Couple, Friends","Sunbathing, Seafood tasting, Dolphin spotting, Beach walks, Kathakali show",52
+Havelock Island,India,Andaman and Nicobar Islands,Beach,High,54500,6,4.4,Nov-May,"Couple, Solo, Friends, Honeymoon, Adventure","Photography, Dolphin spotting, Sunset viewing, Snorkeling, Seafood tasting",66
+Neil Island,India,Andaman and Nicobar Islands,Beach,High,37500,6,3.7,Nov-May,"Family, Couple, Friends, Honeymoon","Dolphin spotting, Water sports, Sunset viewing, Island hopping, Beach walks",28
+Port Blair,India,Andaman and Nicobar Islands,Beach,High,46000,6,4.3,Nov-May,"Couple, Friends","Seafood tasting, Dolphin spotting, Beach volleyball, Scuba diving, Water sports",72
+Gopalpur-on-Sea,India,Odisha,Beach,Medium,20000,5,4.0,Nov-Feb,"Family, Couple, Friends","Beach shacks, Swimming, Water sports, Tribal village visits, Dolphin spotting",21
+Kanyakumari,India,Tamil Nadu,Beach,Medium,15000,3,4.4,Nov-Feb,"Family, Couple, Solo, Friends","Beach volleyball, Swimming, Beach shacks, Chettinad cuisine tasting, Photography",79
+Mandarmani,India,West Bengal,Beach,Medium,17000,3,4.2,Oct-Mar,"Couple, Friends","Beach shacks, Sunbathing, Photography, Tea estate visits, Water sports",76
+Bekal,India,Kerala,Beach,Medium,18500,3,3.9,Sep-Mar,"Family, Couple, Friends, Honeymoon","Dolphin spotting, Beach volleyball, Beach walks, Backwater cruise, Sunbathing",38
+Manali,India,Himachal Pradesh,Mountain,Medium,21000,5,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Friends, Honeymoon","Viewpoint visits, Sightseeing, Stargazing, Snow activities, Camping",87
+Shimla,India,Himachal Pradesh,Mountain,Medium,20000,4,4.6,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Stargazing, Cafe hopping, Bonfire nights, Snow activities, Sightseeing",83
+Dalhousie,India,Himachal Pradesh,Mountain,Medium,24500,6,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Cafe hopping, Short hikes, Photography, Apple orchard visits, Local market visits",25
+Dharamshala,India,Himachal Pradesh,Mountain,Medium,24500,4,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Bonfire nights, Stargazing, Cafe hopping, Snow activities, Camping",54
+McLeod Ganj,India,Himachal Pradesh,Mountain,Medium,21500,5,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Cafe hopping, Nature walks, Camping, Paragliding, Short hikes",75
+Kasol,India,Himachal Pradesh,Mountain,Medium,32500,6,4.6,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Sightseeing, Nature walks, Bonfire nights, Snow activities, Camping",58
+Spiti Valley,India,Himachal Pradesh,Mountain,Medium,22500,5,4.5,Jun-Sep,"Family, Couple, Friends, Adventure","Sightseeing, Local market visits, Cafe hopping, Snow activities, Short hikes",80
+Kufri,India,Himachal Pradesh,Mountain,Low,11000,2,3.7,Dec-Feb,"Family, Couple, Friends","Nature walks, Cafe hopping, Camping, Mountain cafes, Sightseeing",44
+Nainital,India,Uttarakhand,Mountain,Medium,26000,5,4.8,Mar-Jun & Sep-Nov,"Family, Couple, Friends, Honeymoon","Cafe hopping, Nature walks, Bonfire nights, River rafting, Local market visits",96
+Mussoorie,India,Uttarakhand,Mountain,Medium,23000,4,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Viewpoint visits, Short hikes, Camping, Himalayan trekking, Local market visits",100
+Auli,India,Uttarakhand,Mountain,Medium,19000,4,4.1,Dec-Mar,"Family, Couple, Solo, Friends, Honeymoon, Adventure","Local market visits, Sightseeing, Short hikes, Himalayan trekking, Stargazing",64
+Kausani,India,Uttarakhand,Mountain,Medium,21000,4,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Camping, Stargazing, Photography, Ganga aarti, Viewpoint visits",51
+Almora,India,Uttarakhand,Mountain,Medium,18500,3,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Bonfire nights, Nature walks, Local market visits, Yoga sessions, Photography",54
+Lansdowne,India,Uttarakhand,Mountain,Medium,19000,3,3.7,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Bonfire nights, Camping, Photography, Ganga aarti, Cafe hopping",36
+Chopta,India,Uttarakhand,Mountain,Low,14500,3,4.3,Mar-Jun & Sep-Nov,"Family, Solo, Friends","Photography, Stargazing, Viewpoint visits, Yoga sessions, Sightseeing",51
+Leh,India,Ladakh,Mountain,High,63500,8,4.9,May-Sep,"Family, Couple, Friends, Adventure","Short hikes, Photography, Stargazing, High-altitude drives, Viewpoint visits",98
+Nubra Valley,India,Ladakh,Mountain,High,52000,8,4.4,May-Sep,"Family, Couple, Friends, Adventure","Nature walks, Viewpoint visits, Short hikes, Monastery visits, Local market visits",70
+Pangong Lake,India,Ladakh,Mountain,High,38500,6,4.4,May-Sep,"Family, Couple, Solo, Friends, Adventure","Picnicking, Boating, Stargazing, Camping, Yak-wool shopping",78
+Darjeeling,India,West Bengal,Mountain,Medium,19500,3,4.7,Mar-May & Oct-Dec,"Family, Couple, Friends, Honeymoon","Local market visits, Camping, Nature walks, Bengali sweets tasting, Cafe hopping",88
+Gangtok,India,Sikkim,Mountain,Medium,33500,6,4.2,Mar-May & Oct-Dec,"Family, Couple, Friends, Honeymoon","Stargazing, Photography, Sightseeing, Monastery visits, Cafe hopping",55
+Pelling,India,Sikkim,Mountain,High,45500,8,4.1,Mar-May & Oct-Dec,"Family, Couple, Friends, Honeymoon","Nature walks, Short hikes, Cafe hopping, Monastery visits, Local market visits",58
+Yumthang Valley,India,Sikkim,Mountain,Medium,23500,4,3.7,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Stargazing, Local market visits, Nature walks, Yak safari, Cafe hopping",48
+Tawang,India,Arunachal Pradesh,Mountain,High,46500,8,4.1,Oct-Apr,"Family, Couple, Friends, Adventure","Sightseeing, Nature walks, Photography, Short hikes",72
+Munnar,India,Kerala,Mountain,Medium,28500,4,4.9,Sep-Mar,"Family, Couple, Solo, Friends, Honeymoon","Local market visits, Camping, Sightseeing, Tea and spice plantation tour, Photography",93
+Ooty,India,Tamil Nadu,Mountain,Medium,26000,4,4.6,Mar-Jun & Sep-Nov,"Family, Couple, Friends, Honeymoon","Bonfire nights, Viewpoint visits, Nature walks, Chettinad cuisine tasting, Cafe hopping",85
+Kodaikanal,India,Tamil Nadu,Mountain,Medium,21500,4,4.6,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Bonfire nights, Nature walks, Photography, Chettinad cuisine tasting, Camping",68
+Coorg,India,Karnataka,Mountain,Medium,19000,3,4.7,Oct-Mar,"Family, Couple, Solo, Friends, Honeymoon","Viewpoint visits, Cafe hopping, Bonfire nights, Coracle ride, Photography",98
+Chikmagalur,India,Karnataka,Mountain,Medium,22500,5,4.2,Oct-Mar,"Family, Couple, Solo, Friends, Honeymoon","Sightseeing, Cafe hopping, Nature walks, Filter coffee tasting, Stargazing",80
+Yercaud,India,Tamil Nadu,Mountain,Medium,28000,5,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Stargazing, Cafe hopping, Viewpoint visits, Silk shopping, Nature walks",65
+Valley of Flowers,India,Uttarakhand,Nature,Low,13000,2,4.5,Jul-Sep,"Family, Couple, Solo, Friends","Picnicking, Waterfall visits, Photography, Yoga sessions, Short hikes",70
+Cherrapunji,India,Meghalaya,Nature,Medium,28500,5,4.5,Oct-May,"Family, Couple, Solo, Friends","Boating, Photography, Nature walks, Cave exploration, Village visits",75
+Shillong,India,Meghalaya,Nature,Medium,35000,6,4.1,Oct-Apr,"Family, Couple, Solo","Village visits, Short hikes, Eco-tourism, Cave exploration, Sunrise viewing",67
+Dawki,India,Meghalaya,Nature,Medium,27500,4,4.3,Oct-Apr,"Family, Couple, Solo","Nature walks, Picnicking, Waterfall visits, Waterfall swimming, Eco-tourism",43
+Majuli Island,India,Assam,Nature,Medium,22000,4,4.0,Oct-Apr,"Family, Couple, Solo, Friends","Nature walks, Waterfall visits, Bird watching, Tea garden visits, Village visits",54
+Sundarbans National Park,India,West Bengal,Wildlife,Medium,20500,2,4.4,Nov-Mar,"Family, Couple, Solo, Friends","Guided nature walks, Bird watching, Tiger spotting, Interpretation centre visits, Tea estate visits",78
+Kaziranga National Park,India,Assam,Wildlife,Medium,33000,3,4.6,Nov-Apr,"Family, Couple, Friends, Adventure","Jungle safari, Guided nature walks, Bird watching, Camping, River cruise",75
+Jim Corbett National Park,India,Uttarakhand,Wildlife,Medium,24500,3,4.5,Nov-Jun,"Family, Friends, Adventure","Wildlife photography, Guided nature walks, Camping, Tiger spotting, Himalayan trekking",85
+Ranthambore National Park,India,Rajasthan,Wildlife,Medium,23000,2,4.8,Nov-Apr,"Family, Friends, Adventure","Bird watching, Wildlife photography, Tiger spotting, Camping, Camel safari",80
+Bandhavgarh National Park,India,Madhya Pradesh,Wildlife,Medium,15500,2,4.4,Nov-Apr,"Family, Couple, Friends","Jungle safari, Bird watching, Nature trails, Wildlife photography, Fort exploration",74
+Kanha National Park,India,Madhya Pradesh,Wildlife,Medium,17000,2,4.8,Nov-Apr,"Family, Couple, Friends","Guided nature walks, Jungle safari, Boat safari, Tiger spotting, Fort exploration",80
+Gir National Park,India,Gujarat,Wildlife,Low,14500,2,4.3,Nov-Apr,"Family, Couple, Friends, Adventure","Guided nature walks, Bird watching, Village visits, Nature trails, Gujarati thali tasting",71
+Periyar Wildlife Sanctuary,India,Kerala,Wildlife,Medium,24500,2,4.1,Sep-Mar,"Family, Couple, Solo, Friends","Guided nature walks, Wildlife photography, Camping, Tiger spotting, Ayurvedic massage",70
+Pench National Park,India,Madhya Pradesh,Wildlife,Medium,22500,3,4.2,Nov-Apr,"Family, Friends","Guided nature walks, Jungle safari, Camping, Wildlife photography, Tribal art visits",40
+Wayanad,India,Kerala,Nature,Medium,19500,3,4.6,Sep-Mar,"Family, Couple, Solo, Friends, Honeymoon","Picnicking, Waterfall visits, Boating, Backwater cruise, Sunrise viewing",62
+Kodagu Backwaters,India,Karnataka,Nature,Medium,16000,4,4.4,Oct-Mar,"Family, Couple, Friends","Short hikes, Boating, Nature walks, Coffee plantation tour, Village visits",36
+Rann of Kutch,India,Gujarat,Nature,Medium,23500,4,4.3,Nov-Feb,"Family, Couple, Solo","Waterfall visits, Short hikes, Picnicking, Garba evenings, Photography",70
+Khonoma Village,India,Nagaland,Nature,Medium,30500,6,4.0,Oct-Apr,"Family, Couple, Solo, Friends","Boating, Short hikes, Picnicking, Photography",22
+Rishikesh,India,Uttarakhand,Adventure,Medium,26000,3,4.7,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Trekking, River crossing, Camping, Yoga sessions, Photography",92
+Bir Billing,India,Himachal Pradesh,Adventure,Medium,23000,3,4.2,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Trekking, Camping, Bonfire nights, Snow activities, Nature trails",69
+Manali Solang Valley,India,Himachal Pradesh,Adventure,Medium,23000,4,4.5,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Rappelling, Nature trails, Rock climbing, Paragliding, Photography",81
+Leh-Ladakh Biking Circuit,India,Ladakh,Adventure,High,59500,7,4.5,May-Sep,"Solo, Friends, Adventure","Rock climbing, Mountain biking, Photography, Stargazing, Camping",54
+Zanskar Valley,India,Ladakh,Adventure,High,52000,7,4.3,Jun-Sep,"Solo, Friends, Adventure","Trekking, Mountain biking, Bonfire nights, High-altitude drives, Camping",46
+Andaman Scuba Diving (Havelock),India,Andaman and Nicobar Islands,Adventure,High,81000,8,4.1,Nov-May,"Friends, Adventure","Stargazing, Bonfire nights, Mountain biking, Scuba diving, River crossing",63
+Goa Water Sports (Baga),India,Goa,Adventure,Medium,34000,5,4.2,Oct-Mar,"Friends, Adventure","Mountain biking, Stargazing, Rappelling, Beach shack dining, Camping",76
+Auli Skiing Circuit,India,Uttarakhand,Adventure,Medium,30500,4,4.4,Dec-Mar,"Couple, Friends, Adventure","Rappelling, Photography, Nature trails, Yoga sessions, Bonfire nights",64
+Coorg River Rafting (Barapole),India,Karnataka,Adventure,Medium,28000,5,3.9,Oct-Mar,"Friends, Adventure","Bonfire nights, Camping, Trekking, Rock climbing, Coracle ride",54
+Agra (Taj Mahal),India,Uttar Pradesh,Heritage,Medium,16000,3,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Monument visits, Light-and-sound show, Architecture tours, Evening aarti, Guided heritage walks",85
+Fatehpur Sikri,India,Uttar Pradesh,Heritage,Low,6000,1,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Architecture tours, Monument visits, Ghat visits, Cultural performances",71
+Jaipur,India,Rajasthan,Heritage,Low,11500,2,4.7,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Local cuisine tasting, Light-and-sound show, Camel safari, Monument visits",92
+Udaipur,India,Rajasthan,Heritage,Medium,23500,4,4.8,Oct-Mar,"Family, Couple, Solo, Friends, Honeymoon","Local cuisine tasting, Guided heritage walks, Light-and-sound show, Camel safari, Handicraft shopping",87
+Jodhpur,India,Rajasthan,Heritage,Low,9500,1,4.6,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Sightseeing, Photography, Folk dance evenings, Cultural performances",81
+Jaisalmer,India,Rajasthan,Heritage,Low,8500,1,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Museum visits, Local cuisine tasting, Camel safari, Cultural performances",65
+Chittorgarh,India,Rajasthan,Heritage,Low,8000,1,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Architecture tours, Monument visits, Photography, Desert camping, Museum visits",29
+Bikaner,India,Rajasthan,Heritage,Medium,16500,3,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Handicraft shopping, Architecture tours, Folk dance evenings, Light-and-sound show",38
+Hampi,India,Karnataka,Heritage,Low,13500,3,4.5,Oct-Mar,"Family, Solo","Architecture tours, Monument visits, Light-and-sound show, Temple architecture tours, Local cuisine tasting",75
+Mysore,India,Karnataka,Heritage,Low,13000,2,4.5,Oct-Mar,"Family, Solo, Friends","Cultural performances, Museum visits, Sightseeing, Coffee plantation tour, Photography",60
+Khajuraho,India,Madhya Pradesh,Heritage,Low,13000,2,4.5,Oct-Mar,"Family, Solo, Friends","Local cuisine tasting, Cultural performances, Handicraft shopping, Fort exploration, Light-and-sound show",80
+Orchha,India,Madhya Pradesh,Heritage,Low,7000,1,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Architecture tours, Local cuisine tasting, Tribal art visits, Guided heritage walks",40
+Gwalior,India,Madhya Pradesh,Heritage,Low,8500,1,4.1,Oct-Mar,"Family, Solo, Friends","Sightseeing, Light-and-sound show, Cultural performances, Tiger safari, Museum visits",39
+Mahabalipuram,India,Tamil Nadu,Heritage,Low,9000,1,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Architecture tours, Cultural performances, Classical dance shows, Museum visits",68
+Konark,India,Odisha,Heritage,Medium,15500,3,4.8,Oct-Mar,"Family, Couple, Solo, Friends","Architecture tours, Cultural performances, Museum visits, Pattachitra art visits, Handicraft shopping",86
+Ajanta and Ellora Caves,India,Maharashtra,Heritage,Low,8500,1,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Cave exploration, Guided tours, Monument visits, Guided heritage walks, Fort exploration",54
+Hyderabad (Golconda & Charminar),India,Telangana,Heritage,Low,11000,2,4.8,Oct-Mar,"Family, Couple, Solo, Friends","Architecture tours, Guided heritage walks, Cultural performances, Biryani tasting, Museum visits",98
+Champaner-Pavagadh,India,Gujarat,Heritage,Low,7500,1,4.2,Oct-Mar,"Family, Couple, Solo","Guided heritage walks, Local cuisine tasting, Light-and-sound show, Garba evenings, Museum visits",51
+Varanasi,India,Uttar Pradesh,Religious,Low,12500,3,4.6,Oct-Mar,"Family, Solo, Religious","Pilgrim circuit, Heritage walks, Local market visits, Street food tasting, Meditation",100
+Haridwar,India,Uttarakhand,Religious,Low,12500,3,4.6,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Pilgrim circuit, Prasad tasting, Aarti attendance, Himalayan trekking, Spiritual retreats",93
+Rishikesh Ashrams Circuit,India,Uttarakhand,Religious,Low,6500,1,4.5,Mar-Jun & Sep-Nov,"Family, Religious","Ghat visits, Heritage walks, Temple visits, River rafting, Meditation",76
+Vaishno Devi (Katra),India,Jammu and Kashmir,Religious,Medium,18500,3,4.6,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Heritage walks, Temple visits, Pilgrim circuit, Shikara ride, Spiritual retreats",90
+Amritsar (Golden Temple),India,Punjab,Religious,Low,9000,3,4.7,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Temple visits, Ghat visits, Darshan, Langar experience",92
+Tirupati,India,Andhra Pradesh,Religious,Medium,15500,3,4.8,Oct-Mar,"Family, Religious","Pilgrim circuit, Temple visits, Meditation, Andhra cuisine tasting, Prasad tasting",98
+Shirdi,India,Maharashtra,Religious,Low,5500,1,4.9,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Ghat visits, Prasad tasting, Fort exploration, Spiritual retreats",94
+Puri (Jagannath Temple),India,Odisha,Religious,Low,8000,1,4.6,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Temple visits, Spiritual retreats, Ghat visits, Tribal village visits",76
+Bodh Gaya,India,Bihar,Religious,Low,8500,2,4.4,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Darshan, Ghat visits, Heritage walks, Prasad tasting",58
+Ajmer Sharif,India,Rajasthan,Religious,Low,6500,1,4.6,Oct-Mar,"Family, Solo, Religious","Heritage walks, Sufi heritage walks, Meditation, Desert camping",78
+Rameswaram,India,Tamil Nadu,Religious,Low,8500,2,4.4,Oct-Mar,"Family, Solo, Religious","Pilgrim circuit, Prasad tasting, Darshan, Temple architecture tours, Temple visits",78
+Dwarka,India,Gujarat,Religious,Low,7500,2,4.7,Oct-Mar,"Family, Solo, Religious","Heritage walks, Prasad tasting, Meditation, Gujarati thali tasting, Aarti attendance",74
+Madurai (Meenakshi Temple),India,Tamil Nadu,Religious,Low,8500,1,4.4,Oct-Mar,"Family, Religious","Darshan, Temple visits, Meditation, Heritage walks, Chettinad cuisine tasting",60
+Kedarnath,India,Uttarakhand,Religious,Low,8000,1,4.4,May-Jun & Sep-Oct,"Family, Solo, Religious","Prasad tasting, Heritage walks, Ghat visits, Himalayan trekking, Local market visits",61
+Badrinath,India,Uttarakhand,Religious,Low,8500,2,4.7,May-Jun & Sep-Oct,"Family, Solo, Religious","Aarti attendance, Ghat visits, Temple visits, Ganga aarti, Pilgrim circuit",78
+Somnath,India,Gujarat,Religious,Low,9000,2,4.3,Oct-Mar,"Family, Solo, Religious","Ghat visits, Pilgrim circuit, Spiritual retreats, Gujarati thali tasting, Heritage walks",70
+Guruvayur,India,Kerala,Religious,Low,12500,3,4.3,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Spiritual retreats, Ghat visits, Backwater cruise, Pilgrim circuit",25
+Pushkar,India,Rajasthan,Religious,Low,10000,2,4.4,Oct-Mar,"Family, Religious","Prasad tasting, Ghat visits, Spiritual retreats, Desert camping, Darshan",81
+Sabarimala,India,Kerala,Religious,Low,9000,1,4.5,Oct-Mar,"Family, Solo, Religious","Heritage walks, Meditation, Prasad tasting, Tea and spice plantation tour, Ghat visits",61
+Udaipur Palace Retreats,India,Rajasthan,Luxury,High,102500,4,4.6,Oct-Mar,"Family, Couple, Honeymoon","Photography, Heritage walks, Spa and wellness, Yoga and meditation, Folk dance evenings",84
+Alleppey Backwaters Houseboat,India,Kerala,Luxury,High,100000,4,4.7,Sep-Mar,"Family, Couple, Honeymoon","Houseboat cruise, Village visits, Sunset cruise, Heritage stays, Kathakali show",82
+Jaipur Heritage Hotels,India,Rajasthan,Luxury,High,103000,4,4.6,Oct-Mar,"Family, Couple, Honeymoon","Shopping, Sunset cruise, Private tours, Folk dance evenings, Yoga and meditation",92
+Goa Luxury Resorts (Candolim),India,Goa,Luxury,High,68000,3,4.3,Nov-Mar,"Family, Couple, Honeymoon","Shopping, Yoga and meditation, Sunset cruise, Cruise on Mandovi, Pool and resort stay",52
+Coorg Luxury Plantation Stays,India,Karnataka,Luxury,High,67500,3,4.4,Oct-Mar,"Family, Couple, Honeymoon","Yoga and meditation, Pool and resort stay, Spa and wellness, Temple architecture tours, Cultural evenings",54
+Ranthambore Luxury Safari Lodges,India,Rajasthan,Luxury,High,86000,4,4.1,Oct-Mar,"Couple, Honeymoon","Fine dining, Sunset cruise, Cultural evenings, Folk dance evenings, Shopping",31
+Mumbai,India,Maharashtra,City,Medium,29500,4,4.7,Oct-Mar,"Family, Solo, Friends, Business","City tours, Cafe hopping, Street food tasting, Monsoon trekking, Local market visits",82
+Delhi,India,Delhi,City,Medium,27000,4,4.5,Oct-Mar,"Family, Friends, Business","Nightlife, Sightseeing, City tours, Shopping",91
+Bangalore,India,Karnataka,City,Medium,31500,4,4.6,Oct-Mar,"Family, Couple, Solo, Friends, Business","Cafe hopping, Local market visits, Heritage walks, Filter coffee tasting, Sightseeing",98
+Kolkata,India,West Bengal,City,Medium,23500,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends, Business","Live music, Sightseeing, Nightlife, Heritage tram ride, Street food tasting",87
+Chennai,India,Tamil Nadu,City,Medium,22000,3,4.6,Oct-Mar,"Family, Solo, Friends, Business","Heritage walks, Live music, City tours, Temple architecture tours, Nightlife",89
+Pune,India,Maharashtra,City,Medium,26500,3,4.7,Oct-Mar,"Family, Couple, Solo, Friends, Business","Street food tasting, Heritage walks, Local market visits, Vada pav tasting, Shopping",88
+Ahmedabad,India,Gujarat,City,Medium,26000,4,4.1,Oct-Mar,"Family, Couple, Friends, Business","Cafe hopping, Museum visits, Heritage walks, Handicraft shopping, Live music",80
+Chandigarh,India,Punjab,City,Low,11500,2,4.2,Oct-Mar,"Family, Friends, Business","City tours, Cafe hopping, Museum visits, Heritage walks, Sightseeing",71
+Lucknow,India,Uttar Pradesh,City,Low,12000,2,4.5,Oct-Mar,"Family, Couple, Solo, Friends, Business","Street food tasting, Sightseeing, Cafe hopping, Evening aarti, City tours",93
+Surat,India,Gujarat,City,Medium,16500,3,4.3,Oct-Mar,"Family, Couple, Friends, Business","Local market visits, Nightlife, Live music, Garba evenings, Heritage walks",62
+Indore,India,Madhya Pradesh,City,Low,12000,2,3.7,Oct-Mar,"Family, Couple, Friends, Business","Local market visits, Shopping, Sightseeing, Fort exploration, Cafe hopping",38
+Pondicherry,India,Puducherry,Cultural,Low,13000,2,4.2,Oct-Mar,"Family, Couple, Solo, Friends, Honeymoon","Art and craft workshops, Photography, Museum visits, Local festivals",56
+Kutch Rann Utsav,India,Gujarat,Cultural,Low,11500,2,4.5,Nov-Feb,"Family, Couple, Solo, Friends","Folk music evenings, Museum visits, Art and craft workshops, Gujarati thali tasting, Cultural performances",71
+Kochi (Fort Kochi),India,Kerala,Cultural,Low,11000,1,4.9,Oct-Mar,"Family, Solo","Fort exploration, Local cuisine tasting, Museum visits, Local festivals, Tea and spice plantation tour",91
+Thanjavur,India,Tamil Nadu,Cultural,Low,13500,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Folk music evenings, Local festivals, Cuisine tasting, Classical dance shows, Museum visits",61
+Bishnupur,India,West Bengal,Cultural,Low,10500,1,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Village visits, Heritage walks, Photography, Bengali sweets tasting, Art and craft workshops",52
+Kumbhalgarh,India,Rajasthan,Cultural,Low,11500,2,4.2,Oct-Mar,"Family, Couple, Solo","Handicraft shopping, Cuisine tasting, Local festivals, Camel safari, Photography",36
+Mahabaleshwar,India,Maharashtra,Nature,Medium,16500,3,4.5,Jul-Sep,"Family, Couple, Solo, Friends, Honeymoon","Boating, Nature walks, Village visits, Cave temple visits, Bird watching",78
+Lonavala,India,Maharashtra,Nature,Medium,18000,3,4.2,Jul-Sep,"Family, Couple, Solo, Friends, Honeymoon","Nature walks, Short hikes, Waterfall visits, Vada pav tasting, Village visits",63
+Matheran,India,Maharashtra,Nature,Medium,18000,4,3.8,Jul-Sep,"Family, Couple, Solo, Friends, Honeymoon","Boating, Village visits, Sunrise viewing, Fort exploration, Picnicking",36
+Panchgani,India,Maharashtra,Nature,Medium,16000,4,4.3,Jul-Sep,"Family, Couple, Friends","Short hikes, Photography, Waterfall visits, Cave temple visits, Nature walks",43
+Srinagar (Dal Lake),India,Jammu and Kashmir,Luxury,High,72000,3,4.8,Mar-Jun & Sep-Nov,"Couple, Honeymoon","Photography, Boating, Heritage stays, Fine dining, Kahwa tasting",88
+Gulmarg,India,Jammu and Kashmir,Mountain,Medium,28000,4,4.3,Dec-Mar,"Family, Couple, Solo, Friends, Honeymoon","Cafe hopping, Viewpoint visits, Sightseeing, Pashmina shopping, Stargazing",62
+Pahalgam,India,Jammu and Kashmir,Mountain,Medium,25000,5,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Stargazing, Cafe hopping, Viewpoint visits, Shikara ride, Short hikes",55
+Sonmarg,India,Jammu and Kashmir,Mountain,Medium,22000,3,4.3,Mar-Jun & Sep-Nov,"Family, Friends","Stargazing, Sightseeing, Local market visits, Kahwa tasting, Viewpoint visits",61
+Mount Abu,India,Rajasthan,Mountain,Medium,33500,6,4.3,Jul-Mar,"Family, Solo, Friends","Nature walks, Viewpoint visits, Bonfire nights, Camel safari, Local market visits",79
+Bundi,India,Rajasthan,Heritage,Low,9500,1,4.1,Oct-Mar,"Family, Solo, Friends","Photography, Architecture tours, Light-and-sound show, Camel safari, Handicraft shopping",22
+Ranakpur Jain Temple,India,Rajasthan,Religious,Low,13000,3,4.7,Oct-Mar,"Family, Solo, Religious","Temple visits, Prasad tasting, Pilgrim circuit, Aarti attendance, Desert camping",84
+Kota,India,Rajasthan,City,Low,14500,2,4.1,Oct-Mar,"Family, Solo, Friends","Street food tasting, Sightseeing, City tours, Desert camping, Local market visits",49
+Alwar,India,Rajasthan,Heritage,Low,13000,2,4.0,Oct-Mar,"Family, Solo, Friends","Handicraft shopping, Local cuisine tasting, Light-and-sound show, Folk dance evenings, Guided heritage walks",31
+Sariska Tiger Reserve,India,Rajasthan,Wildlife,Medium,16000,2,4.5,Nov-Apr,"Family, Couple, Friends","Nature trails, Bird watching, Jungle safari, Boat safari, Desert camping",67
+Keoladeo National Park (Bharatpur),India,Rajasthan,Wildlife,Medium,24500,3,4.6,Nov-Apr,"Family, Solo, Friends, Adventure","Bird watching, Jungle safari, Nature trails, Wildlife photography, Folk dance evenings",70
+Mandawa,India,Rajasthan,Heritage,Low,7500,1,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Guided heritage walks, Architecture tours, Folk dance evenings, Museum visits",44
+Nawalgarh,India,Rajasthan,Cultural,Low,8500,1,3.8,Oct-Mar,"Family, Couple, Solo","Museum visits, Village visits, Art and craft workshops, Desert camping, Local festivals",32
+Shekhawati,India,Rajasthan,Cultural,Low,13500,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Local festivals, Village visits, Desert camping, Heritage walks",37
+Ajmer,India,Rajasthan,City,Medium,17500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Heritage walks, Live music, Museum visits, Camel safari, Sightseeing",31
+Osian,India,Rajasthan,Heritage,Medium,15500,3,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Museum visits, Architecture tours, Camel safari, Guided heritage walks",30
+Sam Sand Dunes,India,Rajasthan,Adventure,Medium,34500,6,4.1,Oct-Mar,"Solo, Friends, Adventure","Stargazing, Nature trails, Rock climbing, Folk dance evenings, Photography",73
+Kuldhara Village,India,Rajasthan,Heritage,Low,8500,1,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Museum visits, Guided heritage walks, Camel safari, Architecture tours",54
+Neemrana Fort,India,Rajasthan,Luxury,High,94000,4,4.6,Oct-Mar,"Couple, Honeymoon","Fort exploration, Light-and-sound show, Spa and wellness, Private tours, Folk dance evenings",59
+Samode Palace,India,Rajasthan,Luxury,High,43000,3,4.3,Oct-Mar,"Family, Couple, Honeymoon","Palace tours, Museum visits, Pool and resort stay, Sunset cruise, Desert camping",33
+Bera Leopard Safari,India,Rajasthan,Wildlife,Medium,22000,3,4.4,Nov-Apr,"Family, Couple, Solo, Friends","Village visits, Bird watching, Camping, Folk dance evenings, Interpretation centre visits",33
+Jawai Leopard Camps,India,Rajasthan,Luxury,High,67500,4,3.9,Oct-Mar,"Family, Couple, Honeymoon","Stargazing, Desert camping, Fine dining, Spa and wellness, Folk dance evenings",34
+Nathdwara,India,Rajasthan,Religious,Low,9500,2,4.5,Oct-Mar,"Family, Religious","Heritage walks, Prasad tasting, Aarti attendance, Desert camping, Meditation",78
+Eklingji Temple,India,Rajasthan,Religious,Low,9000,3,4.4,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Prasad tasting, Local market visits, Spiritual retreats, Folk dance evenings",57
+Haldighati,India,Rajasthan,Heritage,Low,13500,3,3.8,Oct-Mar,"Family, Couple, Solo","Sightseeing, Handicraft shopping, Monument visits, Camel safari, Guided heritage walks",30
+Deeg Palace,India,Rajasthan,Heritage,Medium,15000,3,3.8,Oct-Mar,"Family, Solo, Friends","Museum visits, Photography, Monument visits, Local cuisine tasting, Palace visits",45
+Bhangarh Fort,India,Rajasthan,Heritage,Low,8500,1,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Local cuisine tasting, Guided heritage walks, Architecture tours, Camel safari",29
+Abhaneri Chand Baori,India,Rajasthan,Heritage,Low,8000,1,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Museum visits, Photography, Folk dance evenings, Cultural performances",45
+Dilwara Temples,India,Rajasthan,Religious,Low,11500,3,4.2,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Darshan, Prasad tasting, Local market visits, Folk dance evenings",76
+Khatu Shyamji,India,Rajasthan,Religious,Low,10500,3,4.7,Oct-Mar,"Family, Religious","Spiritual retreats, Meditation, Aarti attendance, Camel safari, Darshan",64
+Salasar Balaji,India,Rajasthan,Religious,Low,12000,3,4.4,Oct-Mar,"Family, Solo, Religious","Ghat visits, Temple visits, Prasad tasting, Camel safari, Local market visits",55
+Karni Mata Temple Deshnoke,India,Rajasthan,Religious,Low,12500,3,4.4,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Prasad tasting, Darshan, Temple visits, Desert camping",47
+Sirohi,India,Rajasthan,Nature,Low,14000,4,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Eco-tourism, Waterfall visits, Village visits, Desert camping, Bird watching",23
+Banswara,India,Rajasthan,Nature,Low,11000,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Waterfall visits, Short hikes, Boating, Folk dance evenings, Picnicking",36
+Dungarpur,India,Rajasthan,Heritage,Low,13000,3,4.0,Oct-Mar,"Family, Couple, Solo","Handicraft shopping, Light-and-sound show, Museum visits, Camel safari, Sightseeing",22
+Sambhar Lake,India,Rajasthan,Nature,Low,10500,2,4.1,Oct-Mar,"Family, Couple, Friends","Picnicking, Lakeside walks, Waterfall visits, Sunrise viewing, Folk dance evenings",47
+Jhunjhunu,India,Rajasthan,Heritage,Low,8000,1,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Architecture tours, Cultural performances, Palace visits, Monument visits",53
+Mehandipur Balaji,India,Rajasthan,Religious,Low,8500,2,4.4,Oct-Mar,"Family, Solo, Religious","Ghat visits, Temple visits, Darshan, Camel safari, Spiritual retreats",45
+Amer Fort,India,Rajasthan,Heritage,Low,8500,1,4.6,Oct-Mar,"Family, Couple, Solo","Light-and-sound show, Local cuisine tasting, Photography, Architecture tours, Camel safari",92
+Hawa Mahal,India,Rajasthan,Heritage,Low,14000,2,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Architecture tours, Guided heritage walks, Camel safari, Local cuisine tasting",65
+City Palace Udaipur,India,Rajasthan,Heritage,Low,9000,1,4.4,Oct-Mar,"Family, Solo, Friends","Palace tours, Museum visits, Light-and-sound show, Architecture tours, Desert camping",53
+Mehrangarh Fort,India,Rajasthan,Heritage,Low,10500,2,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Local cuisine tasting, Handicraft shopping, Cultural performances, Palace visits",98
+Jaisalmer Fort,India,Rajasthan,Heritage,Low,9000,1,4.6,Oct-Mar,"Family, Couple, Solo","Fort exploration, Photography, Monument visits, Museum visits, Palace visits",78
+Jaisalmer Desert Camps,India,Rajasthan,Luxury,High,54000,3,4.4,Oct-Mar,"Couple, Honeymoon","Stargazing, Camel safari, Candlelight dinner, Sunset cruise, Desert camping",60
+Pushkar Camel Fair,India,Rajasthan,Cultural,Low,14000,2,4.3,Oct-Nov,"Family, Solo, Friends","Folk music evenings, Art and craft workshops, Local festivals, Palace visits, Cultural performances",79
+Chokhi Dhani Jaipur,India,Rajasthan,Cultural,Low,12000,2,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Cuisine tasting, Museum visits, Camel safari, Cultural performances",30
+Jal Mahal,India,Rajasthan,Heritage,Low,8000,1,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Guided heritage walks, Photography, Architecture tours, Palace visits, Cultural performances",34
+Nahargarh Fort,India,Rajasthan,Heritage,Low,7500,1,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Fort exploration, Photography, Museum visits, Folk dance evenings",50
+Jantar Mantar Jaipur,India,Rajasthan,Heritage,Low,14500,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Cultural performances, Local cuisine tasting, Desert camping, Light-and-sound show",51
+Sajjangarh Monsoon Palace,India,Rajasthan,Heritage,Medium,15500,3,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Photography, Architecture tours, Monument visits, Camel safari",45
+Lake Pichola,India,Rajasthan,Nature,Low,12500,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Lakeside walks, Photography, Bird watching, Short hikes, Palace visits",79
+Fateh Sagar Lake,India,Rajasthan,Nature,Low,13500,3,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Lakeside walks, Boating, Village visits, Photography, Folk dance evenings",44
+Ranthambore Fort,India,Rajasthan,Heritage,Low,7000,1,4.2,Oct-Mar,"Family, Solo, Friends","Photography, Local cuisine tasting, Museum visits, Cultural performances, Desert camping",36
+Jodhpur Blue City,India,Rajasthan,Cultural,Medium,15500,3,4.4,Oct-Mar,"Family, Couple, Solo","Folk music evenings, Local festivals, Village visits, Palace visits, Photography",75
+Bishnoi Village Safari,India,Rajasthan,Cultural,Low,7500,1,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Handicraft shopping, Photography, Desert camping, Museum visits",41
+Kumbhalgarh Wildlife Sanctuary,India,Rajasthan,Wildlife,Low,13000,2,4.1,Nov-Apr,"Family, Couple, Solo, Friends","Nature trails, Wildlife photography, Jungle safari, Interpretation centre visits, Desert camping",30
+Nakki Lake Mount Abu,India,Rajasthan,Nature,Medium,18500,4,4.2,Jul-Mar,"Family, Couple, Solo","Boating, Photography, Bird watching, Nature walks, Camel safari",55
+Rawla Narlai,India,Rajasthan,Luxury,High,45000,3,4.1,Oct-Mar,"Family, Couple, Honeymoon","Spa and wellness, Yoga and meditation, Pool and resort stay, Camel safari, Candlelight dinner",44
+Ramdevra,India,Rajasthan,Religious,Low,9500,3,3.8,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Meditation, Heritage walks, Folk dance evenings, Temple visits",31
+Karauli,India,Rajasthan,Heritage,Low,8500,1,4.2,Oct-Mar,"Family, Couple, Solo","Photography, Cultural performances, Light-and-sound show, Desert camping, Local cuisine tasting",28
+Jhalawar,India,Rajasthan,Heritage,Medium,18000,3,4.4,Oct-Mar,"Family, Couple, Solo","Guided heritage walks, Museum visits, Handicraft shopping, Desert camping, Cultural performances",49
+Barmer,India,Rajasthan,Cultural,Low,8000,1,3.7,Oct-Mar,"Family, Couple, Solo","Art and craft workshops, Heritage walks, Folk music evenings, Camel safari, Handicraft shopping",24
+Jodhpur Palace Stays,India,Rajasthan,Luxury,High,66500,4,4.6,Oct-Mar,"Couple, Honeymoon","Photography, Palace tours, Pool and resort stay, Shopping, Camel safari",56
+Bikaner Heritage Havelis,India,Rajasthan,Luxury,Medium,28500,2,4.4,Oct-Mar,"Family, Couple, Honeymoon","Cultural evenings, Shopping, Private tours, Camel safari, Spa and wellness",27
+Pushkar Luxury Tented Camps,India,Rajasthan,Luxury,High,40000,3,3.9,Oct-Mar,"Family, Couple, Honeymoon","Camel safari, Stargazing, Cultural evenings, Heritage stays, Desert camping",17
+Kalpa,India,Himachal Pradesh,Mountain,Medium,29000,6,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Cafe hopping, Local market visits, Stargazing, Apple orchard visits, Sightseeing",44
+Sangla Valley,India,Himachal Pradesh,Mountain,Medium,24500,5,3.8,Mar-Jun & Sep-Nov,"Family, Friends","Stargazing, Nature walks, Short hikes, Snow activities, Sightseeing",49
+Chitkul,India,Himachal Pradesh,Mountain,Medium,17500,3,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Viewpoint visits, Local market visits, Stargazing, Apple orchard visits, Sightseeing",36
+Kinnaur,India,Himachal Pradesh,Mountain,Medium,19500,3,4.4,Mar-Jun & Sep-Nov,"Family, Friends","Camping, Sightseeing, Bonfire nights, Paragliding, Photography",35
+Kaza,India,Himachal Pradesh,Mountain,Medium,33000,6,3.8,Jun-Sep,"Family, Couple, Friends, Adventure","Local market visits, Bonfire nights, Viewpoint visits, Apple orchard visits, Sightseeing",30
+Tabo Monastery,India,Himachal Pradesh,Religious,Low,6000,1,4.4,Mar-Jun & Sep-Nov,"Family, Religious","Prayer wheel rituals, Meditation, Heritage walks, Pilgrim circuit, Paragliding",47
+Key Monastery,India,Himachal Pradesh,Religious,Low,11500,3,4.1,Mar-Jun & Sep-Nov,"Family, Religious","Monastery visits, Prayer wheel rituals, Meditation, Spiritual retreats, Snow activities",39
+Chail,India,Himachal Pradesh,Mountain,Medium,22000,5,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Nature walks, Stargazing, Photography, Paragliding, Sightseeing",52
+Narkanda,India,Himachal Pradesh,Mountain,Medium,22000,4,3.7,Dec-Mar,"Family, Couple, Solo, Friends","Cafe hopping, Photography, Local market visits, Mountain cafes, Bonfire nights",26
+Khajjiar,India,Himachal Pradesh,Nature,Low,11500,2,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Boating, Nature walks, Eco-tourism, Mountain cafes, Photography",61
+Chamba,India,Himachal Pradesh,Heritage,Low,10000,1,3.8,Mar-Jun & Sep-Nov,"Family, Solo, Friends","Local cuisine tasting, Museum visits, Sightseeing, Mountain cafes, Photography",36
+Bharmour,India,Himachal Pradesh,Religious,Low,9500,3,4.1,Mar-Jun & Sep-Nov,"Family, Religious","Darshan, Aarti attendance, Heritage walks, Apple orchard visits, Spiritual retreats",36
+Manikaran Sahib,India,Himachal Pradesh,Religious,Low,9000,2,4.3,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Gurudwara visit, Kirtan listening, Pilgrim circuit, Snow activities, Heritage walks",82
+Tirthan Valley,India,Himachal Pradesh,Nature,Medium,16000,4,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Nature walks, Photography, Short hikes, Mountain cafes, Waterfall visits",56
+Jibhi,India,Himachal Pradesh,Nature,Medium,16500,3,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Picnicking, Waterfall visits, Bird watching, Snow activities, Boating",73
+Barot Valley,India,Himachal Pradesh,Nature,Medium,15500,3,4.0,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Bird watching, Photography, Short hikes, Snow activities, Eco-tourism",34
+Palampur,India,Himachal Pradesh,Nature,Low,14000,3,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Eco-tourism, Picnicking, Nature walks, Paragliding, Boating",65
+Triund Trek,India,Himachal Pradesh,Adventure,High,38500,6,4.1,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Mountain photography, Trekking, Stargazing, Mountain biking, Snow activities",66
+Great Himalayan National Park,India,Himachal Pradesh,Wildlife,Medium,17500,2,4.3,Nov-Jun,"Family, Couple, Friends, Adventure","Wildlife photography, Bird watching, Camping, Tiger spotting, Paragliding",70
+Rewalsar Lake,India,Himachal Pradesh,Religious,Low,8000,2,4.1,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Lakeside walks, Photography, Temple visits, Local market visits, Mountain cafes",50
+Kullu,India,Himachal Pradesh,Mountain,Medium,23000,6,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Nature walks, Viewpoint visits, Bonfire nights, Snow activities, Stargazing",56
+Naggar,India,Himachal Pradesh,Heritage,Low,10500,2,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Handicraft shopping, Guided heritage walks, Museum visits, Apple orchard visits, Monument visits",41
+Malana Village,India,Himachal Pradesh,Cultural,Low,9000,1,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Handicraft shopping, Cuisine tasting, Art and craft workshops, Mountain cafes, Village visits",27
+Rohtang Pass,India,Himachal Pradesh,Mountain,Medium,20000,4,4.3,May-Oct,"Family, Couple, Friends, Adventure","Stargazing, Camping, Short hikes, Mountain cafes, Photography",69
+Kangra Fort,India,Himachal Pradesh,Heritage,Medium,17500,3,4.3,Mar-Jun & Sep-Nov,"Family, Solo, Friends","Photography, Light-and-sound show, Sightseeing, Cultural performances, Mountain cafes",45
+Jwalamukhi Temple,India,Himachal Pradesh,Religious,Low,6000,1,3.8,Mar-Jun & Sep-Nov,"Family, Religious","Darshan, Aarti attendance, Prasad tasting, Ghat visits, Snow activities",56
+Chintpurni Temple,India,Himachal Pradesh,Religious,Low,7000,2,4.4,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Aarti attendance, Temple visits, Ghat visits, Pilgrim circuit, Apple orchard visits",44
+Naina Devi Temple,India,Himachal Pradesh,Religious,Low,12500,3,4.5,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Prasad tasting, Temple visits, Heritage walks, Pilgrim circuit, Mountain cafes",36
+Baijnath Temple,India,Himachal Pradesh,Religious,Low,8000,2,4.1,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Prasad tasting, Aarti attendance, Darshan, Heritage walks, Mountain cafes",58
+Kasauli,India,Himachal Pradesh,Mountain,Medium,19000,3,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Friends, Honeymoon","Viewpoint visits, Short hikes, Sightseeing, Snow activities, Bonfire nights",61
+Solan,India,Himachal Pradesh,City,Low,13500,2,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Sightseeing, Live music, City tours, Apple orchard visits, Museum visits",34
+Mashobra,India,Himachal Pradesh,Nature,Low,10500,2,4.0,Mar-Jun & Sep-Nov,"Family, Couple, Solo","Eco-tourism, Nature walks, Picnicking, Snow activities, Sunrise viewing",34
+Naldehra,India,Himachal Pradesh,Nature,Low,12000,3,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Solo","Short hikes, Nature walks, Boating, Snow activities, Picnicking",39
+Hatu Peak,India,Himachal Pradesh,Mountain,Low,11500,2,3.7,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Stargazing, Bonfire nights, Cafe hopping, Apple orchard visits, Short hikes",30
+Shoja,India,Himachal Pradesh,Nature,Low,12500,2,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Picnicking, Short hikes, Boating, Apple orchard visits, Eco-tourism",52
+Parashar Lake,India,Himachal Pradesh,Nature,Medium,17500,4,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo","Boating, Photography, Village visits, Waterfall visits, Apple orchard visits",32
+Pin Valley National Park,India,Himachal Pradesh,Wildlife,Medium,24500,3,4.0,Nov-Jun,"Family, Couple, Friends, Adventure","Wildlife photography, Guided nature walks, Nature trails, Camping, Paragliding",43
+Lahaul Valley,India,Himachal Pradesh,Mountain,Medium,20500,5,4.3,Jun-Sep,"Family, Couple, Solo, Friends","Sightseeing, Nature walks, Cafe hopping, Snow activities, Short hikes",48
+Keylong,India,Himachal Pradesh,Mountain,Low,13000,2,4.4,Jun-Sep,"Family, Couple, Friends","Sightseeing, Cafe hopping, Bonfire nights, Apple orchard visits, Viewpoint visits",41
+Chandratal Lake,India,Himachal Pradesh,Nature,Medium,15000,3,4.5,Jun-Sep,"Family, Couple, Solo, Friends","Boating, Lakeside walks, Photography, Waterfall visits, Mountain cafes",74
+Dhankar Monastery,India,Himachal Pradesh,Religious,Low,6000,1,4.0,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Monastery visits, Meditation, Spiritual retreats, Local market visits, Apple orchard visits",44
+Sarahan,India,Himachal Pradesh,Religious,Low,6000,1,4.3,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Prasad tasting, Heritage walks, Darshan, Snow activities, Local market visits",32
+Rohru,India,Himachal Pradesh,Nature,Medium,15000,4,3.8,Mar-Jun & Sep-Nov,"Family, Couple","Village visits, Waterfall visits, Sunrise viewing, Mountain cafes, Picnicking",25
+Kalatop Wildlife Sanctuary,India,Himachal Pradesh,Wildlife,Medium,27000,3,4.1,Nov-Jun,"Family, Couple, Friends, Adventure","Guided nature walks, Wildlife photography, Bird watching, Nature trails, Apple orchard visits",28
+Indrahar Pass Trek,India,Himachal Pradesh,Adventure,High,42500,7,4.1,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Stargazing, Trekking, Nature trails, Rappelling, Snow activities",31
+Beas Kund Trek,India,Himachal Pradesh,Adventure,High,47500,7,4.4,May-Jun & Sep-Oct,"Solo, Friends, Adventure","Camping, Trekking, Mountain biking, Rappelling, Apple orchard visits",75
+Hampta Pass Trek,India,Himachal Pradesh,Adventure,Medium,32500,5,4.5,Jun-Sep,"Solo, Friends, Adventure","Mountain photography, Trekking, River crossing, Rappelling, Apple orchard visits",67
+Pin Parvati Pass Trek,India,Himachal Pradesh,Adventure,Medium,24500,5,3.9,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Camping, Trekking, Mountain biking, Stargazing, Mountain cafes",39
+Bhrigu Lake Trek,India,Himachal Pradesh,Adventure,High,42000,8,4.3,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Trekking, Stargazing, Rappelling, Mountain biking, Mountain cafes",48
+Sar Pass Trek,India,Himachal Pradesh,Adventure,Medium,31500,5,4.1,May-Jun & Sep-Oct,"Solo, Friends, Adventure","Stargazing, Trekking, Nature trails, Bonfire nights, Apple orchard visits",71
+Kheerganga Trek,India,Himachal Pradesh,Adventure,High,46500,7,4.1,May-Oct,"Couple, Solo, Friends, Adventure","Mountain photography, Camping, Stargazing, Nature trails, Paragliding",53
+Chandrakhani Pass Trek,India,Himachal Pradesh,Adventure,High,35500,8,3.8,Mar-Jun & Sep-Nov,"Couple, Friends, Adventure","Trekking, Stargazing, Nature trails, River crossing, Apple orchard visits",30
+Shimla Heritage Resorts,India,Himachal Pradesh,Luxury,High,66500,3,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Private tours, Candlelight dinner, Sunset cruise, Apple orchard visits, Shopping",39
+Manali Luxury Mountain Resorts,India,Himachal Pradesh,Luxury,High,44000,3,4.6,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Sunset cruise, Cultural evenings, Shopping, Paragliding, Private tours",71
+Kasauli Boutique Stays,India,Himachal Pradesh,Luxury,High,40500,3,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Sunset cruise, Spa and wellness, Shopping, Apple orchard visits, Private tours",45
+Manali Paragliding,India,Himachal Pradesh,Adventure,Medium,23000,4,4.5,Mar-Jun & Sep-Nov,"Friends, Adventure","Mountain biking, Trekking, Stargazing, Apple orchard visits, Camping",59
+Kinnaur Kailash Trek,India,Himachal Pradesh,Adventure,Medium,30000,7,3.8,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Mountain photography, Stargazing, Rock climbing, Trekking, Paragliding",22
+Rupin Pass Trek,India,Himachal Pradesh,Adventure,High,57000,8,4.6,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Mountain photography, Stargazing, Bonfire nights, Rock climbing, Mountain cafes",55
+Spiti Winter Expedition,India,Himachal Pradesh,Adventure,Medium,25500,5,3.7,Mar-Jun & Sep-Nov,"Couple, Friends, Adventure","Rappelling, River crossing, Bonfire nights, Mountain cafes, Mountain biking",42
+Tosh Village,India,Himachal Pradesh,Mountain,Medium,22000,5,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Local market visits, Viewpoint visits, Nature walks, Mountain cafes, Short hikes",71
+Parvati Valley,India,Himachal Pradesh,Mountain,Medium,33500,6,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Photography, Bonfire nights, Viewpoint visits, Mountain cafes, Short hikes",67
+Bhagsu,India,Himachal Pradesh,Mountain,Medium,21500,4,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Nature walks, Cafe hopping, Viewpoint visits, Mountain cafes, Bonfire nights",28
+Dharamkot,India,Himachal Pradesh,Mountain,Medium,27000,5,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Local market visits, Cafe hopping, Short hikes, Snow activities, Nature walks",54
+Thanedar,India,Himachal Pradesh,Mountain,Low,12000,2,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Camping, Local market visits, Viewpoint visits, Snow activities, Cafe hopping",41
+Kothi,India,Himachal Pradesh,Mountain,Medium,27000,6,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Nature walks, Sightseeing, Cafe hopping, Paragliding, Viewpoint visits",37
+Rakchham,India,Himachal Pradesh,Mountain,Medium,24000,6,4.1,Mar-Jun & Sep-Nov,"Family, Solo, Friends","Nature walks, Cafe hopping, Bonfire nights, Paragliding, Camping",44
+Dehradun,India,Uttarakhand,City,Medium,24000,4,4.0,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Business","Cafe hopping, Street food tasting, Sightseeing, Yoga sessions, Nightlife",69
+Tehri Lake,India,Uttarakhand,Adventure,Medium,20000,3,4.5,Mar-Jun & Sep-Nov,"Friends, Adventure","Lakeside walks, Boating, Stargazing, Mountain biking, River rafting",81
+Dhanaulti,India,Uttarakhand,Mountain,Low,12000,2,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Viewpoint visits, Photography, Sightseeing, River rafting, Cafe hopping",33
+Kanatal,India,Uttarakhand,Mountain,Medium,31000,6,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Camping, Sightseeing, Short hikes, Yoga sessions, Local market visits",48
+Ranikhet,India,Uttarakhand,Mountain,Medium,30000,6,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Friends, Honeymoon","Viewpoint visits, Camping, Sightseeing, Yoga sessions, Cafe hopping",77
+Binsar,India,Uttarakhand,Nature,Medium,21500,4,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Waterfall visits, Boating, Bird watching, Himalayan trekking, Village visits",49
+Mukteshwar,India,Uttarakhand,Mountain,Low,12500,2,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Friends, Honeymoon","Sightseeing, Stargazing, Short hikes, Yoga sessions, Nature walks",41
+Bhimtal,India,Uttarakhand,Nature,Low,10500,3,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Waterfall visits, Short hikes, Bird watching, River rafting, Sunrise viewing",53
+Naukuchiatal,India,Uttarakhand,Nature,Low,13000,3,4.0,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Bird watching, Short hikes, Sunrise viewing, Ganga aarti, Village visits",36
+Pithoragarh,India,Uttarakhand,Mountain,Medium,16000,3,3.7,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Photography, Short hikes, Nature walks, Yoga sessions, Cafe hopping",50
+Munsiyari,India,Uttarakhand,Mountain,Medium,15500,3,4.6,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Photography, Camping, Sightseeing, River rafting, Local market visits",55
+Chaukori,India,Uttarakhand,Mountain,Low,13500,2,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Nature walks, Stargazing, Camping, Himalayan trekking, Photography",25
+Jageshwar Dham,India,Uttarakhand,Religious,Low,5500,1,4.3,Mar-Jun & Sep-Nov,"Family, Religious","Meditation, Temple visits, Spiritual retreats, Himalayan trekking, Heritage walks",48
+Yamunotri,India,Uttarakhand,Religious,Low,8000,1,4.3,May-Jun & Sep-Oct,"Family, Solo, Religious","Pilgrim circuit, Prasad tasting, Aarti attendance, Yoga sessions, Darshan",58
+Gangotri,India,Uttarakhand,Religious,Low,13500,3,4.5,May-Jun & Sep-Oct,"Family, Solo, Religious","Temple visits, Darshan, Aarti attendance, River rafting, Pilgrim circuit",75
+Tungnath,India,Uttarakhand,Religious,Low,11500,2,4.5,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Meditation, Local market visits, Spiritual retreats, Yoga sessions, Heritage walks",69
+Joshimath,India,Uttarakhand,Religious,Low,5500,1,4.5,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Temple visits, Heritage walks, Prasad tasting, Ganga aarti, Ghat visits",37
+Hemkund Sahib,India,Uttarakhand,Religious,Low,8500,1,4.4,Jun-Sep,"Family, Religious","Gurudwara visit, Langar experience, Meditation, River rafting",61
+Har Ki Dun Trek,India,Uttarakhand,Adventure,Medium,32000,5,4.4,Apr-Jun & Sep-Nov,"Solo, Friends, Adventure","Trekking, Stargazing, Bonfire nights, River crossing, Yoga sessions",53
+Dodital,India,Uttarakhand,Adventure,Medium,34500,5,4.1,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Stargazing, Photography, Rappelling, Ganga aarti, Camping",35
+Kedarkantha Trek,India,Uttarakhand,Adventure,High,41000,7,4.3,Dec-Apr,"Solo, Friends, Adventure","Stargazing, Camping, Rappelling, Photography, Yoga sessions",54
+Roopkund Trek,India,Uttarakhand,Adventure,Medium,34000,7,3.9,May-Jun & Sep-Oct,"Solo, Friends, Adventure","Camping, Trekking, Photography, Rock climbing, Yoga sessions",44
+Nanda Devi National Park,India,Uttarakhand,Wildlife,Medium,15000,2,4.3,Nov-Jun,"Family, Couple, Friends, Adventure","Wildlife photography, Bird watching, Jungle safari, Guided nature walks, Himalayan trekking",47
+Rajaji National Park,India,Uttarakhand,Wildlife,Medium,20000,3,4.5,Nov-Jun,"Family, Solo, Friends, Adventure","Bird watching, Jungle safari, Wildlife photography, Village visits, Himalayan trekking",56
+Devprayag,India,Uttarakhand,Religious,Low,11500,3,4.1,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Spiritual retreats, Meditation, Aarti attendance, River rafting, Darshan",43
+Rudraprayag,India,Uttarakhand,Religious,Low,8000,2,4.2,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Spiritual retreats, Prasad tasting, Darshan, Ganga aarti, Pilgrim circuit",41
+Karnaprayag,India,Uttarakhand,Religious,Low,7000,2,4.1,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Local market visits, Spiritual retreats, Aarti attendance, Yoga sessions, Prasad tasting",49
+Neelkanth Mahadev Temple,India,Uttarakhand,Religious,Low,9000,2,3.9,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Aarti attendance, Prasad tasting, Heritage walks, Temple visits, Yoga sessions",43
+Pauri,India,Uttarakhand,Mountain,Medium,17500,4,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Stargazing, Photography, Camping, River rafting, Viewpoint visits",25
+Mana Village,India,Uttarakhand,Cultural,Low,13500,3,3.7,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Folk music evenings, Cuisine tasting, Museum visits, Yoga sessions, Photography",36
+Gaumukh Tapovan Trek,India,Uttarakhand,Adventure,High,41500,7,3.8,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Camping, Trekking, Rock climbing, Photography, Yoga sessions",48
+Haldwani,India,Uttarakhand,City,Medium,17500,3,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Local market visits, Live music, Shopping, Himalayan trekking, Heritage walks",26
+Chakrata,India,Uttarakhand,Mountain,Medium,16000,4,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Viewpoint visits, Camping, Bonfire nights, River rafting, Short hikes",48
+Landour,India,Uttarakhand,Mountain,Medium,16500,4,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Sightseeing, Local market visits, Cafe hopping, Himalayan trekking, Photography",68
+Sattal,India,Uttarakhand,Nature,Low,13000,3,4.0,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Photography, Short hikes, Eco-tourism, Ganga aarti, Picnicking",24
+Pangot,India,Uttarakhand,Nature,Medium,17000,4,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Picnicking, Photography, Boating, Yoga sessions, Short hikes",39
+Kuari Pass Trek,India,Uttarakhand,Adventure,High,37500,8,3.9,Mar-Jun & Sep-Nov,"Friends, Adventure","Mountain photography, Trekking, Photography, Nature trails, Ganga aarti",36
+Brahmatal Trek,India,Uttarakhand,Adventure,Medium,26000,4,4.2,Dec-Mar,"Couple, Friends, Adventure","Trekking, Mountain photography, Camping, Photography, Yoga sessions",69
+Pindari Glacier Trek,India,Uttarakhand,Adventure,High,36000,6,3.9,Apr-Jun & Sep-Oct,"Couple, Solo, Friends, Adventure","Stargazing, Camping, Trekking, Rock climbing, Ganga aarti",34
+Shivpuri Rafting,India,Uttarakhand,Adventure,Medium,20500,3,4.3,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Camping, Bonfire nights, Rappelling, Photography, River rafting",60
+Kaudiyala Rafting,India,Uttarakhand,Adventure,Medium,27000,4,3.9,Mar-Jun & Sep-Nov,"Friends, Adventure","Camping, River rafting, Rappelling, Trekking, Yoga sessions",24
+Chandrashila Trek,India,Uttarakhand,Adventure,Medium,20500,4,4.2,Mar-Jun & Sep-Nov,"Friends, Adventure","Camping, Trekking, Stargazing, Bonfire nights, River rafting",56
+Dayara Bugyal Trek,India,Uttarakhand,Adventure,Medium,32000,4,4.4,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Camping, Trekking, Bonfire nights, Photography, Yoga sessions",57
+Nag Tibba Trek,India,Uttarakhand,Adventure,High,35500,6,4.0,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Stargazing, Trekking, Photography, Nature trails, River rafting",53
+Kedartal Trek,India,Uttarakhand,Adventure,Medium,27000,4,3.9,Mar-Jun & Sep-Nov,"Friends, Adventure","Stargazing, Mountain photography, Trekking, Bonfire nights, Himalayan trekking",38
+Lakhamandal,India,Uttarakhand,Religious,Low,10000,3,4.2,Mar-Jun & Sep-Nov,"Family, Religious","Local market visits, Meditation, Darshan, Himalayan trekking, Pilgrim circuit",50
+Mussoorie Kempty Falls,India,Uttarakhand,Nature,Medium,17000,4,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Solo","Swimming at the base, Nature photography, Boating, Nature walks, Ganga aarti",32
+Rishikesh Luxury Riverside Camps,India,Uttarakhand,Luxury,Medium,35000,2,4.7,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Camel safari, Desert camping, Cultural evenings, Sunset cruise, Ganga aarti",54
+Jim Corbett Luxury Resorts,India,Uttarakhand,Luxury,High,55500,4,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Candlelight dinner, Yoga and meditation, Sunset cruise, Himalayan trekking, Spa and wellness",64
+Mussoorie Colonial Hotels,India,Uttarakhand,Luxury,High,36500,2,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Sunset cruise, Shopping, Cultural evenings, River rafting, Spa and wellness",39
+Rishikesh Bungee Jumping,India,Uttarakhand,Adventure,Medium,23500,4,4.3,Mar-Jun & Sep-Nov,"Couple, Friends, Adventure","Rock climbing, Stargazing, Photography, Himalayan trekking, Rappelling",77
+Patnitop,India,Jammu and Kashmir,Mountain,Medium,27000,6,4.2,Mar-Jun & Sep-Nov,"Family, Solo, Friends","Camping, Sightseeing, Photography, Shikara ride, Short hikes",39
+Bhaderwah,India,Jammu and Kashmir,Nature,Medium,21500,4,3.8,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Waterfall visits, Eco-tourism, Short hikes, Kahwa tasting, Picnicking",48
+Doodhpathri,India,Jammu and Kashmir,Nature,Low,12500,2,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Photography, Waterfall visits, Picnicking, Snow activities, Eco-tourism",46
+Yusmarg,India,Jammu and Kashmir,Nature,Medium,19500,4,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Eco-tourism, Nature walks, Short hikes, Kahwa tasting, Village visits",30
+Betaab Valley,India,Jammu and Kashmir,Nature,Medium,16500,2,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Bird watching, Village visits, Boating, Shikara ride, Waterfall visits",70
+Aru Valley,India,Jammu and Kashmir,Nature,Medium,21500,3,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Sunrise viewing, Boating, Short hikes, Shikara ride, Bird watching",77
+Amarnath Cave,India,Jammu and Kashmir,Religious,Medium,18500,3,4.5,Jul-Aug,"Family, Solo, Religious","Ghat visits, Aarti attendance, Prasad tasting, Kahwa tasting, Darshan",81
+Gurez Valley,India,Jammu and Kashmir,Nature,Medium,19000,3,4.4,Mar-Jun & Sep-Nov,"Family, Couple, Solo","Short hikes, Sunrise viewing, Picnicking, Shikara ride, Village visits",31
+Kokernag,India,Jammu and Kashmir,Nature,Medium,18500,4,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo","Waterfall visits, Photography, Sunrise viewing, Pashmina shopping, Short hikes",45
+Verinag,India,Jammu and Kashmir,Nature,Medium,15500,2,4.0,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Short hikes, Village visits, Sunrise viewing, Snow activities, Picnicking",26
+Shankaracharya Temple,India,Jammu and Kashmir,Religious,Low,10000,2,4.2,Mar-Jun & Sep-Nov,"Family, Religious","Aarti attendance, Darshan, Spiritual retreats, Prasad tasting, Pashmina shopping",51
+Mughal Gardens Srinagar,India,Jammu and Kashmir,Heritage,Medium,19500,3,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Light-and-sound show, Cultural performances, Monument visits, Pashmina shopping, Local cuisine tasting",55
+Hazratbal Shrine,India,Jammu and Kashmir,Religious,Low,13000,3,4.0,Mar-Jun & Sep-Nov,"Family, Solo, Religious","Heritage walks, Spiritual retreats, Pilgrim circuit, Pashmina shopping",56
+Dachigam National Park,India,Jammu and Kashmir,Wildlife,Medium,28000,3,3.7,Nov-Jun,"Family, Friends","Wildlife photography, Jungle safari, Camping, Boat safari, Snow activities",50
+Manasbal Lake,India,Jammu and Kashmir,Nature,Medium,17000,2,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Picnicking, Boating, Short hikes, Eco-tourism, Pashmina shopping",51
+Wular Lake,India,Jammu and Kashmir,Nature,Medium,23500,4,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Boating, Picnicking, Nature walks, Waterfall visits, Kahwa tasting",49
+Raghunath Temple Jammu,India,Jammu and Kashmir,Religious,Low,8500,1,4.2,Mar-Jun & Sep-Nov,"Family, Religious","Prasad tasting, Temple visits, Darshan, Meditation, Pashmina shopping",28
+Kishtwar,India,Jammu and Kashmir,Adventure,Medium,31500,4,3.8,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Photography, Trekking, Camping, Snow activities, Bonfire nights",21
+Sinthan Top,India,Jammu and Kashmir,Mountain,Medium,17500,3,3.8,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Viewpoint visits, Sightseeing, Local market visits, Kahwa tasting, Short hikes",29
+Dal Lake Shikara Stays,India,Jammu and Kashmir,Luxury,High,50000,2,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Boating, Lakeside walks, Pool and resort stay, Fine dining, Kahwa tasting",68
+Mata Vaishno Devi Bhawan Trek,India,Jammu and Kashmir,Religious,Low,13500,4,4.4,Mar-Jun & Sep-Nov,"Family, Religious","Stargazing, Mountain photography, Spiritual retreats, Darshan, Shikara ride",34
+Tulip Garden Srinagar,India,Jammu and Kashmir,Nature,Medium,21500,4,4.2,Mar-Apr,"Family, Couple","Eco-tourism, Bird watching, Nature walks, Snow activities, Sunrise viewing",66
+Baltal,India,Jammu and Kashmir,Adventure,High,43000,6,4.4,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Photography, River crossing, Mountain biking, Snow activities, Rappelling",55
+Gulmarg Luxury Resorts,India,Jammu and Kashmir,Luxury,High,40500,2,3.9,Mar-Jun & Sep-Nov,"Family, Couple, Honeymoon","Private tours, Candlelight dinner, Heritage stays, Kahwa tasting, Yoga and meditation",19
+Gulmarg Gondola and Skiing,India,Jammu and Kashmir,Adventure,Medium,35000,4,4.5,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Nature trails, Stargazing, Camping, Pashmina shopping, Mountain biking",76
+Kashmir Great Lakes Trek,India,Jammu and Kashmir,Adventure,High,46000,6,4.1,Mar-Jun & Sep-Nov,"Solo, Friends, Adventure","Stargazing, Mountain photography, Camping, Mountain biking, Kahwa tasting",57
+Tarsar Marsar Trek,India,Jammu and Kashmir,Adventure,High,36500,7,4.2,Mar-Jun & Sep-Nov,"Couple, Solo, Friends, Adventure","Trekking, Camping, Rock climbing, Mountain biking, Kahwa tasting",49
+Kargil,India,Ladakh,Mountain,High,37500,6,3.8,May-Sep,"Family, Couple, Solo, Friends, Adventure","Cafe hopping, Camping, Bonfire nights, Monastery visits, Local market visits",52
+Drass,India,Ladakh,Mountain,High,47000,7,3.9,May-Sep,"Family, Solo, Friends, Adventure","Stargazing, Camping, Nature walks, High-altitude drives, Sightseeing",51
+Lamayuru,India,Ladakh,Religious,Medium,20500,5,3.8,May-Sep,"Family, Solo, Religious","Ghat visits, Prasad tasting, Pilgrim circuit, Yak-wool shopping, Local market visits",47
+Alchi Monastery,India,Ladakh,Religious,Medium,17500,2,4.4,May-Sep,"Family, Solo, Religious","Meditation, Monastery visits, Pilgrim circuit, Spiritual retreats, Yak-wool shopping",51
+Hemis Monastery,India,Ladakh,Religious,Medium,24500,3,4.5,May-Sep,"Family, Religious","Monastery visits, Prayer wheel rituals, Heritage walks, Meditation, High-altitude drives",59
+Thiksey Monastery,India,Ladakh,Religious,Medium,28000,3,4.4,May-Sep,"Family, Solo, Religious","Monastery visits, Photography, Local market visits, Meditation, High-altitude drives",61
+Diskit Monastery,India,Ladakh,Religious,Medium,24500,5,3.9,May-Sep,"Family, Solo, Religious","Monastery visits, Photography, Meditation, Pilgrim circuit, Yak-wool shopping",53
+Turtuk,India,Ladakh,Cultural,Medium,33000,4,4.4,May-Sep,"Family, Solo","Folk music evenings, Heritage walks, Local festivals, High-altitude drives, Museum visits",64
+Tso Moriri,India,Ladakh,Nature,Medium,31000,5,4.1,May-Sep,"Family, Couple, Solo, Friends","Village visits, Eco-tourism, Waterfall visits, High-altitude drives, Boating",61
+Khardung La,India,Ladakh,Adventure,High,54000,8,4.5,May-Sep,"Couple, Solo, Friends, Adventure","Bonfire nights, Camping, River crossing, Yak-wool shopping, Trekking",62
+Magnetic Hill Leh,India,Ladakh,Nature,High,36500,6,4.3,May-Sep,"Family, Couple, Solo, Friends","Waterfall visits, Village visits, Picnicking, Yak-wool shopping, Photography",43
+Hanle,India,Ladakh,Nature,High,37000,6,3.9,May-Sep,"Family, Couple, Friends","Short hikes, Village visits, Boating, High-altitude drives, Nature walks",34
+Chadar Trek,India,Ladakh,Adventure,High,54500,8,3.9,Jan-Feb,"Friends, Adventure","Camping, Mountain photography, Bonfire nights, Nature trails, Stargazing",52
+Markha Valley Trek,India,Ladakh,Adventure,High,62500,8,4.6,Jun-Sep,"Solo, Friends, Adventure","Stargazing, Trekking, Mountain biking, Photography, Monastery visits",80
+Tso Kar,India,Ladakh,Nature,Medium,26000,3,4.1,May-Sep,"Family, Couple","Nature walks, Photography, Eco-tourism, Stargazing, Village visits",35
+Sham Valley,India,Ladakh,Nature,Medium,35000,4,3.9,May-Sep,"Family, Couple, Solo, Friends","Bird watching, Waterfall visits, Photography, Monastery visits, Picnicking",30
+Leh Palace,India,Ladakh,Heritage,Medium,25500,3,3.8,May-Sep,"Family, Couple, Solo, Friends","Museum visits, Heritage walks, Light-and-sound show, Monument visits, Stargazing",44
+Spituk Monastery,India,Ladakh,Religious,Medium,21500,5,4.0,May-Sep,"Family, Solo, Religious","Photography, Monastery visits, Spiritual retreats, Local market visits, Yak-wool shopping",36
+Shanti Stupa Leh,India,Ladakh,Religious,Medium,22000,3,4.0,May-Sep,"Family, Religious","Heritage walks, Pilgrim circuit, Local market visits, Stargazing, Meditation",25
+Sangam Confluence Leh,India,Ladakh,Nature,Medium,32000,5,3.9,May-Sep,"Family, Couple, Solo","Village visits, Waterfall visits, Picnicking, Monastery visits, Boating",26
+Stok Kangri Trek,India,Ladakh,Adventure,High,68000,8,4.2,May-Sep,"Couple, Friends, Adventure","Trekking, Camping, Rock climbing, River crossing, Stargazing",56
+Zanskar River Rafting,India,Ladakh,Adventure,High,36000,4,4.3,May-Sep,"Couple, Solo, Friends, Adventure","Camping, Cliff jumping, Trekking, Rappelling, Monastery visits",34
+Anandpur Sahib,India,Punjab,Religious,Low,10000,3,4.3,Oct-Mar,"Family, Solo, Religious","Meditation, Langar experience, Local market visits, Heritage walks, Spiritual retreats",27
+Patiala,India,Punjab,Heritage,Low,7000,1,4.4,Oct-Mar,"Family, Solo, Friends","Guided heritage walks, Photography, Museum visits, Langar experience, Monument visits",47
+Jalandhar,India,Punjab,City,Low,11000,2,3.9,Oct-Mar,"Family, Solo, Friends, Business","Street food tasting, Local market visits, Heritage walks, Punjabi folk shows, Sightseeing",40
+Ludhiana,India,Punjab,City,Low,11500,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends, Business","Local market visits, Heritage walks, Live music, Langar experience, Cafe hopping",29
+Wagah Border,India,Punjab,City,Medium,20000,3,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Live music, City tours, Heritage walks, Punjabi folk shows, Sightseeing",56
+Kapurthala,India,Punjab,Heritage,Low,7500,1,3.8,Oct-Mar,"Family, Solo, Friends","Cultural performances, Sightseeing, Handicraft shopping, Dhaba food tasting, Museum visits",52
+Sirhind,India,Punjab,Heritage,Low,13000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Local cuisine tasting, Museum visits, Architecture tours, Dhaba food tasting, Handicraft shopping",34
+Harike Wetland,India,Punjab,Wildlife,Medium,17000,3,3.9,Nov-Apr,"Family, Solo, Friends","Village visits, Jungle safari, Interpretation centre visits, Punjabi folk shows, Wildlife photography",22
+Ropar Wetland,India,Punjab,Nature,Low,12500,3,4.0,Oct-Mar,"Family, Couple, Solo","Village visits, Picnicking, Nature walks, Langar experience, Bird watching",29
+Fatehgarh Sahib,India,Punjab,Religious,Low,5500,1,4.0,Oct-Mar,"Family, Solo, Religious","Pilgrim circuit, Heritage walks, Langar experience, Dhaba food tasting, Spiritual retreats",28
+Takht Sri Damdama Sahib,India,Punjab,Religious,Low,10500,3,4.3,Oct-Mar,"Family, Solo, Religious","Meditation, Spiritual retreats, Gurudwara visit, Punjabi folk shows, Pilgrim circuit",36
+Bathinda Fort,India,Punjab,Heritage,Low,6500,1,4.3,Oct-Mar,"Family, Couple, Solo","Photography, Fort exploration, Monument visits, Local cuisine tasting, Heritage walks",32
+Chamkaur Sahib,India,Punjab,Religious,Low,5000,1,4.4,Oct-Mar,"Family, Religious","Meditation, Heritage walks, Gurudwara visit, Punjabi folk shows",27
+Jallianwala Bagh,India,Punjab,Heritage,Low,7500,1,4.3,Oct-Mar,"Family, Couple, Solo","Light-and-sound show, Local cuisine tasting, Monument visits, Heritage walks, Cultural performances",75
+Partition Museum Amritsar,India,Punjab,Cultural,Low,10500,2,4.4,Oct-Mar,"Family, Solo, Friends","Handicraft shopping, Heritage walks, Folk music evenings, Dhaba food tasting, Village visits",26
+Durgiana Temple,India,Punjab,Religious,Low,7000,2,4.0,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Temple visits, Ghat visits, Meditation, Langar experience",26
+Gurgaon,India,Haryana,City,Medium,20000,4,4.2,Oct-Mar,"Family, Solo, Friends, Business","Sightseeing, Shopping, Street food tasting, City tours",74
+Faridabad,India,Haryana,City,Medium,19000,4,3.9,Oct-Mar,"Family, Couple, Solo, Friends, Business","Nightlife, Street food tasting, Heritage walks, Sightseeing",47
+Kurukshetra,India,Haryana,Religious,Low,6000,1,4.4,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Meditation, Aarti attendance, Pilgrim circuit",78
+Panipat,India,Haryana,Heritage,Low,9000,2,4.1,Oct-Mar,"Family, Solo, Friends","Local cuisine tasting, Monument visits, Handicraft shopping, Museum visits",38
+Pinjore Gardens,India,Haryana,Heritage,Low,6000,1,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Guided heritage walks, Photography, Handicraft shopping, Light-and-sound show",33
+Morni Hills,India,Haryana,Mountain,Medium,22500,6,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Camping, Nature walks, Bonfire nights",35
+Surajkund,India,Haryana,Cultural,Low,6500,1,4.3,Oct-Mar,"Family, Solo, Friends","Local festivals, Art and craft workshops, Photography, Cuisine tasting",67
+Sultanpur Bird Sanctuary,India,Haryana,Wildlife,Medium,15000,2,4.0,Nov-Apr,"Family, Couple, Friends, Adventure","Nature trails, Guided nature walks, Wildlife photography, Tiger spotting, Village visits",22
+Karnal,India,Haryana,City,Medium,17500,4,3.6,Oct-Mar,"Family, Couple, Solo, Friends","Heritage walks, Local market visits, Nightlife, Cafe hopping",49
+Hisar,India,Haryana,City,Low,13000,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends","City tours, Shopping, Sightseeing, Street food tasting",28
+Kalesar National Park,India,Haryana,Wildlife,Medium,19000,3,3.9,Nov-Apr,"Family, Couple, Solo, Friends, Adventure","Guided nature walks, Bird watching, Camping, Nature trails, Jungle safari",25
+Rakhigarhi,India,Haryana,Heritage,Low,12500,3,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Light-and-sound show, Monument visits, Local cuisine tasting",46
+Damdama Lake,India,Haryana,Nature,Low,10500,2,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Picnicking, Photography, Nature walks, Boating, Village visits",38
+Rohtak,India,Haryana,City,Medium,15500,3,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Nightlife, Sightseeing, Cafe hopping, Local market visits",38
+Old Delhi Chandni Chowk,India,Delhi,Cultural,Low,11000,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Cuisine tasting, Museum visits, Folk music evenings",66
+Qutub Minar,India,Delhi,Heritage,Low,13000,3,4.4,Oct-Mar,"Family, Couple, Solo","Architecture tours, Local cuisine tasting, Museum visits, Photography",92
+Red Fort,India,Delhi,Heritage,Low,7500,1,4.5,Oct-Mar,"Family, Couple, Solo","Local cuisine tasting, Photography, Architecture tours, Light-and-sound show, Sightseeing",88
+Humayun's Tomb,India,Delhi,Heritage,Low,13500,3,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Guided heritage walks, Architecture tours, Handicraft shopping, Photography",80
+Lotus Temple,India,Delhi,Religious,Low,5000,1,4.5,Oct-Mar,"Family, Solo, Religious","Darshan, Temple visits, Heritage walks, Meditation, Spiritual retreats",69
+Akshardham Temple Delhi,India,Delhi,Religious,Low,5000,1,4.4,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Darshan, Spiritual retreats, Aarti attendance, Temple visits",82
+Hauz Khas Village,India,Delhi,Cultural,Low,9000,2,4.3,Oct-Mar,"Family, Solo","Photography, Handicraft shopping, Heritage walks, Folk music evenings",26
+Nizamuddin Dargah,India,Delhi,Religious,Low,8500,3,4.1,Oct-Mar,"Family, Solo, Religious","Dargah visits, Qawwali evenings, Pilgrim circuit",56
+Jama Masjid Delhi,India,Delhi,Religious,Low,4000,1,4.2,Oct-Mar,"Family, Solo, Religious","Meditation, Local market visits, Dargah visits",56
+Connaught Place,India,Delhi,City,Medium,28500,4,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Nightlife, Sightseeing, City tours, Heritage walks",40
+Dilli Haat,India,Delhi,Cultural,Low,6000,1,3.7,Oct-Mar,"Family, Solo","Local festivals, Heritage walks, Cultural performances, Photography",34
+India Gate,India,Delhi,City,Medium,33000,4,4.3,Oct-Mar,"Family, Solo, Friends, Business","City tours, Shopping, Museum visits, Live music",94
+Lodhi Gardens,India,Delhi,Nature,Medium,15500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Waterfall visits, Village visits, Nature walks, Bird watching",50
+Raj Ghat,India,Delhi,Heritage,Low,10000,2,4.1,Oct-Mar,"Family, Solo, Friends","Monument visits, Cultural performances, Guided heritage walks, Light-and-sound show",41
+Purana Qila,India,Delhi,Heritage,Low,6000,1,3.7,Oct-Mar,"Family, Solo, Friends","Museum visits, Handicraft shopping, Guided heritage walks, Architecture tours",36
+Delhi Luxury Hotels Lutyens Zone,India,Delhi,Luxury,High,78500,4,4.0,Oct-Mar,"Family, Couple, Honeymoon","Yoga and meditation, Pool and resort stay, Fine dining, Candlelight dinner",43
+Prayagraj,India,Uttar Pradesh,Religious,Low,7500,2,4.3,Oct-Mar,"Family, Solo, Religious","Temple visits, Meditation, Pilgrim circuit, Mughal architecture tours, Local market visits",75
+Ayodhya,India,Uttar Pradesh,Religious,Low,13000,3,4.7,Oct-Mar,"Family, Religious","Aarti attendance, Darshan, Temple visits, Ghat visits, Heritage walks",86
+Mathura,India,Uttar Pradesh,Religious,Low,9000,2,4.6,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Prasad tasting, Darshan, Mughal architecture tours, Temple visits",85
+Vrindavan,India,Uttar Pradesh,Religious,Low,9500,3,5.0,Oct-Mar,"Family, Religious","Spiritual retreats, Heritage walks, Darshan, Mughal architecture tours, Temple visits",100
+Gorakhpur,India,Uttar Pradesh,City,Medium,16000,4,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Cafe hopping, Nightlife, Live music, Mughal architecture tours, City tours",24
+Kushinagar,India,Uttar Pradesh,Religious,Low,9000,3,4.6,Oct-Mar,"Family, Solo, Religious","Heritage walks, Temple visits, Prasad tasting, Ghat visits, Aarti attendance",76
+Sarnath,India,Uttar Pradesh,Religious,Low,8000,2,4.6,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Ghat visits, Local market visits, Street food tasting, Pilgrim circuit",78
+Kanpur,India,Uttar Pradesh,City,Low,11000,2,3.7,Oct-Mar,"Family, Friends, Business","Street food tasting, Sightseeing, City tours, Evening aarti, Heritage walks",36
+Jhansi,India,Uttar Pradesh,Heritage,Low,9000,2,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Guided heritage walks, Handicraft shopping, Museum visits, Street food tasting, Local cuisine tasting",55
+Chitrakoot,India,Uttar Pradesh,Religious,Low,10000,3,4.5,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Spiritual retreats, Ghat visits, Evening aarti, Meditation",50
+Naimisharanya,India,Uttar Pradesh,Religious,Low,7500,2,4.3,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Heritage walks, Meditation, Mughal architecture tours, Temple visits",46
+Dudhwa National Park,India,Uttar Pradesh,Wildlife,Low,14000,2,4.1,Nov-Apr,"Family, Couple, Friends, Adventure","Wildlife photography, Bird watching, Jungle safari, Nature trails, Ghat visits",53
+Meerut,India,Uttar Pradesh,City,Low,10000,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends, Business","Museum visits, Cafe hopping, Shopping, Evening aarti, Live music",48
+Noida,India,Uttar Pradesh,City,Low,13000,3,3.8,Oct-Mar,"Family, Solo, Friends, Business","Sightseeing, Shopping, Nightlife, Mughal architecture tours, Heritage walks",42
+Barsana,India,Uttar Pradesh,Religious,Low,5500,1,4.4,Oct-Mar,"Family, Solo, Religious","Spiritual retreats, Aarti attendance, Temple visits, Mughal architecture tours, Heritage walks",33
+Govardhan,India,Uttar Pradesh,Religious,Low,10500,3,3.9,Oct-Mar,"Family, Solo, Religious","Pilgrim circuit, Ghat visits, Aarti attendance, Evening aarti, Spiritual retreats",30
+Gokul,India,Uttar Pradesh,Religious,Low,8000,3,4.4,Oct-Mar,"Family, Religious","Local market visits, Prasad tasting, Ghat visits, Evening aarti, Pilgrim circuit",43
+Sravasti,India,Uttar Pradesh,Religious,Low,5500,2,3.9,Oct-Mar,"Family, Religious","Ghat visits, Spiritual retreats, Temple visits, Evening aarti, Darshan",47
+Kaushambi,India,Uttar Pradesh,Heritage,Low,11500,3,4.1,Oct-Mar,"Family, Couple, Solo","Handicraft shopping, Cultural performances, Guided heritage walks, Evening aarti, Light-and-sound show",55
+Chunar Fort,India,Uttar Pradesh,Heritage,Low,10000,2,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Local cuisine tasting, Photography, Sightseeing, Ghat visits",21
+Vindhyachal,India,Uttar Pradesh,Religious,Low,6500,1,4.7,Oct-Mar,"Family, Solo, Religious","Temple visits, Local market visits, Prasad tasting, Evening aarti, Heritage walks",62
+Deogarh,India,Uttar Pradesh,Heritage,Low,6000,1,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Photography, Guided heritage walks, Mughal architecture tours, Local cuisine tasting",45
+Bithoor,India,Uttar Pradesh,Religious,Low,10000,3,4.3,Oct-Mar,"Family, Religious","Prasad tasting, Temple visits, Darshan, Evening aarti, Meditation",40
+Agra Fort,India,Uttar Pradesh,Heritage,Low,10000,2,4.8,Oct-Mar,"Family, Solo, Friends","Light-and-sound show, Local cuisine tasting, Guided heritage walks, Handicraft shopping, Street food tasting",91
+Mehtab Bagh,India,Uttar Pradesh,Nature,Medium,18500,4,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Eco-tourism, Photography, Nature walks, Mughal architecture tours, Boating",40
+Sikandra Tomb,India,Uttar Pradesh,Heritage,Medium,15000,3,3.7,Oct-Mar,"Family, Couple, Solo","Architecture tours, Cultural performances, Museum visits, Mughal architecture tours, Guided heritage walks",30
+Itmad-ud-Daulah Tomb,India,Uttar Pradesh,Heritage,Low,12000,3,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Guided heritage walks, Light-and-sound show, Cultural performances, Ghat visits, Photography",41
+Bateshwar,India,Uttar Pradesh,Religious,Low,7000,3,4.2,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Ghat visits, Temple visits, Street food tasting, Darshan",34
+Kashi Vishwanath Corridor,India,Uttar Pradesh,Religious,Low,6500,1,4.8,Oct-Mar,"Family, Solo, Religious","Darshan, Temple visits, Spiritual retreats, Street food tasting, Pilgrim circuit",98
+Dashashwamedh Ghat,India,Uttar Pradesh,Religious,Low,6500,1,4.6,Oct-Mar,"Family, Solo, Religious","Darshan, Ghat visits, Spiritual retreats, Street food tasting, Temple visits",60
+Ramnagar Fort Varanasi,India,Uttar Pradesh,Heritage,Low,6500,1,4.0,Oct-Mar,"Family, Couple, Solo","Light-and-sound show, Local cuisine tasting, Guided heritage walks, Monument visits, Mughal architecture tours",39
+Bara Imambara Lucknow,India,Uttar Pradesh,Heritage,Low,14500,3,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Local cuisine tasting, Guided heritage walks, Light-and-sound show, Ghat visits, Monument visits",59
+Allahabad Sangam,India,Uttar Pradesh,Religious,Low,6000,1,4.6,Oct-Mar,"Family, Solo, Religious","Spiritual retreats, Heritage walks, Local market visits, Evening aarti, Aarti attendance",62
+Sarnath Museum,India,Uttar Pradesh,Cultural,Low,10000,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Village visits, Handicraft shopping, Evening aarti, Heritage walks",44
+Agra Luxury Hotels with Taj View,India,Uttar Pradesh,Luxury,High,58000,4,4.5,Oct-Mar,"Family, Couple, Honeymoon","Yoga and meditation, Candlelight dinner, Sunset cruise, Mughal architecture tours, Pool and resort stay",76
+Patna,India,Bihar,City,Low,11000,2,4.2,Oct-Mar,"Family, Couple, Friends, Business","Museum visits, Live music, Cafe hopping, Buddhist circuit tour, Heritage walks",68
+Rajgir,India,Bihar,Religious,Low,11000,3,4.3,Oct-Mar,"Family, Religious","Prasad tasting, Meditation, Darshan, Litti chokha tasting, Temple visits",65
+Nalanda,India,Bihar,Heritage,Low,12500,3,4.3,Oct-Mar,"Family, Solo, Friends","Cultural performances, Museum visits, Light-and-sound show, Litti chokha tasting, Sightseeing",69
+Vaishali,India,Bihar,Heritage,Low,11500,2,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Museum visits, Light-and-sound show, Buddhist circuit tour, Handicraft shopping",28
+Pawapuri,India,Bihar,Religious,Low,9000,3,4.0,Oct-Mar,"Family, Solo, Religious","Meditation, Pilgrim circuit, Darshan, Madhubani art visits, Spiritual retreats",35
+Gaya,India,Bihar,Religious,Low,7500,1,4.7,Oct-Mar,"Family, Religious","Temple visits, Heritage walks, Darshan, Madhubani art visits, Meditation",66
+Valmiki National Park,India,Bihar,Wildlife,Medium,23000,3,4.3,Nov-Apr,"Family, Couple, Friends, Adventure","Jungle safari, Bird watching, Wildlife photography, Village visits, Litti chokha tasting",51
+Kesariya Stupa,India,Bihar,Heritage,Low,8500,1,3.9,Oct-Mar,"Family, Solo, Friends","Museum visits, Guided heritage walks, Handicraft shopping, Madhubani art visits, Cultural performances",21
+Sasaram,India,Bihar,Heritage,Low,11000,2,3.8,Oct-Mar,"Family, Solo","Guided heritage walks, Photography, Museum visits, Madhubani art visits, Cultural performances",24
+Madhubani,India,Bihar,Cultural,Low,14500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Local festivals, Photography, Village visits, Buddhist circuit tour, Handicraft shopping",58
+Sonepur Mela,India,Bihar,Cultural,Low,14000,3,4.2,Nov-Dec,"Family, Couple, Solo","Folk music evenings, Local festivals, Cuisine tasting, Madhubani art visits, Village visits",27
+Takht Sri Patna Sahib,India,Bihar,Religious,Low,9000,2,4.6,Oct-Mar,"Family, Solo, Religious","Meditation, Pilgrim circuit, Kirtan listening, Heritage walks",78
+Munger,India,Bihar,Heritage,Low,9000,2,4.1,Oct-Mar,"Family, Couple, Solo","Architecture tours, Local cuisine tasting, Guided heritage walks, Buddhist circuit tour, Photography",38
+Bhagalpur,India,Bihar,City,Medium,20500,4,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Museum visits, Cafe hopping, Madhubani art visits, Local market visits",41
+Vikramshila,India,Bihar,Heritage,Low,11000,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Guided heritage walks, Local cuisine tasting, Heritage walks, Photography",24
+Ranchi,India,Jharkhand,City,Low,12500,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends, Business","Local market visits, Sightseeing, Museum visits, Shopping",72
+Netarhat,India,Jharkhand,Mountain,Medium,18000,5,3.9,Oct-Mar,"Family, Couple, Friends","Local market visits, Cafe hopping, Stargazing, Photography",25
+Deoghar,India,Jharkhand,Religious,Low,11500,3,4.4,Oct-Mar,"Family, Solo, Religious","Heritage walks, Aarti attendance, Spiritual retreats, Local market visits",60
+Parasnath Hill,India,Jharkhand,Religious,Low,7000,1,4.4,Oct-Mar,"Family, Religious","Heritage walks, Pilgrim circuit, Prasad tasting, Aarti attendance",59
+Hundru Falls,India,Jharkhand,Nature,Medium,15000,3,4.3,Jul-Dec,"Family, Couple","Short hikes, Swimming at the base, Sunrise viewing, Bird watching, Picnicking",38
+Betla National Park,India,Jharkhand,Wildlife,Medium,18500,3,4.1,Nov-Apr,"Family, Couple, Friends, Adventure","Wildlife photography, Jungle safari, Interpretation centre visits, Boat safari, Tiger spotting",41
+Jamshedpur,India,Jharkhand,City,Low,12000,2,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Street food tasting, Shopping, Cafe hopping, Nightlife",43
+Dassam Falls,India,Jharkhand,Nature,Low,10000,2,3.8,Jul-Dec,"Family, Couple, Solo","Swimming at the base, Waterfall visits, Picnicking, Nature walks, Boating",26
+Patratu Valley,India,Jharkhand,Nature,Low,14000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Sunrise viewing, Photography, Village visits, Eco-tourism",44
+Rajrappa Temple,India,Jharkhand,Religious,Low,9500,3,4.1,Oct-Mar,"Family, Religious","Darshan, Aarti attendance, Pilgrim circuit, Temple visits, Prasad tasting",45
+Hazaribagh Wildlife Sanctuary,India,Jharkhand,Wildlife,Medium,19000,3,3.9,Nov-Apr,"Family, Couple, Friends, Adventure","Guided nature walks, Bird watching, Village visits, Interpretation centre visits, Boat safari",37
+Dalma Wildlife Sanctuary,India,Jharkhand,Wildlife,Low,14000,2,4.3,Nov-Apr,"Family, Couple, Solo, Friends","Guided nature walks, Nature trails, Jungle safari, Interpretation centre visits, Village visits",46
+Kalimpong,India,West Bengal,Mountain,Medium,24500,5,4.2,Mar-May & Oct-Dec,"Family, Couple, Friends, Honeymoon","Viewpoint visits, Bonfire nights, Sightseeing, Heritage tram ride, Photography",77
+Mirik,India,West Bengal,Mountain,Medium,18500,4,3.7,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends, Honeymoon","Local market visits, Cafe hopping, Camping, Heritage tram ride, Short hikes",20
+Lava,India,West Bengal,Mountain,Medium,20000,4,4.0,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Stargazing, Cafe hopping, Bonfire nights, Tea estate visits, Nature walks",25
+Lolegaon,India,West Bengal,Nature,Low,13000,2,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Short hikes, Sunrise viewing, Bengali sweets tasting, Bird watching",24
+Rishop,India,West Bengal,Nature,Low,14000,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Boating, Bird watching, Sunrise viewing, Heritage tram ride, Village visits",39
+Dooars,India,West Bengal,Wildlife,Medium,30500,3,4.5,Nov-Mar,"Family, Couple, Friends, Adventure","Camping, Guided nature walks, Wildlife photography, Tea estate visits, Jungle safari",70
+Jaldapara National Park,India,West Bengal,Wildlife,Medium,20500,3,3.7,Nov-Mar,"Family, Solo, Friends, Adventure","Jungle safari, Bird watching, Nature trails, Guided nature walks, Tea estate visits",44
+Gorumara National Park,India,West Bengal,Wildlife,Medium,30000,3,4.2,Nov-Mar,"Family, Couple, Friends, Adventure","Guided nature walks, Jungle safari, Wildlife photography, Boat safari, Heritage tram ride",74
+Siliguri,India,West Bengal,City,Low,12000,2,4.3,Oct-Mar,"Family, Couple, Friends","Local market visits, Live music, Cafe hopping, Tea estate visits, Heritage walks",38
+Murshidabad,India,West Bengal,Heritage,Low,14500,2,4.1,Oct-Mar,"Family, Couple, Solo","Cultural performances, Sightseeing, Handicraft shopping, Heritage tram ride, Light-and-sound show",51
+Shantiniketan,India,West Bengal,Cultural,Medium,15000,2,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Village visits, Cultural performances, Art and craft workshops, Heritage tram ride, Cuisine tasting",67
+Mayapur,India,West Bengal,Religious,Medium,16500,3,4.7,Oct-Mar,"Family, Solo, Religious","Temple visits, Prasad tasting, Aarti attendance, Toy train ride, Pilgrim circuit",66
+Victoria Memorial,India,West Bengal,Heritage,Medium,23000,3,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Architecture tours, Guided heritage walks, Bengali sweets tasting, Light-and-sound show",81
+Dakshineswar Temple,India,West Bengal,Religious,Low,10500,1,4.4,Oct-Mar,"Family, Solo, Religious","Darshan, Prasad tasting, Ghat visits, Pilgrim circuit, Tea estate visits",71
+Belur Math,India,West Bengal,Religious,Low,10000,1,4.3,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Heritage walks, Spiritual retreats, Heritage tram ride, Meditation",70
+Kalighat Temple,India,West Bengal,Religious,Low,14000,3,4.3,Oct-Mar,"Family, Solo, Religious","Darshan, Prasad tasting, Aarti attendance, Heritage walks, Bengali sweets tasting",78
+Sandakphu Trek,India,West Bengal,Adventure,Medium,26500,4,4.1,Mar-May & Oct-Dec,"Couple, Solo, Friends, Adventure","Mountain photography, Camping, Nature trails, Rock climbing, Tea estate visits",73
+Singalila National Park,India,West Bengal,Wildlife,Medium,17000,2,4.2,Nov-Mar,"Family, Couple, Friends, Adventure","Bird watching, Jungle safari, Village visits, Wildlife photography, Bengali sweets tasting",44
+Tarapith,India,West Bengal,Religious,Low,6500,1,4.2,Oct-Mar,"Family, Religious","Aarti attendance, Local market visits, Pilgrim circuit, Bengali sweets tasting, Darshan",36
+Bakkhali,India,West Bengal,Beach,Medium,22500,3,3.9,Oct-Mar,"Family, Couple, Friends","Seafood tasting, Sunset viewing, Sunbathing, Tea estate visits, Water sports",43
+Shankarpur,India,West Bengal,Beach,Medium,18000,3,4.0,Oct-Mar,"Couple, Solo, Friends","Sunbathing, Water sports, Swimming, Heritage tram ride, Photography",22
+Tajpur,India,West Bengal,Beach,Medium,17500,3,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Sunbathing, Beach walks, Dolphin spotting, Bengali sweets tasting, Swimming",41
+Gangasagar,India,West Bengal,Religious,Low,7000,1,4.4,Oct-Mar,"Family, Solo, Religious","Meditation, Aarti attendance, Darshan, Heritage tram ride, Temple visits",56
+Purulia,India,West Bengal,Nature,Medium,16500,3,3.8,Oct-Mar,"Family, Couple","Picnicking, Nature walks, Short hikes, Tea estate visits, Eco-tourism",54
+Bankura Terracotta Temples,India,West Bengal,Cultural,Low,9500,1,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Aarti attendance, Darshan, Handicraft shopping, Art and craft workshops, Heritage tram ride",38
+Cooch Behar Palace,India,West Bengal,Heritage,Low,13500,2,4.0,Oct-Mar,"Family, Solo","Heritage walks, Photography, Museum visits, Cultural performances, Heritage tram ride",54
+Batasia Loop,India,West Bengal,Mountain,Medium,24500,5,4.0,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Nature walks, Camping, Photography, Heritage tram ride, Cafe hopping",49
+Park Street Kolkata,India,West Bengal,City,Medium,23000,4,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Nightlife, Sightseeing, Local market visits, Heritage tram ride, Shopping",27
+College Street Kolkata,India,West Bengal,Cultural,Low,12500,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Art and craft workshops, Cuisine tasting, Tea estate visits, Local festivals",29
+Durga Puja Kolkata,India,West Bengal,Cultural,Low,14500,2,4.8,Sep-Oct,"Family, Couple, Solo, Friends","Photography, Cuisine tasting, Handicraft shopping, Bengali sweets tasting, Heritage walks",97
+Buxa Tiger Reserve,India,West Bengal,Wildlife,Medium,19000,2,4.2,Nov-Mar,"Family, Couple, Friends, Adventure","Wildlife photography, Nature trails, Tiger spotting, Boat safari, Bengali sweets tasting",28
+Neora Valley National Park,India,West Bengal,Wildlife,Medium,21500,3,4.0,Nov-Mar,"Family, Friends, Adventure","Guided nature walks, Bird watching, Camping, Tiger spotting, Toy train ride",26
+Tiger Hill Darjeeling,India,West Bengal,Mountain,Medium,23500,6,4.5,Mar-May & Oct-Dec,"Family, Solo, Friends","Bonfire nights, Camping, Nature walks, Tea estate visits, Stargazing",55
+Darjeeling Himalayan Railway,India,West Bengal,Cultural,Medium,18500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Cuisine tasting, Museum visits, Village visits, Heritage tram ride, Photography",77
+Lachung,India,Sikkim,Mountain,Medium,32500,5,4.5,Mar-May & Oct-Dec,"Family, Couple, Friends, Honeymoon","Sightseeing, Short hikes, Local market visits, Momo tasting, Photography",59
+Lachen,India,Sikkim,Mountain,Medium,25500,4,4.0,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Local market visits, Bonfire nights, Photography, Mountain drives, Stargazing",48
+Gurudongmar Lake,India,Sikkim,Nature,Medium,28500,5,4.1,May-Jun & Sep-Oct,"Family, Couple, Solo, Friends","Photography, Lakeside walks, Nature walks, Bird watching, Yak safari",56
+Zuluk,India,Sikkim,Mountain,High,39500,8,4.3,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Sightseeing, Bonfire nights, Cafe hopping, Yak safari, Local market visits",34
+Namchi,India,Sikkim,Religious,Low,14500,2,4.0,Mar-May & Oct-Dec,"Family, Solo, Religious","Pilgrim circuit, Aarti attendance, Darshan, Momo tasting, Prasad tasting",45
+Ravangla,India,Sikkim,Mountain,Medium,35000,6,3.8,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends, Honeymoon","Photography, Cafe hopping, Camping, Momo tasting, Bonfire nights",41
+Yuksom,India,Sikkim,Heritage,Medium,24500,4,4.3,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Photography, Museum visits, Cultural performances, Mountain drives, Architecture tours",28
+Tsomgo Lake,India,Sikkim,Nature,Medium,24500,4,4.5,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Lakeside walks, Photography, Waterfall visits, Bird watching, Monastery visits",62
+Nathula Pass,India,Sikkim,Mountain,Medium,25000,4,4.3,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends, Adventure","Sightseeing, Viewpoint visits, Photography, Momo tasting, Camping",60
+Rumtek Monastery,India,Sikkim,Religious,Medium,19000,4,4.3,Mar-May & Oct-Dec,"Family, Solo, Religious","Meditation, Photography, Heritage walks, Local market visits, Yak safari",63
+Khecheopalri Lake,India,Sikkim,Nature,Medium,17000,3,3.7,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Lakeside walks, Photography, Bird watching, Nature walks, Momo tasting",42
+Goecha La Trek,India,Sikkim,Adventure,High,42000,7,4.0,Apr-May & Oct-Nov,"Solo, Friends, Adventure","Trekking, Mountain photography, Photography, Stargazing, Momo tasting",40
+Varshey Rhododendron Sanctuary,India,Sikkim,Nature,Medium,18000,3,3.9,Mar-May & Oct-Dec,"Family, Couple, Solo, Friends","Wildlife photography, Nature trails, Village visits, Photography, Momo tasting",50
+Kanchenjunga National Park,India,Sikkim,Wildlife,High,43000,5,4.2,Mar-May & Oct-Dec,"Family, Solo, Friends, Adventure","Jungle safari, Bird watching, Nature trails, Village visits, Yak safari",47
+Dzongri Trek,India,Sikkim,Adventure,High,53000,8,3.7,Mar-May & Oct-Dec,"Solo, Friends, Adventure","Camping, Trekking, Photography, Stargazing, Yak safari",52
+Gangtok Luxury Hotels,India,Sikkim,Luxury,High,127500,6,3.9,Mar-May & Oct-Dec,"Family, Couple, Honeymoon","Fine dining, Heritage stays, Private tours, Momo tasting, Sunset cruise",37
+Guwahati,India,Assam,City,Medium,27000,5,4.4,Oct-Apr,"Family, Solo, Friends, Business","Sightseeing, Shopping, City tours, Elephant spotting, Heritage walks",56
+Kamakhya Temple,India,Assam,Religious,Low,14500,3,4.5,Oct-Apr,"Family, Solo, Religious","Prasad tasting, Darshan, Aarti attendance, Heritage walks, River cruise",61
+Manas National Park,India,Assam,Wildlife,High,44000,5,4.4,Nov-Apr,"Family, Couple, Friends, Adventure","Jungle safari, Wildlife photography, Tiger spotting, Nature trails, Assamese thali tasting",25
+Sivasagar,India,Assam,Heritage,Medium,25500,5,4.0,Oct-Apr,"Family, Couple, Solo, Friends","Architecture tours, Monument visits, Museum visits, Tea garden visits, Light-and-sound show",38
+Haflong,India,Assam,Nature,Medium,27000,6,4.1,Oct-Apr,"Family, Couple, Solo","Waterfall visits, Eco-tourism, Boating, Tea garden visits, Photography",49
+Tezpur,India,Assam,City,Medium,33000,5,3.7,Oct-Apr,"Family, Friends","Street food tasting, City tours, Museum visits, Elephant spotting, Nightlife",36
+Jorhat,India,Assam,City,Medium,32000,5,3.7,Oct-Apr,"Family, Friends","Cafe hopping, Street food tasting, Shopping, River cruise, Nightlife",24
+Dibrugarh,India,Assam,City,Medium,31000,5,3.6,Oct-Apr,"Family, Solo, Friends","Museum visits, Cafe hopping, Nightlife, Assamese thali tasting, Street food tasting",27
+Pobitora Wildlife Sanctuary,India,Assam,Wildlife,Medium,26000,3,4.4,Nov-Apr,"Family, Couple, Friends, Adventure","Nature trails, Guided nature walks, Camping, Jungle safari, Tea garden visits",21
+Nameri National Park,India,Assam,Wildlife,Medium,29000,4,4.0,Nov-Apr,"Family, Couple, Friends","Jungle safari, Wildlife photography, Bird watching, Guided nature walks, Assamese thali tasting",52
+Hajo,India,Assam,Religious,Medium,19000,5,4.2,Oct-Apr,"Family, Religious","Aarti attendance, Darshan, Meditation, River cruise, Heritage walks",25
+Dibru-Saikhowa National Park,India,Assam,Wildlife,High,43500,5,3.9,Nov-Apr,"Family, Couple, Solo, Friends, Adventure","Guided nature walks, Bird watching, Wildlife photography, Nature trails, Assamese thali tasting",52
+Brahmaputra River Cruise,India,Assam,Luxury,High,99000,5,4.2,Oct-Apr,"Couple, Honeymoon","Cultural evenings, Candlelight dinner, Fine dining, Assamese thali tasting, Sunset cruise",75
+Mawlynnong,India,Meghalaya,Nature,Medium,21000,3,4.6,Oct-Apr,"Family, Couple, Solo, Friends","Picnicking, Photography, Nature walks, Cave exploration, Eco-tourism",68
+Living Root Bridges,India,Meghalaya,Nature,Medium,30000,5,4.5,Oct-Apr,"Family, Couple, Solo, Friends","Village visits, Nature walks, Boating, Waterfall swimming, Sunrise viewing",71
+Nohkalikai Falls,India,Meghalaya,Nature,Medium,26000,5,4.0,Jul-Sep,"Family, Couple, Solo, Friends","Nature photography, Short hikes, Eco-tourism, Village visits, Cave exploration",31
+Mawsynram,India,Meghalaya,Nature,Medium,25000,4,4.2,Jun-Sep,"Family, Couple, Solo, Friends","Photography, Short hikes, Picnicking, Living root bridge trek, Nature walks",37
+Jowai,India,Meghalaya,Nature,Medium,28500,6,4.2,Oct-Apr,"Family, Couple, Solo, Friends","Bird watching, Nature walks, Sunrise viewing, Waterfall swimming, Short hikes",28
+Laitlum Canyon,India,Meghalaya,Nature,Medium,19500,4,3.9,Oct-Apr,"Family, Couple, Friends","Waterfall visits, Boating, Short hikes, Living root bridge trek, Sunrise viewing",23
+Umiam Lake,India,Meghalaya,Nature,Medium,28500,5,4.1,Oct-Apr,"Family, Couple","Photography, Picnicking, Village visits, Waterfall visits, Cave exploration",48
+Krem Mawmluh Caves,India,Meghalaya,Adventure,High,56500,8,4.3,Oct-Apr,"Solo, Friends, Adventure","Cave exploration, Archaeology walks, Camping, River crossing, Waterfall swimming",50
+Elephant Falls,India,Meghalaya,Nature,Medium,25500,6,4.3,Oct-Apr,"Family, Couple, Solo, Friends","Short hikes, Swimming at the base, Bird watching, Eco-tourism, Waterfall swimming",53
+Tura,India,Meghalaya,City,Medium,23500,3,3.8,Oct-Apr,"Family, Couple, Solo, Friends","Heritage walks, Live music, Local market visits, Waterfall swimming, City tours",35
+Balpakram National Park,India,Meghalaya,Wildlife,Medium,30500,4,4.3,Nov-Apr,"Family, Couple, Solo, Friends","Jungle safari, Wildlife photography, Boat safari, Village visits, Cave exploration",38
+Nongriat,India,Meghalaya,Nature,High,37500,6,4.1,Oct-Apr,"Family, Couple, Solo, Friends","Bird watching, Short hikes, Picnicking, Homestay stays, Waterfall visits",23
+Shnongpdeng Camping,India,Meghalaya,Adventure,High,43000,7,3.8,Oct-Apr,"Friends, Adventure","Nature trails, Rock climbing, Trekking, Waterfall swimming, Bonfire nights",48
+Meghalaya Caving Expedition,India,Meghalaya,Adventure,High,44000,8,3.8,Oct-Apr,"Solo, Friends, Adventure","Bonfire nights, Rock climbing, Rappelling, Cave exploration, Mountain biking",23
+Ziro Valley,India,Arunachal Pradesh,Nature,Medium,27000,4,4.4,Oct-Apr,"Family, Couple, Solo, Friends","Bird watching, Boating, Village visits, Eco-tourism",68
+Itanagar,India,Arunachal Pradesh,City,Medium,29000,4,4.2,Oct-Apr,"Family, Couple, Friends","Museum visits, Nightlife, Local market visits, Sightseeing",34
+Bomdila,India,Arunachal Pradesh,Mountain,High,36000,8,4.4,Oct-Apr,"Family, Couple, Solo, Friends","Camping, Photography, Sightseeing, Viewpoint visits",34
+Dirang,India,Arunachal Pradesh,Mountain,Medium,28000,4,4.3,Oct-Apr,"Family, Couple, Solo, Friends","Cafe hopping, Sightseeing, Local market visits, Nature walks",27
+Namdapha National Park,India,Arunachal Pradesh,Wildlife,High,41000,5,3.8,Nov-Apr,"Family, Couple, Solo, Friends, Adventure","Wildlife photography, Bird watching, Village visits, Guided nature walks, Boat safari",45
+Sela Pass,India,Arunachal Pradesh,Mountain,Medium,32000,5,4.4,Oct-Apr,"Family, Couple, Friends, Adventure","Viewpoint visits, Short hikes, Sightseeing, Stargazing",51
+Roing,India,Arunachal Pradesh,Nature,Medium,24500,5,3.9,Oct-Apr,"Family, Couple, Solo, Friends","Waterfall visits, Picnicking, Nature walks, Village visits",22
+Pasighat,India,Arunachal Pradesh,Nature,Medium,26500,5,4.2,Oct-Apr,"Family, Couple, Solo, Friends","Picnicking, Eco-tourism, Short hikes, Waterfall visits",46
+Mechuka,India,Arunachal Pradesh,Nature,Medium,30500,5,4.0,Oct-Apr,"Family, Couple, Solo, Friends","Boating, Nature walks, Short hikes, Village visits",25
+Kohima,India,Nagaland,City,High,39000,6,4.0,Oct-Apr,"Family, Friends","City tours, Heritage walks, Shopping, Live music",44
+Dimapur,India,Nagaland,City,Medium,21500,3,4.0,Oct-Apr,"Family, Solo, Friends","Live music, Museum visits, Shopping, Heritage walks",25
+Mokokchung,India,Nagaland,Cultural,Medium,22000,3,4.1,Oct-Apr,"Family, Solo, Friends","Photography, Museum visits, Folk music evenings, Art and craft workshops",44
+Dzukou Valley,India,Nagaland,Nature,Medium,21000,3,4.0,Oct-Apr,"Family, Couple, Solo, Friends, Adventure","Picnicking, Bird watching, Boating, Village visits",44
+Mon Village,India,Nagaland,Cultural,Medium,24000,3,4.0,Oct-Apr,"Family, Solo, Friends","Art and craft workshops, Folk music evenings, Heritage walks, Local festivals",44
+Hornbill Festival Kisama,India,Nagaland,Cultural,Medium,19500,2,4.2,Dec,"Family, Couple, Solo","Handicraft shopping, Festival participation, Folk music evenings, Cultural performances, Village visits",78
+Imphal,India,Manipur,City,Medium,24500,3,4.0,Oct-Apr,"Family, Friends","Shopping, Nightlife, Live music, Heritage walks",40
+Loktak Lake,India,Manipur,Nature,Medium,29000,5,4.4,Oct-Apr,"Family, Couple, Solo, Friends","Picnicking, Boating, Photography, Short hikes, Nature walks",77
+Keibul Lamjao National Park,India,Manipur,Wildlife,High,36500,5,4.1,Nov-Apr,"Family, Couple, Friends, Adventure","Guided nature walks, Wildlife photography, Camping, Nature trails, Jungle safari",38
+Ukhrul,India,Manipur,Nature,Medium,25000,4,4.0,Oct-Apr,"Family, Couple, Solo, Friends","Bird watching, Short hikes, Nature walks, Waterfall visits",53
+Moirang,India,Manipur,Heritage,Medium,25000,5,4.2,Oct-Apr,"Family, Solo","Cultural performances, Sightseeing, Photography, Handicraft shopping",34
+Kangla Fort,India,Manipur,Heritage,Medium,27500,4,4.3,Oct-Apr,"Family, Couple, Solo, Friends","Light-and-sound show, Photography, Guided heritage walks, Architecture tours, Handicraft shopping",45
+Aizawl,India,Mizoram,City,Medium,20500,3,4.1,Oct-Apr,"Family, Couple, Solo, Friends","Street food tasting, Museum visits, Local market visits, Cafe hopping",42
+Champhai,India,Mizoram,Nature,Medium,26500,5,3.9,Oct-Apr,"Family, Couple, Solo, Friends","Village visits, Bird watching, Waterfall visits, Picnicking",23
+Reiek,India,Mizoram,Nature,Medium,33500,6,4.2,Oct-Apr,"Family, Couple, Solo, Friends","Waterfall visits, Village visits, Boating, Eco-tourism",40
+Dampa Tiger Reserve,India,Mizoram,Wildlife,High,42000,5,4.2,Nov-Apr,"Family, Friends","Wildlife photography, Tiger safari, Tiger spotting, Interpretation centre visits, Camping",37
+Agartala,India,Tripura,City,Medium,33000,5,4.1,Oct-Apr,"Family, Couple, Friends","City tours, Sightseeing, Heritage walks, Street food tasting",24
+Ujjayanta Palace,India,Tripura,Heritage,Medium,29000,5,4.3,Oct-Apr,"Family, Couple, Solo","Museum visits, Photography, Architecture tours, Monument visits, Local cuisine tasting",37
+Neermahal,India,Tripura,Heritage,Medium,27000,5,3.8,Oct-Apr,"Family, Solo","Light-and-sound show, Handicraft shopping, Photography, Local cuisine tasting",31
+Unakoti,India,Tripura,Heritage,Medium,23500,5,3.8,Oct-Apr,"Family, Couple, Solo, Friends","Monument visits, Guided heritage walks, Cultural performances, Sightseeing",21
+Sepahijala Wildlife Sanctuary,India,Tripura,Wildlife,High,40000,4,4.2,Nov-Apr,"Family, Friends","Nature trails, Bird watching, Interpretation centre visits, Tiger spotting, Village visits",20
+Bhubaneswar,India,Odisha,City,Low,14500,3,4.2,Oct-Mar,"Family, Solo, Friends, Business","Museum visits, Cafe hopping, Street food tasting, Dolphin spotting, Local market visits",76
+Chilika Lake,India,Odisha,Nature,Low,11500,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Boating, Nature walks, Picnicking, Dolphin spotting",77
+Bhitarkanika National Park,India,Odisha,Wildlife,Medium,22500,3,4.3,Nov-Apr,"Family, Friends","Wildlife photography, Jungle safari, Bird watching, Tiger spotting, Pattachitra art visits",51
+Simlipal National Park,India,Odisha,Wildlife,Medium,25000,3,4.0,Nov-Apr,"Family, Friends, Adventure","Jungle safari, Bird watching, Village visits, Boat safari, Tribal village visits",42
+Cuttack,India,Odisha,City,Medium,18500,3,4.2,Oct-Mar,"Family, Couple, Friends","Local market visits, Shopping, Cafe hopping, Temple architecture tours, Sightseeing",30
+Lingaraj Temple,India,Odisha,Religious,Low,13500,3,4.3,Oct-Mar,"Family, Religious","Prasad tasting, Temple visits, Aarti attendance, Ghat visits, Temple architecture tours",79
+Udayagiri and Khandagiri Caves,India,Odisha,Heritage,Medium,16500,3,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Cave exploration, Guided heritage walks, Monument visits, Tribal village visits",44
+Raghurajpur,India,Odisha,Cultural,Low,12500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Heritage walks, Local festivals, Folk music evenings, Tribal village visits, Museum visits",40
+Satapada,India,Odisha,Nature,Low,12500,3,3.7,Oct-Mar,"Family, Couple, Friends","Short hikes, Nature walks, Picnicking, Pattachitra art visits, Village visits",28
+Chandipur,India,Odisha,Beach,Medium,23500,5,3.8,Nov-Feb,"Family, Couple, Friends","Seafood tasting, Sunset viewing, Dolphin spotting, Tribal village visits, Swimming",32
+Ramachandi Beach,India,Odisha,Beach,Medium,18000,5,3.9,Nov-Feb,"Family, Couple, Friends","Sunbathing, Beach walks, Dolphin spotting, Sunset viewing, Tribal village visits",52
+Taptapani,India,Odisha,Nature,Medium,20500,4,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Sunrise viewing, Eco-tourism, Short hikes, Temple architecture tours, Photography",29
+Daringbadi,India,Odisha,Mountain,Medium,15500,3,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Bonfire nights, Short hikes, Camping, Tribal village visits, Photography",29
+Koraput,India,Odisha,Nature,Medium,18500,4,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Sunrise viewing, Bird watching, Picnicking, Temple architecture tours, Boating",27
+Sambalpur,India,Odisha,City,Medium,19000,3,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Local market visits, Live music, Sightseeing, Tribal village visits, City tours",42
+Hirakud Dam,India,Odisha,Nature,Low,13500,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Boating, Picnicking, Nature walks, Tribal village visits, Eco-tourism",40
+Ratnagiri Odisha,India,Odisha,Heritage,Low,13000,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Guided heritage walks, Museum visits, Tribal village visits, Architecture tours",47
+Lalitgiri,India,Odisha,Heritage,Low,7500,1,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Architecture tours, Handicraft shopping, Cultural performances, Dolphin spotting, Monument visits",39
+Dhauli Shanti Stupa,India,Odisha,Heritage,Low,8500,1,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Sightseeing, Museum visits, Dolphin spotting, Architecture tours",51
+Pipili,India,Odisha,Cultural,Low,12000,2,3.8,Oct-Mar,"Family, Couple, Solo","Art and craft workshops, Handicraft shopping, Photography, Tribal village visits, Cultural performances",29
+Mahendragiri,India,Odisha,Nature,Low,13500,4,3.8,Oct-Mar,"Family, Couple, Solo","Eco-tourism, Photography, Village visits, Temple architecture tours, Nature walks",27
+Gupteswar,India,Odisha,Religious,Low,9500,2,3.9,Oct-Mar,"Family, Religious","Local market visits, Temple visits, Pilgrim circuit, Temple architecture tours, Aarti attendance",51
+Puri Rath Yatra,India,Odisha,Cultural,Medium,19500,3,4.6,Jun-Jul,"Family, Couple, Solo","Cultural performances, Cuisine tasting, Handicraft shopping, Tribal village visits, Museum visits",83
+Konark Dance Festival,India,Odisha,Cultural,Medium,16500,3,4.1,Dec,"Family, Solo, Friends","Handicraft shopping, Local cuisine tasting, Art and craft workshops, Cultural performances, Pattachitra art visits",48
+Odisha Tribal Villages,India,Odisha,Cultural,Low,9000,1,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Heritage walks, Photography, Handicraft shopping, Tribal village visits, Cuisine tasting",44
+Puri Beach,India,Odisha,Beach,Medium,24500,5,4.5,Nov-Feb,"Family, Couple, Friends","Sunbathing, Seafood tasting, Swimming, Beach walks, Tribal village visits",80
+Konark Chandrabhaga Beach,India,Odisha,Beach,Medium,26000,5,4.3,Nov-Feb,"Family, Couple, Friends","Beach walks, Sunbathing, Sunset viewing, Seafood tasting, Temple architecture tours",32
+Raipur,India,Chhattisgarh,City,Medium,16000,4,4.1,Oct-Mar,"Family, Solo, Friends, Business","Sightseeing, Shopping, City tours, Local market visits",29
+Chitrakote Falls,India,Chhattisgarh,Nature,Low,12500,2,4.3,Jul-Oct,"Family, Couple, Solo, Friends","Nature photography, Swimming at the base, Waterfall visits, Bird watching, Short hikes",72
+Bastar,India,Chhattisgarh,Cultural,Low,6500,1,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Cuisine tasting, Local festivals, Folk music evenings",64
+Kanger Valley National Park,India,Chhattisgarh,Wildlife,Medium,23000,3,4.1,Nov-Apr,"Family, Couple, Solo, Friends, Adventure","Guided nature walks, Wildlife photography, Bird watching, Nature trails, Jungle safari",45
+Sirpur,India,Chhattisgarh,Heritage,Low,10000,2,4.1,Oct-Mar,"Family, Solo, Friends","Guided heritage walks, Architecture tours, Local cuisine tasting, Photography",37
+Barnawapara Wildlife Sanctuary,India,Chhattisgarh,Wildlife,Medium,22000,3,4.2,Nov-Apr,"Family, Couple, Friends, Adventure","Guided nature walks, Bird watching, Boat safari, Wildlife photography, Camping",51
+Achanakmar Tiger Reserve,India,Chhattisgarh,Wildlife,Low,14500,2,4.2,Nov-Apr,"Family, Friends, Adventure","Wildlife photography, Tiger safari, Bird watching, Interpretation centre visits, Village visits",29
+Mainpat,India,Chhattisgarh,Mountain,Medium,20000,4,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Stargazing, Cafe hopping, Short hikes, Local market visits",36
+Bhoramdeo Temple,India,Chhattisgarh,Heritage,Low,9000,1,4.0,Oct-Mar,"Family, Couple, Solo","Aarti attendance, Temple visits, Sightseeing, Architecture tours, Photography",22
+Tirathgarh Falls,India,Chhattisgarh,Nature,Medium,15000,3,3.9,Jul-Dec,"Family, Couple, Solo, Friends","Nature photography, Waterfall visits, Village visits, Photography, Boating",49
+Dantewada,India,Chhattisgarh,Religious,Low,6000,1,4.4,Oct-Mar,"Family, Solo, Religious","Local market visits, Spiritual retreats, Meditation, Prasad tasting",32
+Bhopal,India,Madhya Pradesh,City,Medium,20500,4,4.3,Oct-Mar,"Family, Solo, Friends, Business","Local market visits, City tours, Live music, Temple architecture tours, Cafe hopping",77
+Ujjain,India,Madhya Pradesh,Religious,Low,12500,3,4.6,Oct-Mar,"Family, Solo, Religious","Heritage walks, Aarti attendance, Local market visits, Tribal art visits, Darshan",100
+Omkareshwar,India,Madhya Pradesh,Religious,Low,6000,1,4.4,Oct-Mar,"Family, Religious","Darshan, Temple visits, Prasad tasting, Tiger safari, Ghat visits",71
+Maheshwar,India,Madhya Pradesh,Religious,Low,14500,3,4.6,Oct-Mar,"Family, Solo, Religious","Meditation, Spiritual retreats, Heritage walks, Fort exploration, Local market visits",61
+Mandu,India,Madhya Pradesh,Heritage,Low,11000,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Guided heritage walks, Light-and-sound show, Tribal art visits, Cultural performances",60
+Sanchi Stupa,India,Madhya Pradesh,Heritage,Low,10500,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Handicraft shopping, Photography, Temple architecture tours, Light-and-sound show",61
+Pachmarhi,India,Madhya Pradesh,Mountain,Medium,25500,6,4.2,Jul-Mar,"Family, Couple, Solo, Friends","Stargazing, Sightseeing, Cafe hopping, Tiger safari, Photography",70
+Jabalpur,India,Madhya Pradesh,City,Low,14500,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends","City tours, Nightlife, Cafe hopping, Fort exploration, Museum visits",33
+Bhedaghat Marble Rocks,India,Madhya Pradesh,Nature,Low,11500,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Waterfall visits, Short hikes, Photography, Tiger safari, Eco-tourism",55
+Amarkantak,India,Madhya Pradesh,Religious,Low,6500,2,4.5,Oct-Mar,"Family, Solo, Religious","Spiritual retreats, Local market visits, Temple visits, Tiger safari, Prasad tasting",45
+Satpura National Park,India,Madhya Pradesh,Wildlife,Medium,21000,3,3.8,Nov-Apr,"Family, Couple, Solo, Friends, Adventure","Bird watching, Guided nature walks, Wildlife photography, Tiger spotting, Temple architecture tours",27
+Panna National Park,India,Madhya Pradesh,Wildlife,Medium,19500,2,4.3,Nov-Apr,"Family, Solo, Friends, Adventure","Guided nature walks, Jungle safari, Wildlife photography, Village visits, Fort exploration",59
+Datia,India,Madhya Pradesh,Heritage,Low,8000,1,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Architecture tours, Monument visits, Fort exploration, Guided heritage walks",25
+Chanderi,India,Madhya Pradesh,Heritage,Low,10000,2,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Local cuisine tasting, Monument visits, Temple architecture tours, Guided heritage walks",38
+Burhanpur,India,Madhya Pradesh,Heritage,Low,13500,3,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Museum visits, Architecture tours, Temple architecture tours, Handicraft shopping",21
+Bhimbetka Rock Shelters,India,Madhya Pradesh,Heritage,Low,7500,1,4.5,Oct-Mar,"Family, Couple, Solo","Museum visits, Photography, Cultural performances, Tribal art visits, Handicraft shopping",53
+Kuno National Park,India,Madhya Pradesh,Wildlife,Medium,25000,3,4.0,Nov-Apr,"Family, Couple, Friends, Adventure","Guided nature walks, Bird watching, Interpretation centre visits, Village visits, Fort exploration",21
+Mukundpur Tiger Safari,India,Madhya Pradesh,Wildlife,Low,13000,2,3.8,Nov-Apr,"Family, Couple, Solo, Friends, Adventure","Guided nature walks, Nature trails, Interpretation centre visits, Fort exploration, Bird watching",40
+Tamia,India,Madhya Pradesh,Nature,Low,12500,2,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Village visits, Eco-tourism, Boating, Fort exploration, Picnicking",30
+Patalkot,India,Madhya Pradesh,Nature,Medium,20000,4,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Short hikes, Sunrise viewing, Nature walks, Tiger safari, Photography",42
+Raisen Fort,India,Madhya Pradesh,Heritage,Low,12500,3,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Local cuisine tasting, Sightseeing, Guided heritage walks, Temple architecture tours",30
+Udaygiri Caves,India,Madhya Pradesh,Heritage,Medium,17500,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Archaeology walks, Guided tours, Temple architecture tours",39
+Bhojpur Temple,India,Madhya Pradesh,Religious,Low,10500,3,4.1,Oct-Mar,"Family, Solo, Religious","Darshan, Aarti attendance, Heritage walks, Spiritual retreats, Temple architecture tours",30
+Mandsaur,India,Madhya Pradesh,Religious,Low,9000,2,4.1,Oct-Mar,"Family, Solo, Religious","Meditation, Pilgrim circuit, Ghat visits, Tribal art visits, Darshan",46
+Rewa,India,Madhya Pradesh,City,Low,13000,2,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Nightlife, Heritage walks, Temple architecture tours, Cafe hopping",49
+Pandav Caves Pachmarhi,India,Madhya Pradesh,Heritage,Low,13500,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Archaeology walks, Architecture tours, Museum visits, Fort exploration",51
+Gwalior Fort,India,Madhya Pradesh,Heritage,Low,8500,1,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Fort exploration, Light-and-sound show, Handicraft shopping, Tribal art visits",56
+Khajuraho Dance Festival,India,Madhya Pradesh,Cultural,Medium,15000,3,4.2,Feb,"Family, Couple, Solo, Friends","Festival participation, Local cuisine tasting, Folk music evenings, Heritage walks, Tiger safari",22
+Bandhavgarh Luxury Jungle Lodges,India,Madhya Pradesh,Luxury,High,47000,3,4.3,Oct-Mar,"Family, Couple, Honeymoon","Candlelight dinner, Pool and resort stay, Shopping, Tribal art visits, Cultural evenings",68
+Kanha Luxury Jungle Lodges,India,Madhya Pradesh,Luxury,High,67500,4,4.4,Oct-Mar,"Family, Couple, Honeymoon","Shopping, Heritage stays, Cultural evenings, Tribal art visits, Private tours",21
+Vadodara,India,Gujarat,City,Low,14500,2,4.3,Oct-Mar,"Family, Couple, Friends, Business","Live music, Local market visits, Cafe hopping, Stepwell visits, Sightseeing",70
+Rajkot,India,Gujarat,City,Medium,22000,4,3.8,Oct-Mar,"Family, Couple, Solo, Friends, Business","Street food tasting, City tours, Local market visits, Handicraft shopping, Shopping",33
+Gandhinagar,India,Gujarat,City,Medium,21000,4,4.0,Oct-Mar,"Family, Couple, Friends, Business","Museum visits, Street food tasting, Local market visits, Gujarati thali tasting, Shopping",52
+Statue of Unity,India,Gujarat,City,Low,13000,2,4.6,Oct-Mar,"Family, Couple, Solo, Friends, Business","Sightseeing, Heritage walks, Street food tasting, Gujarati thali tasting, Local market visits",93
+Saputara,India,Gujarat,Mountain,Medium,30000,5,4.1,Jul-Mar,"Family, Solo, Friends","Nature walks, Local market visits, Viewpoint visits, Gujarati thali tasting, Stargazing",71
+Girnar Hill,India,Gujarat,Religious,Low,11000,3,4.4,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Aarti attendance, Local market visits, Gujarati thali tasting, Meditation",61
+Junagadh,India,Gujarat,Heritage,Low,14000,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Architecture tours, Museum visits, Stepwell visits, Photography",75
+Palitana Temples,India,Gujarat,Religious,Low,12000,3,4.5,Oct-Mar,"Family, Solo, Religious","Temple visits, Prasad tasting, Aarti attendance, Ghat visits, Stepwell visits",84
+Bhavnagar,India,Gujarat,City,Low,13500,2,3.6,Oct-Mar,"Family, Couple, Solo, Friends","Street food tasting, Local market visits, City tours, Stepwell visits, Shopping",48
+Velavadar Blackbuck National Park,India,Gujarat,Wildlife,Medium,19500,3,3.9,Nov-Apr,"Family, Couple, Friends, Adventure","Wildlife photography, Jungle safari, Village visits, Boat safari, Stepwell visits",31
+Little Rann of Kutch Wild Ass Sanctuary,India,Gujarat,Wildlife,Medium,26500,3,3.7,Nov-Apr,"Family, Couple, Solo, Friends, Adventure","Wildlife photography, Nature trails, Camping, Tiger spotting, Stepwell visits",46
+Mandvi,India,Gujarat,Beach,Medium,26500,5,4.2,Oct-Mar,"Family, Couple, Friends","Beach walks, Seafood tasting, Dolphin spotting, Stepwell visits, Sunset viewing",59
+Dholavira,India,Gujarat,Heritage,Low,10000,2,4.5,Oct-Mar,"Family, Solo","Light-and-sound show, Photography, Museum visits, Handicraft shopping, Monument visits",69
+Bhuj,India,Gujarat,Heritage,Low,7000,1,4.1,Oct-Mar,"Family, Solo, Friends","Guided heritage walks, Architecture tours, Sightseeing, Gujarati thali tasting, Local cuisine tasting",77
+Modhera Sun Temple,India,Gujarat,Heritage,Low,8000,1,4.5,Oct-Mar,"Family, Solo, Friends","Darshan, Aarti attendance, Guided heritage walks, Light-and-sound show, Stepwell visits",71
+Rani ki Vav Patan,India,Gujarat,Heritage,Low,13000,2,4.4,Oct-Mar,"Family, Couple, Solo","Local cuisine tasting, Architecture tours, Cultural performances, Gujarati thali tasting, Monument visits",55
+Lothal,India,Gujarat,Heritage,Medium,16000,3,4.3,Oct-Mar,"Family, Solo, Friends","Architecture tours, Monument visits, Light-and-sound show, Handicraft shopping, Sightseeing",37
+Ambaji Temple,India,Gujarat,Religious,Low,6000,1,4.4,Oct-Mar,"Family, Solo, Religious","Temple visits, Darshan, Meditation, Aarti attendance, Garba evenings",72
+Dakor,India,Gujarat,Religious,Low,9500,3,4.3,Oct-Mar,"Family, Solo, Religious","Heritage walks, Aarti attendance, Spiritual retreats, Stepwell visits, Temple visits",29
+Nal Sarovar Bird Sanctuary,India,Gujarat,Wildlife,Medium,25000,3,3.9,Nov-Apr,"Family, Couple, Friends, Adventure","Bird watching, Guided nature walks, Camping, Interpretation centre visits, Handicraft shopping",24
+Porbandar,India,Gujarat,Heritage,Low,7500,1,3.9,Oct-Mar,"Family, Couple, Solo","Museum visits, Sightseeing, Local cuisine tasting, Handicraft shopping, Light-and-sound show",23
+Beyt Dwarka,India,Gujarat,Religious,Low,8500,2,3.9,Oct-Mar,"Family, Solo, Religious","Temple visits, Meditation, Ghat visits, Gujarati thali tasting, Local market visits",31
+Shivrajpur Beach,India,Gujarat,Beach,Medium,16500,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Beach walks, Sunset viewing, Swimming, Beach volleyball, Garba evenings",26
+Sabarmati Ashram,India,Gujarat,Heritage,Low,11000,2,4.1,Oct-Mar,"Family, Solo, Friends","Architecture tours, Museum visits, Photography, Handicraft shopping, Monument visits",66
+Adalaj Stepwell,India,Gujarat,Heritage,Low,13000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Light-and-sound show, Photography, Stepwell visits, Handicraft shopping",34
+Daman,India,Gujarat,Beach,Medium,20500,3,4.3,Oct-Mar,"Family, Couple, Friends","Swimming, Sunbathing, Beach volleyball, Stepwell visits, Seafood tasting",58
+Gir Lion Safari Lodges,India,Gujarat,Luxury,High,53500,4,3.9,Oct-Mar,"Family, Couple, Honeymoon","Shopping, Private tours, Fine dining, Garba evenings, Cultural evenings",44
+Rann Utsav Tent City,India,Gujarat,Luxury,Medium,32500,2,4.6,Nov-Feb,"Family, Couple, Honeymoon","Pool and resort stay, Fine dining, Private tours, Gujarati thali tasting, Heritage stays",54
+Ahmedabad Old City Heritage Walk,India,Gujarat,Cultural,Low,14000,3,4.1,Oct-Mar,"Family, Solo","Cuisine tasting, Art and craft workshops, Cultural performances, Gujarati thali tasting, Photography",37
+Kutch Heritage Stays Bhuj,India,Gujarat,Luxury,High,43500,3,4.0,Oct-Mar,"Family, Couple, Honeymoon","Yoga and meditation, Cultural evenings, Pool and resort stay, Gujarati thali tasting, Fine dining",39
+Tithal Beach,India,Gujarat,Beach,Medium,19000,5,4.0,Oct-Mar,"Family, Couple, Friends","Sunset viewing, Beach walks, Swimming, Beach shacks, Stepwell visits",51
+Nashik,India,Maharashtra,Religious,Low,7500,1,4.4,Oct-Mar,"Family, Solo, Religious","Prasad tasting, Aarti attendance, Local market visits, Cave temple visits, Ghat visits",71
+Trimbakeshwar,India,Maharashtra,Religious,Low,12500,3,4.4,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Meditation, Pilgrim circuit, Vada pav tasting, Spiritual retreats",84
+Pandharpur,India,Maharashtra,Religious,Low,9500,2,4.5,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Local market visits, Temple visits, Vada pav tasting, Meditation",78
+Kolhapur,India,Maharashtra,City,Medium,22000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Shopping, Heritage walks, Museum visits, Monsoon trekking, Street food tasting",77
+Aurangabad,India,Maharashtra,Heritage,Low,12500,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Local cuisine tasting, Guided heritage walks, Sightseeing, Monsoon trekking, Photography",77
+Nagpur,India,Maharashtra,City,Medium,22500,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends, Business","City tours, Live music, Shopping, Cave temple visits, Heritage walks",57
+Tadoba National Park,India,Maharashtra,Wildlife,Medium,28000,3,4.5,Nov-Jun,"Family, Couple, Solo, Friends, Adventure","Guided nature walks, Wildlife photography, Nature trails, Tiger spotting, Vada pav tasting",53
+Khandala,India,Maharashtra,Nature,Medium,16000,3,3.8,Jul-Sep,"Family, Couple, Solo, Friends","Nature walks, Short hikes, Bird watching, Monsoon trekking, Boating",29
+Igatpuri,India,Maharashtra,Nature,Medium,15000,3,4.1,Jul-Sep,"Family, Couple, Solo","Sunrise viewing, Bird watching, Nature walks, Fort exploration, Village visits",33
+Bhandardara,India,Maharashtra,Nature,Low,14500,4,4.4,Jul-Sep,"Family, Couple, Solo","Sunrise viewing, Picnicking, Photography, Cave temple visits, Short hikes",40
+Kaas Plateau,India,Maharashtra,Nature,Low,12500,2,4.2,Aug-Oct,"Family, Couple, Solo, Friends","Village visits, Boating, Short hikes, Fort exploration, Waterfall visits",61
+Malshej Ghat,India,Maharashtra,Nature,Medium,20500,4,3.8,Jul-Sep,"Family, Couple, Solo, Friends","Boating, Village visits, Picnicking, Monsoon trekking, Photography",43
+Harihareshwar,India,Maharashtra,Beach,Low,14500,3,4.0,Nov-Feb,"Couple, Friends","Swimming, Dolphin spotting, Photography, Fort exploration, Seafood tasting",33
+Shrivardhan,India,Maharashtra,Beach,Medium,18000,3,4.0,Nov-Feb,"Couple, Friends","Swimming, Beach volleyball, Seafood tasting, Vada pav tasting, Beach walks",46
+Kashid Beach,India,Maharashtra,Beach,Medium,15000,3,3.7,Nov-Feb,"Couple, Friends","Sunbathing, Sunset viewing, Dolphin spotting, Swimming, Fort exploration",24
+Ganpatipule,India,Maharashtra,Beach,Medium,16000,3,4.3,Nov-Feb,"Family, Couple, Friends","Dolphin spotting, Beach volleyball, Beach walks, Fort exploration, Beach shacks",52
+Murud-Janjira Fort,India,Maharashtra,Heritage,Medium,15500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Local cuisine tasting, Photography, Architecture tours, Fort exploration",69
+Raigad Fort,India,Maharashtra,Heritage,Low,8000,1,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Fort exploration, Handicraft shopping, Guided heritage walks, Monsoon trekking",51
+Sindhudurg Fort,India,Maharashtra,Heritage,Medium,16500,3,4.3,Oct-Mar,"Family, Couple, Solo","Photography, Local cuisine tasting, Sightseeing, Museum visits, Monsoon trekking",64
+Malvan,India,Maharashtra,Beach,Low,14500,3,4.5,Nov-Feb,"Couple, Solo, Friends, Adventure","Water sports, Sunset viewing, Seafood tasting, Vada pav tasting, Beach walks",71
+Vengurla,India,Maharashtra,Beach,Medium,19500,3,4.0,Nov-Feb,"Family, Couple, Solo, Friends","Beach walks, Dolphin spotting, Swimming, Cave temple visits, Sunbathing",51
+Dapoli,India,Maharashtra,Beach,Medium,24500,5,4.2,Nov-Feb,"Family, Couple, Friends","Water sports, Sunbathing, Dolphin spotting, Cave temple visits, Sunset viewing",55
+Velneshwar,India,Maharashtra,Beach,Medium,20000,4,3.7,Nov-Feb,"Family, Couple, Solo, Friends","Dolphin spotting, Beach walks, Sunset viewing, Cave temple visits, Beach shacks",34
+Nanded,India,Maharashtra,Religious,Low,6000,1,4.1,Oct-Mar,"Family, Solo, Religious","Darshan, Spiritual retreats, Local market visits, Vada pav tasting, Aarti attendance",27
+Aundha Nagnath,India,Maharashtra,Religious,Low,10000,3,4.3,Oct-Mar,"Family, Solo, Religious","Local market visits, Heritage walks, Meditation, Cave temple visits, Aarti attendance",33
+Bhimashankar,India,Maharashtra,Religious,Low,6000,1,4.5,Oct-Mar,"Family, Solo, Religious","Local market visits, Prasad tasting, Meditation, Monsoon trekking, Heritage walks",75
+Grishneshwar Temple,India,Maharashtra,Religious,Low,6000,1,3.9,Oct-Mar,"Family, Solo, Religious","Darshan, Aarti attendance, Heritage walks, Pilgrim circuit, Monsoon trekking",41
+Elephanta Caves,India,Maharashtra,Heritage,Low,13500,2,4.6,Oct-Mar,"Family, Solo, Friends","Guided tours, Photography, Architecture tours, Cultural performances, Monsoon trekking",53
+Gateway of India,India,Maharashtra,Heritage,Medium,16000,3,4.9,Oct-Mar,"Family, Solo","Architecture tours, Photography, Guided heritage walks, Vada pav tasting, Local cuisine tasting",85
+Marine Drive Mumbai,India,Maharashtra,City,Medium,24500,4,4.1,Oct-Mar,"Family, Solo, Friends","Museum visits, Sightseeing, Shopping, Cave temple visits, Street food tasting",70
+Sanjay Gandhi National Park,India,Maharashtra,Wildlife,Low,14500,2,4.3,Nov-Jun,"Family, Couple, Solo, Friends, Adventure","Guided nature walks, Jungle safari, Wildlife photography, Tiger spotting, Monsoon trekking",36
+Juhu Beach,India,Maharashtra,Beach,Medium,23000,5,4.0,Nov-Feb,"Couple, Friends","Sunset viewing, Sunbathing, Swimming, Beach volleyball, Cave temple visits",26
+Kalsubai Trek,India,Maharashtra,Adventure,High,40000,8,4.2,Oct-Mar,"Solo, Friends, Adventure","Camping, Stargazing, Rock climbing, Nature trails, Cave temple visits",40
+Rajmachi Trek,India,Maharashtra,Adventure,High,47000,7,4.3,Oct-Mar,"Couple, Solo, Friends, Adventure","Camping, Trekking, Photography, Mountain biking, Fort exploration",33
+Lohagad Fort,India,Maharashtra,Heritage,Low,10000,2,3.7,Oct-Mar,"Family, Solo","Light-and-sound show, Photography, Architecture tours, Local cuisine tasting, Monsoon trekking",28
+Sinhagad Fort,India,Maharashtra,Heritage,Low,10000,2,4.3,Oct-Mar,"Family, Solo, Friends","Local cuisine tasting, Fort exploration, Architecture tours, Handicraft shopping, Vada pav tasting",23
+Lavasa,India,Maharashtra,City,Medium,23000,4,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Local market visits, City tours, Sightseeing, Monsoon trekking, Live music",53
+Navegaon National Park,India,Maharashtra,Wildlife,Medium,21000,3,4.2,Nov-Jun,"Family, Couple, Solo, Friends, Adventure","Jungle safari, Wildlife photography, Interpretation centre visits, Nature trails, Fort exploration",34
+Amboli Ghat,India,Maharashtra,Nature,Medium,19000,4,4.0,Jul-Sep,"Family, Couple, Solo, Friends","Bird watching, Short hikes, Nature walks, Monsoon trekking, Photography",34
+Satara,India,Maharashtra,City,Medium,20500,4,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Heritage walks, City tours, Shopping, Cave temple visits, Cafe hopping",27
+Panhala Fort,India,Maharashtra,Heritage,Low,11500,3,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Fort exploration, Local cuisine tasting, Architecture tours, Light-and-sound show, Cave temple visits",53
+Shani Shingnapur,India,Maharashtra,Religious,Low,8000,2,3.9,Oct-Mar,"Family, Religious","Darshan, Meditation, Prasad tasting, Cave temple visits, Spiritual retreats",27
+Karnala Bird Sanctuary,India,Maharashtra,Wildlife,Low,14000,2,3.8,Nov-Jun,"Family, Couple, Friends, Adventure","Nature trails, Wildlife photography, Interpretation centre visits, Camping, Monsoon trekking",24
+Diveagar,India,Maharashtra,Beach,Medium,15000,3,3.7,Nov-Feb,"Family, Couple, Friends","Beach volleyball, Water sports, Seafood tasting, Monsoon trekking, Sunset viewing",46
+Pawna Lake,India,Maharashtra,Nature,Medium,16500,4,3.8,Jul-Sep,"Family, Couple, Solo, Friends","Lakeside walks, Photography, Nature walks, Picnicking, Cave temple visits",24
+Shaniwar Wada Pune,India,Maharashtra,Heritage,Low,7500,1,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Local cuisine tasting, Photography, Fort exploration, Architecture tours",43
+Daulatabad Fort,India,Maharashtra,Heritage,Low,10000,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Fort exploration, Light-and-sound show, Monument visits, Cultural performances, Cave temple visits",30
+Bibi Ka Maqbara,India,Maharashtra,Heritage,Low,12500,2,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Guided heritage walks, Cultural performances, Cave temple visits, Monument visits",44
+Lonar Crater,India,Maharashtra,Nature,Low,12500,2,4.1,Oct-Feb,"Family, Couple, Solo","Sunrise viewing, Photography, Village visits, Fort exploration, Bird watching",79
+Chhatrapati Shivaji Terminus,India,Maharashtra,Heritage,Low,12500,2,3.8,Oct-Mar,"Family, Couple, Solo","Museum visits, Light-and-sound show, Architecture tours, Fort exploration, Sightseeing",45
+Siddhivinayak Temple,India,Maharashtra,Religious,Low,6500,1,4.6,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Temple visits, Meditation, Spiritual retreats, Cave temple visits",80
+Haji Ali Dargah,India,Maharashtra,Religious,Low,8500,2,4.4,Oct-Mar,"Family, Solo, Religious","Qawwali evenings, Sufi heritage walks, Heritage walks, Pilgrim circuit, Vada pav tasting",57
+Mount Mary Church Bandra,India,Maharashtra,Religious,Low,5500,1,4.1,Oct-Mar,"Family, Solo, Religious","Meditation, Local market visits, Colonial architecture tours, Fort exploration",43
+Bandra Bandstand,India,Maharashtra,City,Low,13500,2,4.0,Oct-Mar,"Family, Couple, Friends","Shopping, Local market visits, Museum visits, Fort exploration, Heritage walks",50
+Kala Ghoda Art District,India,Maharashtra,Cultural,Low,14000,3,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Handicraft shopping, Village visits, Fort exploration, Cuisine tasting",54
+Sula Vineyards Nashik,India,Maharashtra,Luxury,High,52000,4,4.2,Oct-Mar,"Family, Couple, Honeymoon","Spa and wellness, Heritage stays, Yoga and meditation, Monsoon trekking, Shopping",35
+Vipassana Igatpuri,India,Maharashtra,Religious,Low,6500,1,4.3,Oct-Mar,"Family, Religious","Pilgrim circuit, Meditation, Local market visits, Fort exploration, Spiritual retreats",26
+Harishchandragad Trek,India,Maharashtra,Adventure,High,40000,6,4.2,Oct-Mar,"Friends, Adventure","Mountain photography, Camping, Nature trails, Trekking, Fort exploration",41
+Lonavala Luxury Villas,India,Maharashtra,Luxury,High,58000,4,3.9,Oct-Mar,"Family, Couple, Honeymoon","Private tours, Heritage stays, Yoga and meditation, Vada pav tasting, Shopping",39
+Alibaug Luxury Villas,India,Maharashtra,Luxury,High,39500,2,4.0,Oct-Mar,"Family, Couple, Honeymoon","Spa and wellness, Private tours, Pool and resort stay, Vada pav tasting, Shopping",16
+Mahabaleshwar Resorts,India,Maharashtra,Luxury,High,47500,3,4.4,Oct-Mar,"Family, Couple, Honeymoon","Heritage stays, Cultural evenings, Pool and resort stay, Fort exploration, Fine dining",23
+Mumbai Luxury Seafront Hotels,India,Maharashtra,Luxury,High,51000,2,4.6,Oct-Mar,"Family, Couple, Honeymoon","Private tours, Pool and resort stay, Candlelight dinner, Monsoon trekking, Heritage stays",53
+Harnai Beach,India,Maharashtra,Beach,Medium,28000,5,4.4,Nov-Feb,"Family, Couple, Friends","Sunset viewing, Sunbathing, Beach walks, Beach shacks, Cave temple visits",32
+Kelva Beach,India,Maharashtra,Beach,Medium,23500,4,4.4,Nov-Feb,"Family, Couple, Friends","Beach walks, Seafood tasting, Beach shacks, Dolphin spotting, Fort exploration",29
+Nivti Beach,India,Maharashtra,Beach,Medium,25500,5,3.7,Nov-Feb,"Couple, Friends","Seafood tasting, Sunbathing, Water sports, Swimming, Vada pav tasting",28
+Toranmal,India,Maharashtra,Mountain,Medium,16500,4,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Bonfire nights, Stargazing, Vada pav tasting, Local market visits",47
+Anjuna Beach,India,Goa,Beach,Medium,33000,5,4.4,Nov-Mar,"Family, Couple, Solo, Friends, Honeymoon","Seafood tasting, Beach walks, Sunset viewing, Sunbathing, Beach shack dining",60
+Calangute Beach,India,Goa,Beach,High,36000,5,4.8,Nov-Mar,"Couple, Solo, Friends, Adventure","Beach walks, Sunbathing, Swimming, Photography, Church tours",100
+Baga Beach,India,Goa,Beach,High,38500,5,4.4,Nov-Mar,"Family, Couple, Solo, Friends, Adventure","Seafood tasting, Sunbathing, Dolphin spotting, Swimming, Cruise on Mandovi",91
+Palolem Beach,India,Goa,Beach,High,35500,4,4.5,Nov-Mar,"Family, Couple, Friends, Honeymoon","Beach walks, Sunbathing, Beach volleyball, Sunset viewing, Beach shack dining",84
+Agonda Beach,India,Goa,Beach,Medium,26000,3,4.4,Nov-Mar,"Family, Couple, Friends, Honeymoon","Seafood tasting, Sunset viewing, Dolphin spotting, Sunbathing, Beach shack dining",53
+Vagator Beach,India,Goa,Beach,Medium,15500,3,4.5,Nov-Mar,"Family, Couple, Solo, Friends","Sunbathing, Seafood tasting, Photography, Dolphin spotting, Beach shack dining",55
+Morjim Beach,India,Goa,Beach,Medium,25500,5,3.9,Nov-Mar,"Family, Couple, Solo, Friends","Sunbathing, Seafood tasting, Sunset viewing, Beach shacks, Church tours",28
+Ashwem Beach,India,Goa,Beach,Medium,29500,5,4.1,Nov-Mar,"Family, Couple, Friends","Sunbathing, Beach walks, Dolphin spotting, Beach shacks, Beach shack dining",48
+Mandrem Beach,India,Goa,Beach,Medium,25000,3,4.2,Nov-Mar,"Family, Couple, Friends, Honeymoon","Sunset viewing, Beach walks, Seafood tasting, Photography, Flea market shopping",56
+Colva Beach,India,Goa,Beach,Medium,18000,3,4.1,Nov-Mar,"Couple, Friends","Seafood tasting, Beach walks, Photography, Water sports, Church tours",67
+Benaulim Beach,India,Goa,Beach,Medium,22000,4,4.3,Nov-Mar,"Family, Couple, Friends","Sunset viewing, Seafood tasting, Sunbathing, Dolphin spotting, Cruise on Mandovi",36
+Old Goa Churches,India,Goa,Heritage,Medium,19000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Monument visits, Architecture tours, Beach shack dining, Sightseeing",74
+Panaji,India,Goa,City,Medium,29000,4,4.4,Oct-Mar,"Family, Couple, Friends","Live music, City tours, Sightseeing, Church tours, Museum visits",53
+Dudhsagar Falls,India,Goa,Nature,Medium,23000,4,4.4,Jun-Dec,"Family, Couple, Solo, Friends","Nature photography, Swimming at the base, Nature walks, Village visits, Beach shack dining",62
+Butterfly Beach,India,Goa,Beach,Medium,33000,5,3.8,Nov-Mar,"Couple, Friends","Sunset viewing, Beach walks, Sunbathing, Photography, Cruise on Mandovi",25
+Cabo de Rama Fort,India,Goa,Heritage,Medium,16500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Fort exploration, Photography, Local cuisine tasting, Monument visits, Church tours",27
+Chapora Fort,India,Goa,Heritage,Low,10500,1,4.1,Oct-Mar,"Family, Couple, Solo","Local cuisine tasting, Light-and-sound show, Monument visits, Museum visits, Beach shack dining",27
+Aguada Fort,India,Goa,Heritage,Medium,21500,3,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Light-and-sound show, Museum visits, Architecture tours, Cruise on Mandovi",78
+Mollem National Park,India,Goa,Wildlife,Medium,31500,3,4.0,Oct-Mar,"Family, Couple, Friends, Adventure","Wildlife photography, Guided nature walks, Tiger spotting, Village visits, Flea market shopping",21
+Cola Beach,India,Goa,Beach,Medium,23000,4,3.7,Nov-Mar,"Couple, Friends","Seafood tasting, Beach walks, Dolphin spotting, Sunbathing, Flea market shopping",40
+Goa Carnival,India,Goa,Cultural,Medium,18500,3,4.2,Feb-Mar,"Family, Couple, Solo, Friends","Museum visits, Village visits, Photography, Cruise on Mandovi, Art and craft workshops",55
+Goa Spice Plantations,India,Goa,Nature,Low,14500,2,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Bird watching, Waterfall visits, Cruise on Mandovi, Short hikes",33
+Fontainhas Latin Quarter,India,Goa,Cultural,Low,9000,1,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Cuisine tasting, Local festivals, Flea market shopping, Heritage walks",54
+Basilica of Bom Jesus,India,Goa,Religious,Medium,16000,3,4.2,Oct-Mar,"Family, Solo, Religious","Local market visits, Mass attendance, Church visits, Cruise on Mandovi",55
+Anjuna Flea Market,India,Goa,Cultural,Medium,19500,3,4.4,Oct-Mar,"Family, Solo, Friends","Local festivals, Photography, Art and craft workshops, Flea market shopping, Handicraft shopping",34
+Majorda Beach,India,Goa,Beach,Medium,24000,4,4.2,Nov-Mar,"Family, Couple, Friends","Sunset viewing, Sunbathing, Beach shacks, Water sports, Beach shack dining",34
+Candolim Beach,India,Goa,Beach,Medium,23500,3,4.5,Nov-Mar,"Family, Couple, Solo, Friends, Honeymoon","Sunset viewing, Beach walks, Photography, Beach volleyball, Church tours",58
+Arambol Beach,India,Goa,Beach,High,37000,5,4.2,Nov-Mar,"Couple, Friends, Honeymoon","Sunbathing, Sunset viewing, Dolphin spotting, Water sports, Beach shack dining",67
+Cavelossim Beach,India,Goa,Beach,Medium,24000,4,3.8,Nov-Mar,"Family, Couple, Solo, Friends","Sunset viewing, Sunbathing, Water sports, Beach volleyball, Cruise on Mandovi",23
+South Goa Luxury Resorts (Cavelossim),India,Goa,Luxury,High,50000,2,4.5,Nov-Mar,"Family, Couple, Honeymoon","Shopping, Fine dining, Candlelight dinner, Beach shack dining, Spa and wellness",60
+Badami,India,Karnataka,Heritage,Low,13500,2,4.6,Oct-Mar,"Family, Couple, Solo","Handicraft shopping, Light-and-sound show, Museum visits, Filter coffee tasting, Guided heritage walks",64
+Pattadakal,India,Karnataka,Heritage,Low,8000,1,4.6,Oct-Mar,"Family, Couple, Solo, Friends","Handicraft shopping, Local cuisine tasting, Sightseeing, Temple architecture tours, Light-and-sound show",62
+Aihole,India,Karnataka,Heritage,Low,9000,1,3.9,Oct-Mar,"Family, Solo, Friends","Handicraft shopping, Cultural performances, Photography, Coffee plantation tour, Light-and-sound show",35
+Bijapur,India,Karnataka,Heritage,Low,14500,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Local cuisine tasting, Cultural performances, Museum visits, Filter coffee tasting, Light-and-sound show",56
+Bidar,India,Karnataka,Heritage,Low,7500,1,3.7,Oct-Mar,"Family, Couple, Solo","Handicraft shopping, Local cuisine tasting, Museum visits, Filter coffee tasting, Architecture tours",24
+Belur,India,Karnataka,Heritage,Low,13500,2,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Architecture tours, Handicraft shopping, Filter coffee tasting, Guided heritage walks",79
+Halebidu,India,Karnataka,Heritage,Medium,17000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Museum visits, Guided heritage walks, Coracle ride, Architecture tours",65
+Shravanabelagola,India,Karnataka,Religious,Low,9000,2,4.3,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Heritage walks, Spiritual retreats, Temple architecture tours, Pilgrim circuit",55
+Sringeri,India,Karnataka,Religious,Low,9500,2,4.6,Oct-Mar,"Family, Solo, Religious","Ghat visits, Darshan, Heritage walks, Coracle ride, Pilgrim circuit",72
+Udupi,India,Karnataka,Religious,Low,7500,1,4.6,Oct-Mar,"Family, Solo, Religious","Pilgrim circuit, Heritage walks, Ghat visits, Coracle ride, Temple visits",62
+Murudeshwar,India,Karnataka,Religious,Low,12500,3,4.6,Oct-Mar,"Family, Solo, Religious","Pilgrim circuit, Aarti attendance, Local market visits, Filter coffee tasting, Prasad tasting",61
+Dharmasthala,India,Karnataka,Religious,Low,13000,3,4.2,Oct-Mar,"Family, Religious","Local market visits, Prasad tasting, Heritage walks, Temple architecture tours, Aarti attendance",81
+Kukke Subramanya,India,Karnataka,Religious,Low,12500,3,4.2,Oct-Mar,"Family, Solo, Religious","Ghat visits, Prasad tasting, Darshan, Filter coffee tasting, Spiritual retreats",66
+Mangalore,India,Karnataka,City,Medium,26500,4,4.4,Oct-Mar,"Family, Couple, Friends, Business","Live music, Street food tasting, Cafe hopping, Coffee plantation tour, Museum visits",60
+Malpe Beach,India,Karnataka,Beach,Medium,20500,3,4.3,Oct-Mar,"Family, Couple, Friends","Sunset viewing, Sunbathing, Water sports, Beach volleyball, Coffee plantation tour",30
+Kudle Beach,India,Karnataka,Beach,Medium,22500,4,4.0,Oct-Mar,"Family, Couple, Friends","Sunbathing, Seafood tasting, Sunset viewing, Beach volleyball, Coracle ride",34
+Om Beach,India,Karnataka,Beach,Medium,31500,5,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Sunbathing, Beach walks, Photography, Swimming, Coracle ride",54
+Maravanthe,India,Karnataka,Beach,Medium,25000,5,4.0,Oct-Mar,"Family, Couple, Friends","Photography, Water sports, Swimming, Coffee plantation tour, Sunbathing",35
+Karwar,India,Karnataka,Beach,Medium,18000,3,4.0,Oct-Mar,"Family, Couple, Friends","Photography, Sunbathing, Sunset viewing, Coracle ride, Swimming",47
+Dandeli,India,Karnataka,Adventure,Medium,25000,4,4.3,Oct-Feb,"Couple, Solo, Friends, Adventure","Rappelling, River crossing, Camping, Temple architecture tours, Rock climbing",75
+Jog Falls,India,Karnataka,Nature,Low,12000,2,4.5,Jul-Oct,"Family, Couple, Solo, Friends","Short hikes, Swimming at the base, Picnicking, Bird watching, Filter coffee tasting",71
+Agumbe,India,Karnataka,Nature,Medium,17000,3,4.2,Oct-Mar,"Family, Couple, Solo","Nature walks, Boating, Waterfall visits, Coffee plantation tour, Photography",59
+Kudremukh,India,Karnataka,Nature,Low,12500,2,3.7,Oct-Mar,"Family, Couple, Solo","Boating, Picnicking, Eco-tourism, Temple architecture tours, Short hikes",50
+Sakleshpur,India,Karnataka,Nature,Medium,20500,4,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Nature walks, Picnicking, Coffee plantation tour, Village visits",32
+Bandipur National Park,India,Karnataka,Wildlife,Medium,19000,2,4.1,Oct-Mar,"Family, Friends, Adventure","Wildlife photography, Bird watching, Tiger spotting, Village visits, Filter coffee tasting",76
+Nagarhole National Park,India,Karnataka,Wildlife,Medium,16500,2,4.5,Oct-Mar,"Family, Couple, Solo, Friends, Adventure","Jungle safari, Bird watching, Nature trails, Interpretation centre visits, Temple architecture tours",53
+Kabini,India,Karnataka,Wildlife,Medium,21000,3,4.5,Oct-Mar,"Family, Couple, Friends, Adventure","Bird watching, Jungle safari, Camping, Coffee plantation tour, Nature trails",75
+Bannerghatta National Park,India,Karnataka,Wildlife,Medium,18000,2,4.2,Oct-Mar,"Family, Couple, Friends","Jungle safari, Wildlife photography, Village visits, Tiger spotting, Temple architecture tours",44
+Srirangapatna,India,Karnataka,Heritage,Low,11500,2,4.1,Oct-Mar,"Family, Solo, Friends","Local cuisine tasting, Handicraft shopping, Light-and-sound show, Filter coffee tasting, Cultural performances",51
+Shivanasamudra Falls,India,Karnataka,Nature,Low,11500,2,3.9,Jul-Dec,"Family, Couple, Solo, Friends","Short hikes, Nature photography, Eco-tourism, Nature walks, Coffee plantation tour",50
+Nandi Hills,India,Karnataka,Mountain,Medium,23000,6,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Camping, Sightseeing, Short hikes, Filter coffee tasting, Cafe hopping",63
+Hubli,India,Karnataka,City,Medium,18000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Heritage walks, Nightlife, Street food tasting, Coffee plantation tour, Museum visits",34
+Belgaum,India,Karnataka,City,Medium,19500,3,3.8,Oct-Mar,"Family, Couple, Friends","Sightseeing, Nightlife, City tours, Coffee plantation tour, Museum visits",21
+Kemmangundi,India,Karnataka,Mountain,Medium,20500,4,3.8,Oct-Mar,"Family, Solo, Friends","Photography, Sightseeing, Viewpoint visits, Temple architecture tours, Camping",34
+Mullayanagiri,India,Karnataka,Mountain,Medium,33000,6,3.8,Oct-Mar,"Family, Couple, Friends","Stargazing, Sightseeing, Cafe hopping, Filter coffee tasting, Bonfire nights",44
+Skandagiri,India,Karnataka,Adventure,Medium,32000,5,3.8,Oct-Mar,"Couple, Solo, Friends, Adventure","Trekking, Photography, Rock climbing, Coracle ride, Nature trails",29
+Anegundi,India,Karnataka,Heritage,Low,10500,2,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Guided heritage walks, Local cuisine tasting, Monument visits, Temple architecture tours, Architecture tours",48
+Ramanagara,India,Karnataka,Adventure,Medium,25000,4,3.7,Oct-Mar,"Couple, Solo, Friends, Adventure","Mountain biking, Rappelling, Trekking, Temple architecture tours, Photography",42
+Madikeri,India,Karnataka,Mountain,Medium,18000,3,4.4,Oct-Mar,"Family, Couple, Solo, Friends, Honeymoon","Local market visits, Sightseeing, Viewpoint visits, Coffee plantation tour, Cafe hopping",76
+Abbey Falls,India,Karnataka,Nature,Low,11000,3,4.0,Jul-Dec,"Family, Couple","Waterfall visits, Short hikes, Picnicking, Nature walks, Filter coffee tasting",35
+Dubare Elephant Camp,India,Karnataka,Wildlife,Medium,18000,3,4.0,Oct-Mar,"Family, Friends, Adventure","Bird watching, Nature trails, Jungle safari, Coffee plantation tour, Boat safari",37
+Mysore Dasara,India,Karnataka,Cultural,Low,12500,2,4.2,Sep-Oct,"Family, Couple, Solo","Handicraft shopping, Village visits, Museum visits, Filter coffee tasting, Art and craft workshops",69
+Gokak Falls,India,Karnataka,Nature,Medium,17500,4,4.2,Jul-Dec,"Family, Couple, Solo, Friends","Nature photography, Swimming at the base, Bird watching, Boating, Coracle ride",45
+Devbagh Beach,India,Karnataka,Beach,Medium,21500,5,3.8,Oct-Mar,"Couple, Friends","Sunset viewing, Beach walks, Beach volleyball, Seafood tasting, Coracle ride",48
+Netrani Island,India,Karnataka,Adventure,Medium,24000,5,3.8,Oct-Mar,"Solo, Friends, Adventure","Camping, Stargazing, Rock climbing, Temple architecture tours, Photography",37
+Bangalore Palace,India,Karnataka,Heritage,Low,9500,2,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Palace tours, Museum visits, Cultural performances, Monument visits, Temple architecture tours",36
+Bheemeshwari,India,Karnataka,Adventure,Medium,28500,4,3.9,Oct-Mar,"Friends, Adventure","Rock climbing, Mountain biking, Stargazing, Coffee plantation tour, Nature trails",30
+Kabini Luxury Lodges,India,Karnataka,Luxury,High,40500,2,4.2,Oct-Mar,"Family, Couple, Honeymoon","Spa and wellness, Private tours, Sunset cruise, Temple architecture tours, Fine dining",57
+Hampi Virupaksha Temple,India,Karnataka,Religious,Low,8500,1,4.3,Oct-Mar,"Family, Solo, Religious","Temple visits, Darshan, Ghat visits, Aarti attendance, Temple architecture tours",77
+Gokarna Mahabaleshwar Temple,India,Karnataka,Religious,Low,11000,3,4.5,Oct-Mar,"Family, Solo, Religious","Temple visits, Prasad tasting, Local market visits, Heritage walks, Filter coffee tasting",51
+Hampi Heritage Resorts,India,Karnataka,Luxury,High,71500,4,4.0,Oct-Mar,"Family, Couple, Honeymoon","Private tours, Sunset cruise, Pool and resort stay, Temple architecture tours, Fine dining",47
+Chikmagalur Coffee Estate Stays,India,Karnataka,Luxury,High,58500,3,4.5,Oct-Mar,"Family, Couple, Honeymoon","Sunset cruise, Heritage stays, Spa and wellness, Temple architecture tours, Yoga and meditation",46
+Kapu Beach,India,Karnataka,Beach,Medium,18000,4,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Sunset viewing, Seafood tasting, Dolphin spotting, Beach shacks, Filter coffee tasting",35
+Tannirbhavi Beach,India,Karnataka,Beach,Medium,20000,3,4.2,Oct-Mar,"Couple, Solo, Friends","Seafood tasting, Sunbathing, Beach walks, Beach shacks, Filter coffee tasting",55
+Coorg Tadiandamol Trek,India,Karnataka,Adventure,High,36000,6,4.5,Oct-Mar,"Solo, Friends, Adventure","Mountain photography, Camping, Rock climbing, Bonfire nights, Filter coffee tasting",73
+Kodachadri Trek,India,Karnataka,Adventure,Medium,20500,4,3.9,Oct-Mar,"Couple, Solo, Friends, Adventure","Camping, Stargazing, Rock climbing, Bonfire nights, Temple architecture tours",44
+Badami Rock Climbing,India,Karnataka,Adventure,Medium,25000,4,4.1,Oct-Mar,"Solo, Friends, Adventure","Photography, River crossing, Mountain biking, Temple architecture tours, Rock climbing",24
+Hampi Bouldering,India,Karnataka,Adventure,Medium,25500,5,3.9,Oct-Mar,"Couple, Solo, Friends, Adventure","Photography, Camping, Rappelling, Temple architecture tours, River crossing",24
+Brahmagiri Hills,India,Karnataka,Mountain,Medium,30500,6,3.8,Oct-Mar,"Family, Couple, Solo, Friends","Viewpoint visits, Nature walks, Bonfire nights, Filter coffee tasting, Short hikes",43
+Kudremukh Peak Trek,India,Karnataka,Adventure,Medium,26500,5,4.1,Oct-Mar,"Friends, Adventure","Camping, Trekking, Photography, Rappelling, Coracle ride",33
+Thiruvananthapuram,India,Kerala,City,Medium,29000,4,4.4,Oct-Mar,"Family, Solo, Friends, Business","Live music, Museum visits, Cafe hopping, Backwater cruise, Nightlife",67
+Thekkady,India,Kerala,Nature,Medium,19500,3,4.6,Sep-Mar,"Family, Couple, Solo, Friends, Honeymoon","Nature walks, Photography, Village visits, Tea and spice plantation tour, Eco-tourism",55
+Vagamon,India,Kerala,Mountain,Medium,22500,3,4.4,Sep-Mar,"Family, Couple, Solo, Friends, Honeymoon","Local market visits, Short hikes, Stargazing, Backwater cruise, Bonfire nights",58
+Idukki,India,Kerala,Nature,Medium,19500,4,4.4,Sep-Mar,"Family, Couple, Solo, Friends","Photography, Boating, Bird watching, Ayurvedic massage, Waterfall visits",72
+Kumarakom,India,Kerala,Luxury,High,86000,4,4.4,Sep-Mar,"Family, Couple, Honeymoon","Pool and resort stay, Fine dining, Shopping, Tea and spice plantation tour, Private tours",55
+Alappuzha Beach,India,Kerala,Beach,Medium,25000,4,4.4,Sep-Mar,"Family, Couple, Friends","Beach walks, Seafood tasting, Sunbathing, Sunset viewing, Backwater cruise",35
+Cherai Beach,India,Kerala,Beach,Medium,26000,5,4.1,Sep-Mar,"Couple, Solo, Friends","Sunset viewing, Beach walks, Dolphin spotting, Photography, Backwater cruise",42
+Kozhikode,India,Kerala,City,Medium,29000,4,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Street food tasting, Nightlife, City tours, Tea and spice plantation tour, Local market visits",74
+Kappad Beach,India,Kerala,Beach,Medium,25500,4,4.0,Sep-Mar,"Family, Couple, Friends","Sunset viewing, Sunbathing, Beach volleyball, Swimming, Kathakali show",29
+Muzhappilangad Beach,India,Kerala,Beach,Medium,19000,3,4.4,Sep-Mar,"Family, Couple, Friends","Seafood tasting, Sunset viewing, Sunbathing, Swimming, Tea and spice plantation tour",54
+Thrissur,India,Kerala,Cultural,Low,14500,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Cuisine tasting, Art and craft workshops, Village visits, Kathakali show, Heritage walks",62
+Athirappilly Falls,India,Kerala,Nature,Medium,20000,3,4.2,Jul-Dec,"Family, Couple, Friends","Swimming at the base, Waterfall visits, Boating, Sunrise viewing, Kathakali show",67
+Vazhachal,India,Kerala,Nature,Low,13000,2,3.9,Sep-Mar,"Family, Couple, Solo, Friends","Waterfall visits, Eco-tourism, Boating, Backwater cruise, Bird watching",21
+Silent Valley National Park,India,Kerala,Wildlife,Medium,24000,3,4.3,Sep-Mar,"Family, Couple, Solo, Friends, Adventure","Bird watching, Jungle safari, Camping, Nature trails, Tea and spice plantation tour",45
+Parambikulam Tiger Reserve,India,Kerala,Wildlife,Medium,28000,3,4.5,Sep-Mar,"Family, Couple, Solo, Friends","Bird watching, Nature trails, Interpretation centre visits, Village visits, Ayurvedic massage",64
+Eravikulam National Park,India,Kerala,Wildlife,Medium,28500,3,4.3,Sep-Mar,"Family, Couple, Friends","Guided nature walks, Bird watching, Boat safari, Village visits, Backwater cruise",74
+Thattekad Bird Sanctuary,India,Kerala,Wildlife,Medium,22000,3,4.0,Sep-Mar,"Family, Solo, Friends, Adventure","Bird watching, Nature trails, Jungle safari, Guided nature walks, Backwater cruise",29
+Ponmudi,India,Kerala,Mountain,Medium,20500,5,4.2,Sep-Mar,"Family, Solo, Friends","Photography, Sightseeing, Local market visits, Backwater cruise, Camping",54
+Poovar,India,Kerala,Beach,Medium,26500,5,3.9,Sep-Mar,"Couple, Solo, Friends","Sunset viewing, Beach volleyball, Swimming, Tea and spice plantation tour, Sunbathing",40
+Kannur,India,Kerala,City,Low,13500,2,4.1,Oct-Mar,"Family, Solo, Friends","City tours, Heritage walks, Cafe hopping, Backwater cruise, Live music",24
+Palakkad,India,Kerala,Nature,Low,11500,2,3.9,Sep-Mar,"Family, Couple, Solo, Friends","Picnicking, Village visits, Waterfall visits, Kathakali show, Photography",36
+Nelliyampathy,India,Kerala,Mountain,Medium,24000,5,4.3,Sep-Mar,"Family, Couple, Friends","Photography, Sightseeing, Short hikes, Backwater cruise, Camping",36
+Munroe Island,India,Kerala,Nature,Medium,23500,4,4.0,Sep-Mar,"Family, Couple, Solo, Friends","Village visits, Eco-tourism, Bird watching, Backwater cruise, Short hikes",51
+Kollam,India,Kerala,City,Medium,19500,3,4.0,Oct-Mar,"Family, Couple, Friends","Shopping, Live music, Sightseeing, Kathakali show, Street food tasting",48
+Thenmala Ecotourism,India,Kerala,Nature,Medium,18500,3,4.1,Sep-Mar,"Family, Couple, Solo, Friends","Photography, Boating, Bird watching, Tea and spice plantation tour, Waterfall visits",24
+Chembra Peak Trek,India,Kerala,Adventure,Medium,23500,4,4.2,Oct-Mar,"Solo, Friends, Adventure","Stargazing, Mountain photography, Bonfire nights, Camping, Tea and spice plantation tour",50
+Edakkal Caves,India,Kerala,Heritage,Medium,15000,2,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Guided tours, Museum visits, Handicraft shopping, Ayurvedic massage",29
+Padmanabhaswamy Temple,India,Kerala,Religious,Low,12000,1,4.5,Oct-Mar,"Family, Religious","Darshan, Aarti attendance, Temple visits, Pilgrim circuit, Kathakali show",66
+Munnar Tea Estate Stays,India,Kerala,Luxury,High,92500,4,4.2,Sep-Mar,"Family, Couple, Honeymoon","Sunset cruise, Spa and wellness, Fine dining, Tea and spice plantation tour, Pool and resort stay",42
+Wayanad Treehouse Resorts,India,Kerala,Luxury,High,41000,2,3.8,Sep-Mar,"Family, Couple, Honeymoon","Private tours, Fine dining, Sunset cruise, Tea and spice plantation tour, Yoga and meditation",23
+Thekkady Spice Plantation Stays,India,Kerala,Luxury,High,72000,4,4.1,Sep-Mar,"Family, Couple, Honeymoon","Pool and resort stay, Heritage stays, Yoga and meditation, Ayurvedic massage, Shopping",34
+Kovalam Ayurveda Retreats,India,Kerala,Luxury,High,69000,3,4.1,Sep-Mar,"Family, Couple, Honeymoon","Yoga and meditation, Private tours, Sunset cruise, Backwater cruise, Candlelight dinner",19
+Thrissur Pooram,India,Kerala,Cultural,Low,13000,2,4.1,Apr-May,"Family, Couple, Solo, Friends","Cuisine tasting, Cultural performances, Heritage walks, Backwater cruise, Photography",71
+Nehru Trophy Snake Boat Race,India,Kerala,Cultural,Medium,15500,3,4.4,Aug-Sep,"Family, Solo, Friends","Museum visits, Art and craft workshops, Heritage walks, Kathakali show, Cuisine tasting",43
+Varkala Cliff,India,Kerala,Beach,Medium,20000,3,4.3,Sep-Mar,"Family, Couple, Solo, Friends","Beach walks, Sunbathing, Photography, Backwater cruise, Beach shacks",72
+Kuttanad Backwaters,India,Kerala,Nature,Medium,20500,3,4.4,Sep-Mar,"Family, Couple, Solo, Honeymoon","Eco-tourism, Boating, Waterfall visits, Tea and spice plantation tour, Nature walks",55
+Mattancherry Jew Town,India,Kerala,Cultural,Low,12500,1,4.1,Oct-Mar,"Family, Solo","Cultural performances, Cuisine tasting, Photography, Tea and spice plantation tour, Museum visits",25
+Sabarimala Pilgrim Route,India,Kerala,Religious,Low,11500,2,3.9,Oct-Mar,"Family, Religious","Darshan, Temple visits, Ghat visits, Ayurvedic massage, Aarti attendance",29
+Kodungallur Temple,India,Kerala,Religious,Low,10500,2,4.5,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Temple visits, Ghat visits, Pilgrim circuit, Tea and spice plantation tour",40
+Kovalam Luxury Beach Resorts,India,Kerala,Luxury,Medium,34500,2,4.3,Sep-Mar,"Family, Couple, Honeymoon","Sunbathing, Beach walks, Candlelight dinner, Cultural evenings, Backwater cruise",73
+Payyambalam Beach,India,Kerala,Beach,Medium,17000,3,4.1,Sep-Mar,"Family, Couple, Solo, Friends","Beach walks, Sunset viewing, Dolphin spotting, Beach volleyball, Kathakali show",27
+Kasaragod Kasarkod Beach,India,Kerala,Beach,Medium,23000,3,4.3,Sep-Mar,"Family, Couple, Solo, Friends","Sunset viewing, Beach walks, Water sports, Seafood tasting, Backwater cruise",32
+Fort Kochi Beach,India,Kerala,Beach,Medium,25000,5,4.3,Sep-Mar,"Couple, Friends","Fort exploration, Local cuisine tasting, Dolphin spotting, Sunbathing, Tea and spice plantation tour",55
+Coimbatore,India,Tamil Nadu,City,Medium,15000,2,4.3,Oct-Mar,"Family, Solo, Friends, Business","Live music, Shopping, City tours, Classical dance shows, Heritage walks",76
+Coonoor,India,Tamil Nadu,Mountain,Medium,27000,5,4.5,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends, Honeymoon","Camping, Viewpoint visits, Short hikes, Silk shopping, Photography",69
+Valparai,India,Tamil Nadu,Nature,Medium,15500,4,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Village visits, Photography, Eco-tourism, Chettinad cuisine tasting, Nature walks",28
+Kotagiri,India,Tamil Nadu,Mountain,Medium,22000,4,4.3,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Cafe hopping, Nature walks, Stargazing, Classical dance shows, Viewpoint visits",29
+Mudumalai National Park,India,Tamil Nadu,Wildlife,Medium,24000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends, Adventure","Bird watching, Guided nature walks, Camping, Nature trails, Classical dance shows",72
+Anamalai Tiger Reserve,India,Tamil Nadu,Wildlife,Medium,23500,3,3.8,Oct-Mar,"Family, Couple, Friends, Adventure","Tiger safari, Wildlife photography, Interpretation centre visits, Village visits, Chettinad cuisine tasting",30
+Yelagiri,India,Tamil Nadu,Mountain,Medium,25000,5,3.7,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Cafe hopping, Viewpoint visits, Camping, Chettinad cuisine tasting, Stargazing",36
+Kolli Hills,India,Tamil Nadu,Mountain,Medium,15500,3,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Sightseeing, Photography, Local market visits, Chettinad cuisine tasting, Short hikes",54
+Dhanushkodi,India,Tamil Nadu,Beach,Medium,28500,5,4.2,Nov-Feb,"Family, Couple, Friends","Beach volleyball, Photography, Swimming, Chettinad cuisine tasting, Sunset viewing",54
+Tiruchirappalli,India,Tamil Nadu,Heritage,Low,9500,1,4.3,Oct-Mar,"Family, Solo, Friends","Guided heritage walks, Cultural performances, Architecture tours, Chettinad cuisine tasting, Photography",58
+Srirangam Temple,India,Tamil Nadu,Religious,Low,7000,1,4.6,Oct-Mar,"Family, Religious","Temple visits, Aarti attendance, Pilgrim circuit, Ghat visits, Classical dance shows",68
+Kumbakonam,India,Tamil Nadu,Religious,Low,8000,2,4.3,Oct-Mar,"Family, Religious","Aarti attendance, Local market visits, Prasad tasting, Temple architecture tours, Spiritual retreats",41
+Chidambaram,India,Tamil Nadu,Religious,Low,8500,1,4.4,Oct-Mar,"Family, Solo, Religious","Ghat visits, Aarti attendance, Temple visits, Temple architecture tours, Prasad tasting",68
+Tiruvannamalai,India,Tamil Nadu,Religious,Low,8500,1,4.3,Oct-Mar,"Family, Solo, Religious","Local market visits, Ghat visits, Temple visits, Temple architecture tours, Heritage walks",55
+Kanchipuram,India,Tamil Nadu,Religious,Low,8000,1,4.4,Oct-Mar,"Family, Solo, Religious","Spiritual retreats, Heritage walks, Local market visits, Silk shopping, Temple visits",63
+Vellore Fort,India,Tamil Nadu,Heritage,Low,11500,2,4.1,Oct-Mar,"Family, Solo, Friends","Photography, Light-and-sound show, Sightseeing, Monument visits, Temple architecture tours",56
+Salem,India,Tamil Nadu,City,Medium,21000,4,3.6,Oct-Mar,"Family, Couple, Solo, Friends","Heritage walks, Cafe hopping, Live music, Classical dance shows, Local market visits",30
+Hogenakkal Falls,India,Tamil Nadu,Nature,Low,13000,2,3.7,Jul-Dec,"Family, Couple, Friends","Short hikes, Swimming at the base, Photography, Bird watching, Chettinad cuisine tasting",28
+Tirunelveli,India,Tamil Nadu,City,Medium,17500,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","City tours, Museum visits, Cafe hopping, Chettinad cuisine tasting, Shopping",42
+Courtallam,India,Tamil Nadu,Nature,Low,13000,3,4.1,Oct-Mar,"Family, Couple, Solo","Photography, Bird watching, Village visits, Silk shopping, Waterfall visits",23
+Chettinad,India,Tamil Nadu,Cultural,Low,9000,1,4.3,Oct-Mar,"Family, Couple, Solo","Folk music evenings, Heritage walks, Cultural performances, Classical dance shows, Museum visits",75
+Gangaikonda Cholapuram,India,Tamil Nadu,Heritage,Low,8000,1,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Monument visits, Museum visits, Architecture tours, Temple architecture tours, Local cuisine tasting",32
+Darasuram,India,Tamil Nadu,Heritage,Low,9000,2,3.7,Oct-Mar,"Family, Couple, Solo","Light-and-sound show, Museum visits, Handicraft shopping, Silk shopping, Monument visits",26
+Pichavaram Mangrove,India,Tamil Nadu,Nature,Low,14500,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Nature walks, Photography, Picnicking, Silk shopping, Eco-tourism",42
+Tranquebar,India,Tamil Nadu,Heritage,Medium,16000,3,3.8,Oct-Mar,"Family, Solo, Friends","Light-and-sound show, Museum visits, Guided heritage walks, Chettinad cuisine tasting, Architecture tours",22
+Marina Beach Chennai,India,Tamil Nadu,Beach,Medium,26000,5,4.3,Nov-Feb,"Family, Couple, Solo, Friends","Seafood tasting, Sunbathing, Water sports, Beach shacks, Classical dance shows",74
+Elliot's Beach,India,Tamil Nadu,Beach,Low,14000,3,4.2,Nov-Feb,"Family, Couple, Friends","Sunbathing, Seafood tasting, Photography, Dolphin spotting, Classical dance shows",32
+Velankanni,India,Tamil Nadu,Religious,Low,13500,3,4.6,Oct-Mar,"Family, Solo, Religious","Church visits, Spiritual retreats, Meditation, Classical dance shows, Pilgrim circuit",64
+Nagore Dargah,India,Tamil Nadu,Religious,Low,6000,1,4.1,Oct-Mar,"Family, Religious","Sufi heritage walks, Dargah visits, Meditation, Local market visits, Silk shopping",36
+Palani,India,Tamil Nadu,Religious,Low,9500,2,4.3,Oct-Mar,"Family, Solo, Religious","Temple visits, Darshan, Aarti attendance, Chettinad cuisine tasting, Pilgrim circuit",74
+Thiruchendur,India,Tamil Nadu,Religious,Low,6500,1,4.2,Oct-Mar,"Family, Solo, Religious","Local market visits, Pilgrim circuit, Spiritual retreats, Chettinad cuisine tasting, Temple visits",58
+Auroville,India,Tamil Nadu,Cultural,Low,13000,2,4.4,Oct-Mar,"Family, Couple, Solo","Museum visits, Art and craft workshops, Local festivals, Chettinad cuisine tasting, Heritage walks",72
+Mukurthi National Park,India,Tamil Nadu,Wildlife,Medium,15500,2,4.1,Sep-Mar,"Family, Couple, Solo, Friends, Adventure","Wildlife photography, Jungle safari, Village visits, Tiger spotting, Chettinad cuisine tasting",26
+Brihadeeswarar Temple,India,Tamil Nadu,Heritage,Low,11500,2,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Temple visits, Prasad tasting, Light-and-sound show, Photography, Classical dance shows",63
+Pamban Bridge,India,Tamil Nadu,City,Medium,21000,4,4.1,Oct-Mar,"Family, Couple, Friends","Street food tasting, Shopping, Nightlife, Silk shopping, Heritage walks",43
+Kalakkad Mundanthurai Tiger Reserve,India,Tamil Nadu,Wildlife,Medium,23500,3,4.4,Oct-Mar,"Family, Friends, Adventure","Nature trails, Wildlife photography, Camping, Village visits, Silk shopping",33
+Meghamalai,India,Tamil Nadu,Nature,Low,10000,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Short hikes, Photography, Eco-tourism, Temple architecture tours, Nature walks",22
+Top Slip,India,Tamil Nadu,Wildlife,Low,14500,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends, Adventure","Boat safari, Jungle safari, Tiger spotting, Temple architecture tours, Interpretation centre visits",51
+Ooty Nilgiri Mountain Railway,India,Tamil Nadu,Cultural,Low,14500,3,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Cuisine tasting, Art and craft workshops, Heritage walks, Chettinad cuisine tasting, Museum visits",69
+Madurai Thirumalai Nayak Palace,India,Tamil Nadu,Heritage,Low,11500,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Palace tours, Heritage walks, Local cuisine tasting, Monument visits, Silk shopping",42
+Kodaikanal Pillar Rocks,India,Tamil Nadu,Nature,Low,12000,2,3.9,Oct-Mar,"Family, Couple, Solo, Friends","Waterfall visits, Photography, Bird watching, Chettinad cuisine tasting, Eco-tourism",25
+Mahabalipuram Shore Temple,India,Tamil Nadu,Heritage,Medium,18000,3,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Prasad tasting, Aarti attendance, Local cuisine tasting, Architecture tours, Silk shopping",65
+Poombarai,India,Tamil Nadu,Nature,Low,11000,2,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Village visits, Bird watching, Nature walks, Temple architecture tours, Sunrise viewing",44
+Ooty Colonial Estate Stays,India,Tamil Nadu,Luxury,High,73500,4,3.9,Oct-Mar,"Family, Couple, Honeymoon","Yoga and meditation, Fine dining, Heritage stays, Temple architecture tours, Spa and wellness",25
+Kodaikanal Luxury Resorts,India,Tamil Nadu,Luxury,High,54500,3,4.2,Oct-Mar,"Family, Couple, Honeymoon","Pool and resort stay, Heritage stays, Shopping, Silk shopping, Candlelight dinner",23
+Chettinad Heritage Mansions,India,Tamil Nadu,Luxury,Medium,32500,2,4.4,Oct-Mar,"Couple, Honeymoon","Fine dining, Cultural evenings, Private tours, Silk shopping, Sunset cruise",49
+Covelong Beach,India,Tamil Nadu,Beach,Medium,18000,4,4.4,Nov-Feb,"Couple, Friends","Sunset viewing, Sunbathing, Beach shacks, Seafood tasting, Classical dance shows",37
+Gudalur,India,Tamil Nadu,Mountain,Medium,15500,3,4.1,Mar-Jun & Sep-Nov,"Family, Couple, Solo, Friends","Viewpoint visits, Camping, Cafe hopping, Silk shopping, Sightseeing",36
+Agasthyamalai,India,Tamil Nadu,Mountain,Medium,18000,3,4.2,Mar-Jun & Sep-Nov,"Family, Couple, Friends","Stargazing, Sightseeing, Local market visits, Chettinad cuisine tasting, Camping",47
+Visakhapatnam,India,Andhra Pradesh,City,Medium,18000,3,4.1,Oct-Mar,"Family, Couple, Friends, Business","Street food tasting, Museum visits, Shopping, Temple visits, Sightseeing",58
+Araku Valley,India,Andhra Pradesh,Mountain,Medium,15000,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends, Honeymoon","Stargazing, Bonfire nights, Sightseeing, Andhra cuisine tasting, Nature walks",68
+Borra Caves,India,Andhra Pradesh,Nature,Low,12000,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Guided tours, Archaeology walks, Eco-tourism, Nature walks, Temple visits",59
+Vijayawada,India,Andhra Pradesh,City,Low,13000,2,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Cafe hopping, Sightseeing, Museum visits, Cave exploration, Local market visits",54
+Amaravati,India,Andhra Pradesh,Heritage,Low,12000,2,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Sightseeing, Photography, Beach walks, Monument visits",28
+Srisailam,India,Andhra Pradesh,Religious,Low,9000,2,4.6,Oct-Mar,"Family, Solo, Religious","Heritage walks, Local market visits, Temple visits, Andhra cuisine tasting, Meditation",80
+Lepakshi,India,Andhra Pradesh,Heritage,Low,11500,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Museum visits, Photography, Local cuisine tasting, Cave exploration, Sightseeing",32
+Gandikota,India,Andhra Pradesh,Nature,Low,10000,2,4.2,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Boating, Village visits, Andhra cuisine tasting, Short hikes",73
+Horsley Hills,India,Andhra Pradesh,Mountain,Medium,18500,4,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Cafe hopping, Bonfire nights, Andhra cuisine tasting, Camping",51
+Rushikonda Beach,India,Andhra Pradesh,Beach,Medium,27500,4,4.4,Nov-Feb,"Family, Couple, Friends, Honeymoon","Seafood tasting, Beach walks, Swimming, Beach volleyball, Cave exploration",81
+Yarada Beach,India,Andhra Pradesh,Beach,Medium,18000,4,4.1,Nov-Feb,"Couple, Friends","Sunset viewing, Beach walks, Photography, Seafood tasting, Temple visits",40
+Papikondalu,India,Andhra Pradesh,Nature,Medium,19500,3,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Boating, Sunrise viewing, Eco-tourism, Temple visits, Bird watching",63
+Srikalahasti,India,Andhra Pradesh,Religious,Low,7500,1,4.1,Oct-Mar,"Family, Solo, Religious","Ghat visits, Spiritual retreats, Heritage walks, Andhra cuisine tasting, Temple visits",26
+Kurnool,India,Andhra Pradesh,City,Medium,21500,4,3.6,Oct-Mar,"Family, Couple, Friends","Live music, Museum visits, Cafe hopping, Cave exploration, Sightseeing",52
+Belum Caves,India,Andhra Pradesh,Adventure,Medium,34000,6,4.4,Oct-Mar,"Solo, Friends, Adventure","Guided tours, Cave exploration, Mountain biking, Stargazing, Temple visits",31
+Mypadu Beach,India,Andhra Pradesh,Beach,Medium,22500,4,3.7,Nov-Feb,"Family, Couple, Solo, Friends","Beach walks, Seafood tasting, Beach shacks, Sunset viewing, Cave exploration",30
+Ahobilam,India,Andhra Pradesh,Religious,Low,6000,1,4.4,Oct-Mar,"Family, Solo, Religious","Ghat visits, Pilgrim circuit, Prasad tasting, Andhra cuisine tasting, Aarti attendance",32
+Simhachalam,India,Andhra Pradesh,Religious,Low,10000,3,3.9,Oct-Mar,"Family, Solo, Religious","Aarti attendance, Meditation, Local market visits, Beach walks, Spiritual retreats",25
+Konaseema,India,Andhra Pradesh,Nature,Low,12000,2,4.1,Oct-Mar,"Family, Couple, Solo","Bird watching, Short hikes, Boating, Andhra cuisine tasting, Picnicking",27
+Nagarjuna Sagar,India,Andhra Pradesh,Nature,Low,14000,3,3.7,Oct-Mar,"Family, Couple, Solo, Friends","Short hikes, Bird watching, Boating, Cave exploration, Picnicking",22
+Kondapalli Fort,India,Andhra Pradesh,Heritage,Low,13000,2,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Fort exploration, Local cuisine tasting, Architecture tours, Beach walks",39
+Lambasingi,India,Andhra Pradesh,Mountain,Medium,24000,5,4.4,Oct-Mar,"Family, Solo, Friends","Sightseeing, Cafe hopping, Local market visits, Temple visits, Nature walks",23
+Secunderabad,India,Telangana,City,Medium,19000,4,4.1,Oct-Mar,"Family, Couple, Friends, Business","Sightseeing, Heritage walks, Local market visits, Fort exploration, Street food tasting",27
+Warangal,India,Telangana,Heritage,Low,13000,3,4.5,Oct-Mar,"Family, Solo, Friends","Cultural performances, Handicraft shopping, Architecture tours, Pearl shopping, Guided heritage walks",53
+Ramoji Film City,India,Telangana,City,Medium,20000,3,4.4,Oct-Mar,"Family, Couple, Solo, Friends","Live music, Sightseeing, Museum visits, Biryani tasting, Street food tasting",77
+Bhadrachalam,India,Telangana,Religious,Low,8000,2,4.4,Oct-Mar,"Family, Solo, Religious","Pilgrim circuit, Ghat visits, Meditation, Biryani tasting, Temple visits",84
+Yadadri Temple,India,Telangana,Religious,Low,13500,3,4.6,Oct-Mar,"Family, Religious","Aarti attendance, Darshan, Prasad tasting, Meditation, Biryani tasting",58
+Medak Fort and Cathedral,India,Telangana,Heritage,Low,7500,1,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Light-and-sound show, Fort exploration, Sightseeing, Photography, Biryani tasting",44
+Nagarjunakonda,India,Telangana,Heritage,Low,11000,3,3.7,Oct-Mar,"Family, Solo","Light-and-sound show, Local cuisine tasting, Museum visits, Lake visits, Architecture tours",44
+Laknavaram Lake,India,Telangana,Nature,Medium,15500,4,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Picnicking, Lakeside walks, Waterfall visits, Sunrise viewing, Fort exploration",28
+Ananthagiri Hills,India,Telangana,Mountain,Medium,27500,6,4.3,Oct-Mar,"Family, Couple, Solo, Friends","Sightseeing, Local market visits, Nature walks, Lake visits, Camping",48
+Salar Jung Museum,India,Telangana,Cultural,Low,7000,1,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Cuisine tasting, Folk music evenings, Cultural performances, Pearl shopping, Handicraft shopping",38
+Basara Saraswati Temple,India,Telangana,Religious,Low,9500,3,4.1,Oct-Mar,"Family, Solo, Religious","Darshan, Prasad tasting, Temple visits, Meditation, Pearl shopping",46
+Eturnagaram Wildlife Sanctuary,India,Telangana,Wildlife,Medium,18000,2,4.2,Nov-Apr,"Family, Solo, Friends, Adventure","Guided nature walks, Bird watching, Camping, Wildlife photography, Lake visits",27
+Hussain Sagar Lake,India,Telangana,Nature,Low,12000,2,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Boating, Village visits, Eco-tourism, Pearl shopping",41
+Chowmahalla Palace,India,Telangana,Heritage,Low,12500,2,4.2,Oct-Mar,"Family, Couple, Solo","Photography, Museum visits, Sightseeing, Local cuisine tasting, Pearl shopping",30
+Hyderabad Biryani Trail,India,Telangana,Cultural,Low,9000,1,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Cultural performances, Handicraft shopping, Local festivals, Lake visits, Art and craft workshops",68
+Karaikal,India,Puducherry,Religious,Low,6500,1,3.8,Oct-Mar,"Family, Solo, Religious","Ghat visits, Darshan, Temple visits, Prasad tasting",33
+Paradise Beach Pondicherry,India,Puducherry,Beach,Medium,21500,4,3.9,Nov-Feb,"Family, Couple, Friends","Beach walks, Sunbathing, Seafood tasting, Beach shacks, Beach volleyball",51
+Serenity Beach,India,Puducherry,Beach,Medium,18000,4,3.8,Nov-Feb,"Family, Couple, Friends","Seafood tasting, Sunset viewing, Beach volleyball, Beach walks, Beach shacks",52
+Auroville Beach,India,Puducherry,Beach,Medium,30500,5,4.2,Nov-Feb,"Family, Couple, Solo, Friends","Sunset viewing, Beach walks, Dolphin spotting, Beach volleyball, Water sports",43
+White Town Pondicherry,India,Puducherry,Cultural,Medium,18500,3,4.6,Oct-Mar,"Family, Solo","Village visits, Heritage walks, Art and craft workshops, Local festivals",56
+Baratang Island,India,Andaman and Nicobar Islands,Nature,High,36000,5,3.9,Nov-May,"Family, Couple, Solo, Friends","Eco-tourism, Nature walks, Village visits, Glass-bottom boat ride, Short hikes",40
+Ross Island,India,Andaman and Nicobar Islands,Heritage,Medium,31500,4,4.3,Nov-May,"Family, Couple, Solo","Guided heritage walks, Architecture tours, Museum visits, Scuba diving, Light-and-sound show",40
+Cellular Jail,India,Andaman and Nicobar Islands,Heritage,High,40000,5,4.6,Nov-May,"Family, Solo, Friends","Handicraft shopping, Cultural performances, Guided heritage walks, Glass-bottom boat ride, Monument visits",64
+Diglipur,India,Andaman and Nicobar Islands,Nature,High,49000,6,4.0,Nov-May,"Family, Couple, Solo, Friends","Bird watching, Picnicking, Eco-tourism, Glass-bottom boat ride, Sunrise viewing",45
+Long Island,India,Andaman and Nicobar Islands,Nature,Medium,33000,4,3.9,Nov-May,"Family, Couple, Solo, Friends","Picnicking, Photography, Boating, Glass-bottom boat ride, Eco-tourism",31
+Radhanagar Beach,India,Andaman and Nicobar Islands,Beach,High,57500,7,4.5,Nov-May,"Family, Couple, Friends, Honeymoon","Sunset viewing, Sunbathing, Water sports, Photography, Scuba diving",74
+Elephant Beach,India,Andaman and Nicobar Islands,Beach,High,45000,4,4.2,Nov-May,"Family, Couple, Friends, Honeymoon","Sunset viewing, Seafood tasting, Dolphin spotting, Photography, Island hopping",61
+Chidiya Tapu,India,Andaman and Nicobar Islands,Wildlife,High,51500,5,4.2,Nov-May,"Family, Couple, Friends, Adventure","Boat safari, Tiger spotting, Village visits, Scuba diving, Camping",34
+Little Andaman,India,Andaman and Nicobar Islands,Beach,High,48500,7,4.3,Nov-May,"Family, Couple, Friends","Swimming, Sunset viewing, Water sports, Glass-bottom boat ride, Seafood tasting",34
+Barren Island,India,Andaman and Nicobar Islands,Adventure,High,43500,5,4.3,Nov-May,"Couple, Solo, Friends, Adventure","River crossing, Nature trails, Mountain biking, Scuba diving, Rappelling",41
+Mount Harriet,India,Andaman and Nicobar Islands,Nature,Medium,32500,6,3.9,Nov-May,"Family, Couple, Solo, Friends","Bird watching, Eco-tourism, Waterfall visits, Scuba diving, Boating",28
+Kala Pathar Beach,India,Andaman and Nicobar Islands,Beach,High,57500,7,4.3,Nov-May,"Family, Couple, Friends","Seafood tasting, Beach walks, Sunbathing, Swimming, Scuba diving",32
+Laxmanpur Beach,India,Andaman and Nicobar Islands,Beach,High,39000,5,3.7,Nov-May,"Couple, Friends","Sunset viewing, Sunbathing, Dolphin spotting, Beach walks, Scuba diving",32
+Havelock Luxury Beach Resorts,India,Andaman and Nicobar Islands,Luxury,High,163500,5,4.5,Nov-May,"Family, Couple, Honeymoon","Beach walks, Sunbathing, Shopping, Spa and wellness, Glass-bottom boat ride",75
+Agatti Island,India,Lakshadweep,Beach,High,50000,4,4.2,Oct-May,"Family, Couple, Friends, Honeymoon","Beach shacks, Swimming, Water sports, Glass-bottom boat ride, Beach walks",61
+Bangaram Island,India,Lakshadweep,Beach,High,48500,6,4.3,Oct-May,"Family, Couple, Solo, Friends, Honeymoon","Dolphin spotting, Beach volleyball, Water sports, Glass-bottom boat ride, Photography",80
+Kavaratti,India,Lakshadweep,Beach,High,60000,7,4.0,Oct-May,"Family, Couple, Friends","Swimming, Beach walks, Sunset viewing, Snorkeling, Photography",49
+Minicoy,India,Lakshadweep,Beach,High,48500,5,4.2,Oct-May,"Family, Couple, Solo, Friends","Water sports, Beach shacks, Sunset viewing, Glass-bottom boat ride, Dolphin spotting",45
+Kadmat Island,India,Lakshadweep,Adventure,High,56000,5,4.0,Oct-May,"Couple, Solo, Friends, Adventure","Nature trails, Stargazing, River crossing, Lagoon kayaking, Mountain biking",45
+Bangaram Luxury Resort,India,Lakshadweep,Luxury,High,108000,4,4.5,Oct-May,"Family, Couple, Honeymoon","Sunset cruise, Pool and resort stay, Shopping, Glass-bottom boat ride, Private tours",23
+Nagoa Beach Diu,India,Daman and Diu,Beach,Medium,22500,5,4.2,Nov-Feb,"Family, Couple, Solo, Friends","Sunbathing, Seafood tasting, Dolphin spotting, Beach volleyball, Photography",38
+Jallandhar Beach Diu,India,Daman and Diu,Beach,Medium,17500,3,4.3,Nov-Feb,"Family, Couple, Friends","Seafood tasting, Beach walks, Swimming, Water sports, Beach volleyball",39
+Diu Fort,India,Daman and Diu,Heritage,Low,11500,2,4.0,Oct-Mar,"Family, Couple, Solo, Friends","Photography, Local cuisine tasting, Handicraft shopping, Cultural performances, Architecture tours",22
+Silvassa,India,Dadra and Nagar Haveli,Nature,Low,14000,4,4.1,Oct-Mar,"Family, Couple, Friends","Bird watching, Sunrise viewing, Boating, Short hikes",38
+Dudhni Lake,India,Dadra and Nagar Haveli,Nature,Medium,17000,4,4.3,Oct-Mar,"Family, Couple, Friends","Picnicking, Photography, Village visits, Waterfall visits, Sunrise viewing",44
+Rock Garden Chandigarh,India,Chandigarh,Cultural,Low,7500,1,4.5,Oct-Mar,"Family, Couple, Solo, Friends","Village visits, Cuisine tasting, Art and craft workshops, Folk music evenings",76
+Sukhna Lake,India,Chandigarh,Nature,Low,9000,2,4.1,Oct-Mar,"Family, Couple, Solo","Picnicking, Lakeside walks, Waterfall visits, Nature walks, Photography",37
+Chandigarh Capitol Complex,India,Chandigarh,Heritage,Low,13500,3,4.1,Oct-Mar,"Family, Couple, Solo, Friends","Local cuisine tasting, Sightseeing, Museum visits, Light-and-sound show",53
