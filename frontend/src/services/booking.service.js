@@ -39,6 +39,11 @@ export const bookingService = {
 
   // ── Payment ─────────────────────────────────────────────────────────────────
 
+  getPaymentMode: async () => {
+    const response = await api.get('/payments/mode');
+    return response.data;
+  },
+
   /**
    * Initiate payment for a pending booking.
    * Returns Razorpay order details if gateway is configured,
@@ -65,12 +70,15 @@ export const bookingService = {
   },
 
   /** Create a gateway order and complete checkout without exposing secrets. */
-  payBooking: async (bookingId) => {
+  payBooking: async (bookingId, demoDetails = {}) => {
     const initiated = await bookingService.initiatePayment(bookingId);
     const payment = initiated.data;
 
     if (payment.mode === 'MOCK') {
-      return bookingService.verifyPayment(bookingId, { devBypass: true });
+      return bookingService.verifyPayment(bookingId, {
+        devBypass: true,
+        demoPaymentMethod: demoDetails.method,
+      });
     }
 
     if (payment.mode !== 'RAZORPAY' || !payment.razorpayOrderId || !payment.razorpayKeyId)

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { Users, CalendarCheck, Plane, Hotel, CreditCard, RefreshCw, AlertCircle } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export default function AdminDashboard() {
+  const { t } = useSettings();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -63,8 +65,8 @@ export default function AdminDashboard() {
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-primary tracking-tight">Dashboard Overview</h1>
-          <p className="text-secondary font-medium mt-1">Platform statistics and recent activity.</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">{t('admin.title')}</h1>
+          <p className="text-secondary font-medium mt-1">{t('admin.subtitle')}</p>
         </div>
         <button onClick={fetchDashboard} className="p-2.5 text-muted hover:text-primary hover:bg-elevated rounded-xl transition-colors border border-theme-border" title="Refresh">
           <RefreshCw className="w-5 h-5" />
@@ -90,7 +92,7 @@ export default function AdminDashboard() {
 
       <div className="bg-surface rounded-2xl border border-theme-border shadow-sm overflow-hidden">
         <div className="px-6 py-5 border-b border-theme-border flex items-center justify-between">
-          <h2 className="text-lg font-black text-primary tracking-tight">Recent Bookings</h2>
+          <h2 className="text-lg font-black text-primary tracking-tight">{t('admin.recentBookings')}</h2>
           <span className="text-xs font-bold px-2.5 py-1 bg-elevated text-secondary rounded-lg border border-theme-border">Last 10</span>
         </div>
         
@@ -109,7 +111,7 @@ export default function AdminDashboard() {
               </thead>
               <tbody className="divide-y divide-theme-border">
                 {recentBookings.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-slate-50/50 transition-colors">
+                  <tr key={booking.id} className="hover:bg-elevated/60 transition-colors">
                     <td className="px-6 py-4 font-mono font-bold text-primary">{booking.bookingReference}</td>
                     <td className="px-6 py-4">
                       <div className="font-bold text-primary">{booking.user?.name || 'Unknown'}</div>
@@ -119,7 +121,7 @@ export default function AdminDashboard() {
                       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold ${
                         booking.type === 'FLIGHT' ? 'bg-indigo-50 text-indigo-700' :
                         booking.type === 'HOTEL' ? 'bg-amber-50 text-amber-700' :
-                        'bg-slate-100 text-slate-700'
+                        'bg-elevated text-secondary'
                       }`}>
                         {booking.type === 'FLIGHT' && <Plane className="w-3.5 h-3.5" />}
                         {booking.type === 'HOTEL' && <Hotel className="w-3.5 h-3.5" />}
@@ -148,7 +150,7 @@ export default function AdminDashboard() {
           </div>
         ) : (
           <div className="p-8 text-center">
-            <p className="text-secondary font-medium">No recent bookings found.</p>
+            <p className="text-secondary font-medium">{t('admin.noRecentBookings')}</p>
           </div>
         )}
       </div>

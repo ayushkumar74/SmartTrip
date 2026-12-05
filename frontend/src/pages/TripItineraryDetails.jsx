@@ -4,8 +4,10 @@ import { ArrowLeft, Calendar, Loader2, MapPin, Trash2 } from 'lucide-react';
 import { tripService } from '../services/trip.service';
 import { Card, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
+import { useSettings } from '../context/SettingsContext';
 
 export default function TripItineraryDetails() {
+  const { t } = useSettings();
   const { id } = useParams();
   const navigate = useNavigate();
   const [trip, setTrip] = useState(null);
@@ -47,8 +49,8 @@ export default function TripItineraryDetails() {
             {trip.destination && <p className="text-sm text-secondary flex items-center gap-1"><MapPin className="h-4 w-4" />{trip.destination.name}, {trip.destination.country}</p>}
           </div>
         </div>
-        <div className="flex gap-2"><Button variant="outline" onClick={() => navigate('/plan', { state: { trip } })}>Edit Trip</Button><Button variant="outline" onClick={handleDelete} disabled={deleting}>
-          <Trash2 className="h-4 w-4 mr-2" />{deleting ? 'Deleting...' : 'Delete Trip'}
+        <div className="flex gap-2"><Button variant="outline" onClick={() => navigate('/plan', { state: { trip } })}>{t('plan.editTrip')}</Button><Button variant="outline" onClick={handleDelete} disabled={deleting}>
+          <Trash2 className="h-4 w-4 mr-2" />{deleting ? '...' : t('plan.deleteTrip')}
         </Button></div>
       </div>
 
@@ -60,7 +62,7 @@ export default function TripItineraryDetails() {
       <div className="space-y-4">
         {trip.days?.map((day) => (
           <Card key={day.id}>
-            <CardHeader title={`Day ${day.dayNumber}`} subtitle={day.date ? new Date(day.date).toLocaleDateString('en-GB') : undefined} />
+            <CardHeader title={t('packages.dayLabel', { day: day.dayNumber })} subtitle={day.date ? new Date(day.date).toLocaleDateString('en-GB') : undefined} />
             <div className="space-y-3">
               {day.activities?.length ? day.activities.map((activity) => (
                 <div key={activity.id} className="border-b border-theme-border last:border-0 pb-3 last:pb-0">
@@ -68,7 +70,7 @@ export default function TripItineraryDetails() {
                   <p className="text-xs text-accent uppercase tracking-wider">{activity.activityType}</p>
                   {activity.description && <p className="text-sm text-secondary mt-1">{activity.description}</p>}
                 </div>
-              )) : <p className="text-sm text-muted">No activities saved for this day.</p>}
+              )) : <p className="text-sm text-muted">{t('plan.noActivities')}</p>}
             </div>
           </Card>
         ))}

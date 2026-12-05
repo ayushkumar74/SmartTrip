@@ -4,7 +4,7 @@ import { env } from './src/config/env.js';
 
 const base = 'http://localhost:5000/api/v1';
 const runId = Date.now().toString(36);
-const password = `ValidationSmoke-${runId}!`;
+const password = `ValidationSmoke1-${runId}!`;
 const email = `validation-smoke-${runId}@example.test`;
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 

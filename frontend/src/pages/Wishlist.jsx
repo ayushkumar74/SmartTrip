@@ -91,11 +91,11 @@ export default function Wishlist() {
   <div className="max-w-[1200px] mx-auto py-6 px-4 sm:px-6 min-h-screen">
   <div className="flex justify-between items-end mb-8">
   <div>
-  <h1 className="text-3xl font-bold font-heading text-primary">Wishlist</h1>
-  <p className="text-secondary mt-1">Saved destinations and properties for your future trips.</p>
+  <h1 className="text-3xl font-bold font-heading text-primary">{t('nav.wishlist')}</h1>
+  <p className="text-secondary mt-1">{t('wishlist.subtitle')}</p>
   </div>
   <Button onClick={() => navigate('/explore')}>
-  <Search className="w-4 h-4 mr-2" /> Explore More
+  <Search className="w-4 h-4 mr-2" /> {t('wishlist.exploreMore')}
   </Button>
   </div>
 
@@ -116,10 +116,10 @@ export default function Wishlist() {
   <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-page mb-6">
   <Heart className="h-10 w-10 text-muted" />
   </div>
-  <h3 className="text-2xl font-bold font-heading text-primary mb-2">Your wishlist is empty</h3>
-  <p className="text-secondary mt-2 mb-8 max-w-sm mx-auto">Found a place you like? Save it here by clicking the heart icon while exploring.</p>
+  <h3 className="text-2xl font-bold font-heading text-primary mb-2">{t('wishlist.emptyTitle')}</h3>
+  <p className="text-secondary mt-2 mb-8 max-w-sm mx-auto">{t('wishlist.empty')}</p>
   <Button onClick={() => navigate('/explore')} variant="primary" className="font-bold shadow-md px-8 py-3 rounded-full">
-  Start Exploring
+  {t('wishlist.startExploring')}
   </Button>
   </div>
  ) : (
@@ -130,7 +130,7 @@ export default function Wishlist() {
      return (
     <Card key={item.id} className="hover:shadow-md transition-shadow cursor-pointer overflow-hidden group" noPadding>
     <div className="h-48 relative overflow-hidden" onClick={() => navigate(display.route)}>
-   <img src={display.imageUrl || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80'} alt={display.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+   <img src={display.imageUrl || '/images/hotels/hotel_placeholder.svg'} alt={display.name} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/hotels/hotel_placeholder.svg'; }} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
   <button 
     onClick={(e) => { e.stopPropagation(); removeFromWishlist(item.id); }}
     disabled={removingId === item.id}

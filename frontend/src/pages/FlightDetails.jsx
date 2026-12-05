@@ -1,29 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { flightService } from '../services/flight.service';
-import { Card, CardHeader } from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
+import { Card } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { useSettings } from '../context/SettingsContext';
-import { Plane, Clock, MapPin, Briefcase, Info, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Plane, Clock, Info, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
 import AirlineLogo from '../components/flights/AirlineLogo';
 
 export default function FlightDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { formatMoney } = useSettings();
+  const { t, formatMoney } = useSettings();
   
   const [flight, setFlight] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [selectedFareId, setSelectedFareId] = useState('standard');
+  const [selectedFareId, setSelectedFareId] = useState('');
 
   useEffect(() => {
     const fetchFlight = async () => {
       try {
         setLoading(true);
         const data = await flightService.getFlightDetails(id);
-        setFlight(data.data.flight);
+        const loaded = data.data.flight;
+        setFlight(loaded);
+        if (loaded?.fareOptions?.length) {
+          setSelectedFareId(loaded.fareOptions[0].id);
+        } else {
+          setSelectedFareId('standard');
+        }
       } catch (err) {
         setError(err.response?.data?.message || 'Failed to load flight details');
       } finally {
@@ -47,7 +52,7 @@ export default function FlightDetails() {
         <Card className="bg-danger/10 border-danger/20">
           <p className="text-danger text-center py-8">{error || 'Flight not found'}</p>
           <div className="flex justify-center pb-8">
-            <Button onClick={() => navigate('/flights')}>Back to Search</Button>
+            <Button onClick={() => navigate('/flights')}>{t('flights.backToSearch')}</Button>
           </div>
         </Card>
       </div>
@@ -75,28 +80,39 @@ export default function FlightDetails() {
     });
   };
 
-  // Turn existing single flight into a fare option array for standard selection logic
-  const fares = [
-    {
-      id: 'standard',
-      name: 'Standard Fare',
-      price: flight.price,
-      currency: flight.currency,
-      cabin: flight.cabinClass,
-      baggage: flight.baggage,
-      cancellation: flight.cancellation, // Using if available
-      change: flight.change, // Using if available
-      meal: flight.meal // Using if available
-    }
-  ];
+  const fares = Array.isArray(flight.fareOptions) && flight.fareOptions.length > 0
+    ? flight.fareOptions.map((opt) => ({
+        id: opt.id,
+        name: opt.name,
+        price: opt.price,
+        currency: opt.currency || flight.currency,
+        cabin: flight.cabinClass,
+        baggage: opt.checkInBaggage ? `Cabin ${opt.cabinBaggage || '7kg'}, Check-in ${opt.checkInBaggage}` : flight.baggage,
+        cancellation: opt.cancellationFee,
+        change: opt.dateChangeFee,
+        meal: opt.meal,
+      }))
+    : [
+        {
+          id: 'standard',
+          name: 'Standard Fare',
+          price: flight.price,
+          currency: flight.currency,
+          cabin: flight.cabinClass,
+          baggage: flight.baggage,
+          cancellation: flight.cancellation,
+          change: flight.change,
+          meal: flight.meal,
+        },
+      ];
 
   const selectedFare = fares.find(f => f.id === selectedFareId) || fares[0];
 
   return (
     <div className="max-w-5xl mx-auto py-8 px-4 space-y-6">
       <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold font-heading text-primary">Flight Details</h1>
-        <Button variant="outline" onClick={() => navigate(-1)}>Back</Button>
+        <h1 className="text-2xl font-bold font-heading text-primary">{t('flights.detailsTitle')}</h1>
+        <Button variant="outline" onClick={() => navigate(-1)}>{t('common.back')}</Button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -183,7 +199,7 @@ export default function FlightDetails() {
 
           {/* 2. FARE OPTIONS */}
           <div>
-            <h3 className="text-lg font-bold text-primary mb-4">Select Fare Option</h3>
+            <h3 className="text-lg font-bold text-primary mb-4">{t('flights.details.fareOptions')}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {fares.map((fare) => (
                 <div 
@@ -248,7 +264,7 @@ export default function FlightDetails() {
         {/* 6. CTA / PRICE SUMMARY */}
         <div className="lg:col-span-1">
           <Card className="sticky top-6 border border-theme-border bg-surface shadow-sm p-6 rounded-xl">
-            <h3 className="font-bold text-lg text-primary mb-4">Price Summary</h3>
+            <h3 className="font-bold text-lg text-primary mb-4">{t('flights.priceSummary')}</h3>
             <div className="space-y-3 text-sm text-secondary border-b border-theme-border pb-4 mb-4">
               <div className="flex justify-between items-center mb-2">
                 <span>Base Fare (1 Adult)</span>
@@ -270,9 +286,9 @@ export default function FlightDetails() {
               fullWidth 
               size="lg" 
               className="bg-accent hover:bg-accent-hover text-white font-bold py-3 rounded-lg mt-2"
-              onClick={() => navigate(`/flights/${flight.id}/passenger`)}
+              onClick={() => navigate(`/flights/${flight.id}/passenger?fare=${encodeURIComponent(selectedFare.id)}`, { state: { flight, selectedFare } })}
             >
-              Continue to Passenger Details
+              {t('flights.details.continuePassenger')}
             </Button>
             
             <div className="mt-4 flex items-start gap-2 text-xs text-muted">

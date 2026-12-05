@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { Search, Loader2, AlertCircle, Eye, X, Filter, Plane, Hotel, Map as MapIcon, Calendar, CheckCircle2, XCircle } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export default function AdminBookings() {
+  const { t } = useSettings();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -50,7 +52,7 @@ export default function AdminBookings() {
   };
 
   const getStatusColor = (status) => {
-    if (!status) return 'bg-slate-100 text-slate-700';
+    if (!status) return 'bg-elevated text-secondary';
     const s = status.toUpperCase();
     if (s === 'CONFIRMED' || s === 'COMPLETED') return 'bg-emerald-100 text-emerald-700';
     if (s === 'CANCELLED' || s === 'FAILED') return 'bg-red-100 text-red-700';
@@ -61,8 +63,8 @@ export default function AdminBookings() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-primary tracking-tight">Bookings Management</h1>
-          <p className="text-secondary font-medium mt-1">View and monitor customer bookings ({totalBookings} total).</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">{t('admin.bookingsTitle')}</h1>
+          <p className="text-secondary font-medium mt-1">{t('admin.bookingsSub', { count: totalBookings })}</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -142,7 +144,7 @@ export default function AdminBookings() {
               </thead>
               <tbody className="divide-y divide-theme-border">
                 {bookings.map((b) => (
-                  <tr key={b.id} className="hover:bg-slate-50/50 transition-colors">
+                  <tr key={b.id} className="hover:bg-elevated/60 transition-colors">
                     <td className="px-6 py-4 font-mono font-bold text-primary">{b.bookingReference}</td>
                     <td className="px-6 py-4">
                       <div className="font-bold text-primary">{b.user?.name || 'Unknown User'}</div>

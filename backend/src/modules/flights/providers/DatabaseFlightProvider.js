@@ -7,10 +7,19 @@ export default class DatabaseFlightProvider extends FlightProvider {
    * Normalizes DB FlightOffer to SmartTrip standard format
    */
   _normalize(offer) {
+    const depIso = formatFlightIsoTimestamp(offer.departureTime, undefined, offer.departureIata, offer.departureAirport?.countryCode);
+    const arrIso = formatFlightIsoTimestamp(offer.arrivalTime, undefined, offer.arrivalIata, offer.arrivalAirport?.countryCode);
+    const baseFare = parseFloat(offer.priceINR);
+    const taxes = 45;
+    const totalPrice = parseFloat((baseFare + taxes).toFixed(2));
+    const isFullService = ['AI', 'UK', 'EK', 'SQ', 'BA', 'LH', 'QR', 'AF', 'TG'].includes(offer.airline.iataCode);
+    const isRefundable = isFullService || offer.cabinClass !== 'ECONOMY';
+
     return {
       id: `db_${offer.id}`,
       source: 'Demo',
       providerSource: 'database',
+      inventoryType: 'DEMO',
       isLive: false,
       airline: offer.airline.name,
       flightNumber: offer.flightNumber,
@@ -20,14 +29,33 @@ export default class DatabaseFlightProvider extends FlightProvider {
       arrivalAirport: offer.arrivalIata,
       arrivalCity: offer.arrivalAirport?.city || offer.arrivalIata,
       arrivalCountryCode: offer.arrivalAirport?.countryCode,
-      departureTime: formatFlightIsoTimestamp(offer.departureTime, undefined, offer.departureIata, offer.departureAirport?.countryCode),
-      arrivalTime: formatFlightIsoTimestamp(offer.arrivalTime, undefined, offer.arrivalIata, offer.arrivalAirport?.countryCode),
+      departureTime: depIso,
+      arrivalTime: arrIso,
+      departureDate: depIso.slice(0, 10),
+      arrivalDate: arrIso.slice(0, 10),
       duration: `${Math.floor(offer.durationMinutes / 60)}h ${offer.durationMinutes % 60}m`,
       stops: offer.stops,
       cabinClass: offer.cabinClass,
       availableSeats: offer.availableSeats,
-      price: parseFloat(offer.priceINR),
+      price: baseFare,
+      baseFare,
+      taxes,
+      totalPrice,
       currency: 'INR',
+      fareBreakdown: {
+        baseFare,
+        taxes,
+        total: totalPrice,
+        currency: 'INR',
+      },
+      isRefundable,
+      refundability: isRefundable ? 'Partially Refundable (Free on Flex)' : 'Non-refundable on Saver (Free on Flex)',
+      fareConditions: {
+        refundable: isRefundable,
+        cancellationFee: isRefundable ? '₹2,500' : 'Non-refundable (Saver)',
+        dateChangeFee: isRefundable ? '₹1,500' : '₹3,000',
+        baggageIncluded: offer.baggageAllowance,
+      },
       baggage: offer.baggageAllowance,
       cabinBaggageKg: offer.cabinBaggageKg,
       cabinBaggagePieces: offer.cabinBaggagePieces,
@@ -66,10 +94,8 @@ export default class DatabaseFlightProvider extends FlightProvider {
       whereClause.cabinClass = { equals: criteria.cabinClass.trim(), mode: 'insensitive' };
     }
 
-    const passengerCount = Number(criteria.passengers || criteria.adults) || 1;
-    if (passengerCount > 1) {
-      whereClause.availableSeats = { gte: passengerCount };
-    }
+    const passengerCount = Math.max(1, Number(criteria.passengers || criteria.adults) || 1);
+    whereClause.availableSeats = { gte: passengerCount };
 
     // Robust UTC date match (covers entire calendar day regardless of local time)
     if (criteria.date) {

@@ -3,11 +3,11 @@ import { Link } from 'react-router-dom';
 
 /**
  * SmartTrip Brand Symbol
- * Precision vector icon featuring an aerodynamic ascending travel craft
- * seamlessly interwoven with an orbital journey arc and waypoint beacon.
+ * Geometric travel-tech mark combining a destination beacon, curved flight route,
+ * and ascending aircraft delta silhouette, engineered for crisp scaling from 16px to 64px.
  */
-export function BrandSymbol({ className = "w-6 h-6", isWhite = false }) {
-  const gradientId = React.useId();
+export function BrandSymbol({ className = 'w-6 h-6', isWhite = false }) {
+  const uid = React.useId();
 
   return (
     <svg
@@ -18,222 +18,158 @@ export function BrandSymbol({ className = "w-6 h-6", isWhite = false }) {
       aria-hidden="true"
     >
       <defs>
-        {/* Primary Flight Gradient (Deep Sapphire to Sky Blue) */}
-        <linearGradient
-          id={`${gradientId}-wing-starboard`}
-          x1="17"
-          y1="18"
-          x2="27"
-          y2="5"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor={isWhite ? "#ffffff" : "#1e40af"} />
-          <stop offset="0.6" stopColor={isWhite ? "#f0f9ff" : "#2563eb"} />
-          <stop offset="1" stopColor={isWhite ? "#e0f2fe" : "#3b82f6"} />
+        <linearGradient id={`${uid}-bg`} x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={isWhite ? '#ffffff' : '#2563eb'} stopOpacity={isWhite ? '0.24' : '1'} />
+          <stop offset="0.55" stopColor={isWhite ? '#e0f2fe' : '#1d4ed8'} stopOpacity={isWhite ? '0.16' : '1'} />
+          <stop offset="1" stopColor={isWhite ? '#bae6fd' : '#0284c7'} stopOpacity={isWhite ? '0.12' : '1'} />
         </linearGradient>
-
-        {/* Port Wing Gradient (Bright Aero Cyan Highlight) */}
-        <linearGradient
-          id={`${gradientId}-wing-port`}
-          x1="12"
-          y1="14"
-          x2="27"
-          y2="5"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor={isWhite ? "#e0f2fe" : "#0284c7"} />
-          <stop offset="1" stopColor={isWhite ? "#ffffff" : "#38bdf8"} />
-        </linearGradient>
-
-        {/* Orbital Journey Path Gradient */}
-        <linearGradient
-          id={`${gradientId}-orbit`}
-          x1="5"
-          y1="26"
-          x2="27"
-          y2="10"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor={isWhite ? "#93c5fd" : "#3b82f6"} />
-          <stop offset="0.5" stopColor={isWhite ? "#bae6fd" : "#0284c7"} />
-          <stop offset="1" stopColor={isWhite ? "#ffffff" : "#06b6d4"} />
-        </linearGradient>
-
-        {/* Emblem Background Gradient */}
-        <linearGradient
-          id={`${gradientId}-shield`}
-          x1="0"
-          y1="0"
-          x2="32"
-          y2="32"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor={isWhite ? "rgba(255, 255, 255, 0.22)" : "#eff6ff"} />
-          <stop offset="1" stopColor={isWhite ? "rgba(255, 255, 255, 0.08)" : "#e0f2fe"} />
+        <linearGradient id={`${uid}-arc`} x1="6" y1="25" x2="24" y2="9" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor={isWhite ? '#bae6fd' : '#7dd3fc'} />
+          <stop offset="1" stopColor="#ffffff" />
         </linearGradient>
       </defs>
 
-      {/* Protective Emblem Container */}
       <rect
         x="1.5"
         y="1.5"
         width="29"
         height="29"
         rx="8.5"
-        fill={`url(#${gradientId}-shield)`}
-        stroke={isWhite ? "rgba(255, 255, 255, 0.4)" : "#bfdbfe"}
-        strokeWidth="1.25"
+        fill={`url(#${uid}-bg)`}
+        stroke={isWhite ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.2)'}
+        strokeWidth="1.15"
       />
 
-      {/* Orbital Journey Arc (Flight Trajectory sweeping from Origin) */}
+      {/* Smart route trajectory arc */}
       <path
-        d="M6.5 23.5 C9 26.5 15.5 25 18 20 C20 16 22 13 26 10.5"
-        stroke={`url(#${gradientId}-orbit)`}
-        strokeWidth="2.2"
+        d="M7.5 23.5C11.5 23.5 14.2 19.5 16.5 15.8"
+        stroke={`url(#${uid}-arc)`}
+        strokeWidth="2.1"
         strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeDasharray="2 3"
       />
 
-      {/* Secondary Dynamic Airflow Dash */}
-      <path
-        d="M10 18.5 C12 16 14.5 14.5 18 13.5"
-        stroke={isWhite ? "rgba(255,255,255,0.6)" : "rgba(14, 165, 233, 0.55)"}
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeDasharray="1 2.5"
-      />
-
-      {/* Waypoint Beacon Pulse Ring */}
+      {/* Origin destination pin / beacon */}
       <circle
-        cx="6.5"
+        cx="7.5"
         cy="23.5"
         r="4"
-        stroke={isWhite ? "rgba(255,255,255,0.4)" : "rgba(37, 99, 235, 0.3)"}
+        stroke={isWhite ? 'rgba(255,255,255,0.45)' : 'rgba(125,211,252,0.5)'}
         strokeWidth="1"
       />
-
-      {/* Waypoint Origin Core Dot */}
       <circle
-        cx="6.5"
+        cx="7.5"
         cy="23.5"
-        r="2"
-        fill={isWhite ? "#ffffff" : "#2563eb"}
+        r="2.2"
+        fill={isWhite ? '#ffffff' : '#38bdf8'}
       />
 
-      {/* Supersonic Flight Delta — Port Wing (Top Facet) */}
+      {/* Geometric ascending aircraft silhouette */}
       <path
-        d="M26.5 5.5 L12.5 12 L17.5 15.5 Z"
-        fill={`url(#${gradientId}-wing-port)`}
+        d="M25.6 6.8L10.2 12.2L14.8 14.9L14.3 20.6L17.9 17.1L22.2 19.7L25.6 6.8Z"
+        fill="#ffffff"
       />
-
-      {/* Supersonic Flight Delta — Starboard Wing (Fuselage & Keel) */}
       <path
-        d="M26.5 5.5 L17.5 15.5 L20.5 20.5 Z"
-        fill={`url(#${gradientId}-wing-starboard)`}
-      />
-
-      {/* Central Keel Seam Line for crisp 3D aerodynamic definition */}
-      <path
-        d="M26.5 5.5 L17.5 15.5"
-        stroke={isWhite ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.5)"}
-        strokeWidth="0.8"
-        strokeLinecap="round"
+        d="M25.6 6.8L14.8 14.9L17.9 17.1L25.6 6.8Z"
+        fill={isWhite ? 'rgba(186,230,253,0.92)' : '#bae6fd'}
       />
     </svg>
   );
 }
 
 /**
- * SmartTrip Brand Logo Component
- * Polished, recognizable travel-tech brand identity across Navbar, Auth, Review, and Footer.
+ * SmartTrip Primary Logo & Wordmark
+ * Supports 'default' | 'hero' | 'white' | 'icon-only' variants across light & dark surfaces.
  */
 export default function BrandLogo({
-  variant = 'default', // 'default' | 'hero' | 'white' | 'icon-only'
-  size = 'md', // 'sm' | 'md' | 'lg'
+  variant = 'default',
+  size = 'md',
   to = '/dashboard',
   className = '',
+  subtitle = '',
   onClick,
 }) {
   const isWhite = variant === 'hero' || variant === 'white';
 
   const sizeClasses = {
     sm: {
-      symbol: 'w-5 h-5',
+      symbol: 'w-7 h-7',
       text: 'text-base',
-      badge: 'p-1',
+      sub: 'text-[10px]',
       dot: 'w-1.5 h-1.5',
     },
     md: {
-      symbol: 'w-6 h-6',
+      symbol: 'w-8 h-8',
       text: 'text-lg',
-      badge: 'p-1.5',
+      sub: 'text-[10px]',
       dot: 'w-1.5 h-1.5',
     },
     lg: {
-      symbol: 'w-8 h-8',
+      symbol: 'w-10 h-10',
       text: 'text-2xl',
-      badge: 'p-2',
+      sub: 'text-xs',
       dot: 'w-2 h-2',
     },
   }[size] || {
-    symbol: 'w-6 h-6',
+    symbol: 'w-8 h-8',
     text: 'text-lg',
-    badge: 'p-1.5',
+    sub: 'text-[10px]',
     dot: 'w-1.5 h-1.5',
   };
 
   const content = (
     <div className={`inline-flex items-center gap-2.5 shrink-0 group select-none ${className}`}>
-      {/* Brand Icon Shield */}
-      <div
-        className={`rounded-xl transition-all duration-300 shadow-xs flex items-center justify-center transform group-hover:scale-105 ${
-          sizeClasses.badge
-        } ${
-          isWhite
-            ? 'bg-white/20 group-hover:bg-white/30 backdrop-blur-md shadow-inner'
-            : 'bg-gradient-to-br from-brand-50 to-sky-100/70 dark:from-brand-950/80 dark:to-slate-900 border border-brand-200/50 dark:border-brand-800/40 group-hover:border-brand-300'
-        }`}
-      >
+      <div className="transition-transform duration-200 group-hover:scale-105 shrink-0 flex items-center justify-center">
         <BrandSymbol className={sizeClasses.symbol} isWhite={isWhite} />
       </div>
 
-      {/* Brand Wordmark */}
       {variant !== 'icon-only' && (
-        <span
-          className={`font-black tracking-tight font-heading leading-none transition-colors flex items-baseline ${
-            sizeClasses.text
-          } ${isWhite ? 'text-white' : 'text-slate-900 dark:text-white'}`}
-        >
-          <span>Smart</span>
+        <div className="flex flex-col leading-none">
           <span
-            className={`font-extrabold ml-0.5 ${
-              isWhite
-                ? 'text-sky-200'
-                : 'text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-brand-500 to-sky-500 dark:from-brand-400 dark:to-sky-300'
-            }`}
+            className={`font-black tracking-tight font-heading leading-none transition-colors flex items-baseline ${
+              sizeClasses.text
+            } ${isWhite ? 'text-white' : 'text-primary'}`}
           >
-            Trip
+            <span>Smart</span>
+            <span
+              className={`font-extrabold ml-0.5 ${
+                isWhite
+                  ? 'text-sky-200'
+                  : 'text-transparent bg-clip-text bg-gradient-to-r from-brand-600 via-brand-500 to-sky-500 dark:from-brand-400 dark:to-sky-300'
+              }`}
+            >
+              Trip
+            </span>
+            <span
+              className={`rounded-full ml-1 inline-block ${sizeClasses.dot} ${
+                isWhite ? 'bg-sky-300' : 'bg-brand-500 dark:bg-brand-400'
+              }`}
+            />
           </span>
-          <span
-            className={`rounded-full ml-1 inline-block animate-pulse ${sizeClasses.dot} ${
-              isWhite ? 'bg-sky-300' : 'bg-brand-500'
-            }`}
-          />
-        </span>
+          {subtitle && (
+            <span className={`${sizeClasses.sub} font-bold uppercase tracking-widest mt-0.5 ${isWhite ? 'text-sky-200/80' : 'text-muted'}`}>
+              {subtitle}
+            </span>
+          )}
+        </div>
       )}
     </div>
   );
 
   if (!to) {
     return (
-      <div onClick={onClick} className="cursor-pointer inline-flex">
+      <div onClick={onClick} className={`${onClick ? 'cursor-pointer' : ''} inline-flex`}>
         {content}
       </div>
     );
   }
 
   return (
-    <Link to={to} onClick={onClick} className="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg">
+    <Link
+      to={to}
+      onClick={onClick}
+      className="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg"
+    >
       {content}
     </Link>
   );

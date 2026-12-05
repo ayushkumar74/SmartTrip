@@ -42,6 +42,11 @@ export default function Bookings() {
 	: '';
    return [name, city, room, dates].filter(Boolean).join(' · ') || 'N/A';
   }
+  if (booking.packageBooking) {
+   const pkg = booking.packageBooking;
+   const date = pkg.travelDate ? new Date(pkg.travelDate).toLocaleDateString('en-GB') : '';
+   return [pkg.packageName, pkg.destination, `${pkg.durationDays} Days`, date].filter(Boolean).join(' · ') || 'N/A';
+  }
   return 'N/A';
  };
 
@@ -54,7 +59,7 @@ export default function Bookings() {
  <div className="text-center py-12 text-muted">{t('common.loading')}</div>
  ) : bookings.length === 0 ? (
  <div className="text-center py-12 bg-surface rounded-lg shadow-sm border border-theme-border">
- <FileText className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+ <FileText className="mx-auto h-12 w-12 text-muted mb-4" />
  <h3 className="text-lg font-medium text-primary">No Bookings Found</h3>
  <p className="text-muted">You haven't made any reservations yet.</p>
  </div>
@@ -72,9 +77,9 @@ export default function Bookings() {
  <th className="p-4 font-semibold text-sm text-secondary">Date Booked</th>
  </tr>
  </thead>
- <tbody className="divide-y divide-gray-200">
+ <tbody className="divide-y divide-theme-border">
  {bookings.map(booking => (
- <tr key={booking.id} className="hover:bg-page :bg-slate-700/50 transition-colors">
+ <tr key={booking.id} className="hover:bg-elevated transition-colors">
  <td className="p-4">
  <span className="font-mono text-sm font-medium text-primary">{booking.bookingReference}</span>
  </td>

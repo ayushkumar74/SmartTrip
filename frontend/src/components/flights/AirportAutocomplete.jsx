@@ -244,7 +244,7 @@ export default function AirportAutocomplete({
       />
       {/* Sub-label: show selected airport name and IATA code when airport is confirmed */}
       {airport && (
-        <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 leading-none px-1 -mt-1 truncate">
+        <div className="text-[10px] font-semibold text-muted leading-none px-1 -mt-1 truncate">
           {airport.name ? `${airport.name} (${airport.code})` : `${airport.city} (${airport.code})`}
         </div>
       )}
@@ -258,7 +258,7 @@ export default function AirportAutocomplete({
           )}
 
           {loading && suggestions.length === 0 ? (
-            <div className="px-4 py-3 flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+            <div className="px-4 py-3 flex items-center gap-2 text-sm font-semibold text-secondary">
               <Loader2 className="w-4 h-4 animate-spin text-brand-600" /> Searching airports…
             </div>
           ) : error && suggestions.length === 0 ? (
@@ -266,7 +266,7 @@ export default function AirportAutocomplete({
               <AlertTriangle className="w-4 h-4 shrink-0" /> {error}
             </div>
           ) : suggestions.length === 0 ? (
-            <div className="px-4 py-3 text-sm font-semibold text-slate-500">No airports found</div>
+            <div className="px-4 py-3 text-sm font-semibold text-muted">No airports found</div>
           ) : (
             <ul role="listbox" className="max-h-80 overflow-y-auto divide-y divide-theme-border">
               {suggestions.map((opt, idx) => {
@@ -298,13 +298,13 @@ export default function AirportAutocomplete({
                     }}
                     className={`px-4 py-3 flex items-start gap-3 transition-colors ${
                       isDisabled
-                        ? 'opacity-40 cursor-not-allowed bg-slate-50/50 dark:bg-slate-900/50'
+                        ? 'opacity-40 cursor-not-allowed bg-elevated/60'
                         : isHighlighted
                         ? 'bg-brand-50 dark:bg-brand-950/60 ring-1 ring-inset ring-brand-500/30 cursor-pointer'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer'
+                        : 'hover:bg-elevated cursor-pointer'
                     }`}
                   >
-                    <MapPin className={`w-4 h-4 mt-1 shrink-0 ${isDisabled ? 'text-slate-400' : 'text-brand-600'}`} />
+                    <MapPin className={`w-4 h-4 mt-1 shrink-0 ${isDisabled ? 'text-muted' : 'text-brand-600 dark:text-brand-400'}`} />
                     <div className="min-w-0 flex-1">
                       <div className="font-bold text-primary text-sm truncate">
                         {opt.displayName || opt.name}

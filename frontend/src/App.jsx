@@ -57,7 +57,7 @@ class LazyErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div className="flex flex-col items-center justify-center min-h-[300px] p-6 text-center">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
+          <p className="text-sm font-medium text-secondary mb-3">
             Unable to load page content. This may happen after a new update or connection drop.
           </p>
           <button
@@ -86,7 +86,7 @@ const ScrollToTop = () => {
 const ProtectedRoute = ({ children }) => {
  const { user, loading, openAuthModal } = useAuth();
  
- if (loading) return <div className="flex h-screen items-center justify-center">Loading...</div>;
+ if (loading) return <div className="flex h-screen items-center justify-center bg-page text-secondary text-sm">Loading...</div>;
  if (!user) {
    // Trigger modal overlay on the current page rather than hard-redirecting
    // We need to render something; render a minimal shell and open the modal.
@@ -101,14 +101,14 @@ const ModalRedirect = ({ onMount }) => {
   useEffect(() => {
     if (onMount) onMount({ reason: 'protected' });
   }, [onMount]);
-  return <div className="flex h-screen items-center justify-center text-gray-400 text-sm">Please sign in to continue…</div>;
+  return <div className="flex h-screen items-center justify-center bg-page text-muted text-sm">Please sign in to continue…</div>;
 };
 
 // Admin route guard: frontend UX check only
 const AdminProtectedRoute = ({ children }) => {
  const { user, loading, openAuthModal } = useAuth();
  
- if (loading) return <div className="flex h-screen items-center justify-center">Loading...</div>;
+ if (loading) return <div className="flex h-screen items-center justify-center bg-page text-secondary text-sm">Loading...</div>;
  if (!user) return <ModalRedirect onMount={openAuthModal} />;
  if (user.role !== 'ADMIN') return <Navigate to="/dashboard" replace />;
  

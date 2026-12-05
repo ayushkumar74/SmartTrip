@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Plane, Hotel, Calendar, Users, MapPin, Loader2, X, ChevronDown, Check, Search, AlertTriangle } from 'lucide-react';
 import Button from '../ui/Button';
 import { placesService } from '../../services/places.service';
+import { useSettings } from '../../context/SettingsContext';
 
 const todayIso = () => {
   const d = new Date();
@@ -29,6 +30,7 @@ const dayAfterTomorrowIso = () => {
 };
 
 export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
+  const { t } = useSettings();
   const isCompact = false;
   const navigate = useNavigate();
   const location = useLocation();
@@ -667,19 +669,19 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
             {!isCompact && (
               <div className="flex gap-6 mb-5">
                 <label className="flex items-center gap-2 cursor-pointer group">
-                  <input type="radio" name="tripType" aria-label="One way" checked={tripType === 'oneway'} onChange={() => { setTripType('oneway'); setFlightRet(''); }} className="text-brand-600 border-theme-border focus:ring-brand-600 bg-transparent" />
-                  <span className="text-sm font-bold text-primary transition-colors">One Way</span>
+                  <input type="radio" name="tripType" aria-label={t('dashboard.search.oneWay')} checked={tripType === 'oneway'} onChange={() => { setTripType('oneway'); setFlightRet(''); }} className="text-brand-600 border-theme-border focus:ring-brand-600 bg-transparent" />
+                  <span className="text-sm font-bold text-primary transition-colors">{t('dashboard.search.oneWay')}</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer group">
-                  <input type="radio" name="tripType" aria-label="Round trip" checked={tripType === 'roundtrip'} onChange={() => setTripType('roundtrip')} className="text-brand-600 border-theme-border focus:ring-brand-600 bg-transparent" />
-                  <span className="text-sm font-bold text-primary transition-colors">Round Trip</span>
+                  <input type="radio" name="tripType" aria-label={t('dashboard.search.roundTrip')} checked={tripType === 'roundtrip'} onChange={() => setTripType('roundtrip')} className="text-brand-600 border-theme-border focus:ring-brand-600 bg-transparent" />
+                  <span className="text-sm font-bold text-primary transition-colors">{t('dashboard.search.roundTrip')}</span>
                 </label>
               </div>
             )}
 
             <div className={`flex flex-col lg:flex-row rounded-xl border border-theme-border divide-y lg:divide-y-0 lg:divide-x divide-theme-border relative bg-surface transition-colors w-full ${isCompact ? 'shadow-sm items-center h-[56px]' : ''}`}>
               <div ref={fromContainerRef} className={`flex-[1.2] min-w-0 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group relative rounded-t-xl lg:rounded-l-xl lg:rounded-tr-none ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'} ${fromShow ? 'z-30' : 'z-10'}`}>
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> From</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> {t('dashboard.search.from')}</label>
                 <input
                   id="flightFrom"
                   type="text"
@@ -719,14 +721,14 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                       setFromHighlightedIndex(-1);
                     }
                   }}
-                  className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent uppercase placeholder-slate-300 dark:placeholder-slate-700 truncate ${isCompact ? 'text-base' : 'text-lg xl:text-xl'}`}
-                  placeholder="CITY OR AIRPORT"
+                  className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent uppercase placeholder:text-muted/60 truncate ${isCompact ? 'text-base' : 'text-lg xl:text-xl'}`}
+                  placeholder={t('dashboard.search.fromPlaceholder')}
                 />
-                {!isCompact && <div className="text-xs font-medium text-secondary truncate">{fromAirport ? `${fromAirport.name || fromAirport.city} (${fromAirport.code})` : 'Choose a city or airport'}</div>}
+                {!isCompact && <div className="text-xs font-medium text-secondary truncate">{fromAirport ? `${fromAirport.name || fromAirport.city} (${fromAirport.code})` : t('dashboard.search.fromPlaceholder')}</div>}
               </div>
 
               <div ref={toContainerRef} className={`flex-[1.2] min-w-0 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group relative ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'} ${toShow ? 'z-30' : 'z-10'}`}>
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> To</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> {t('dashboard.search.to')}</label>
                 <input
                   id="flightTo"
                   type="text"
@@ -766,27 +768,27 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                       setToHighlightedIndex(-1);
                     }
                   }}
-                  className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent uppercase placeholder-slate-300 dark:placeholder-slate-700 truncate ${isCompact ? 'text-base' : 'text-lg xl:text-xl'}`}
-                  placeholder="CITY OR AIRPORT"
+                  className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent uppercase placeholder:text-muted/60 truncate ${isCompact ? 'text-base' : 'text-lg xl:text-xl'}`}
+                  placeholder={t('dashboard.search.toPlaceholder')}
                 />
-                {!isCompact && <div className="text-xs font-medium text-secondary truncate">{toAirport ? `${toAirport.name || toAirport.city} (${toAirport.code})` : 'Choose a city or airport'}</div>}
+                {!isCompact && <div className="text-xs font-medium text-secondary truncate">{toAirport ? `${toAirport.name || toAirport.city} (${toAirport.code})` : t('dashboard.search.toPlaceholder')}</div>}
               </div>
 
-              <div className={`flex-1 min-w-0 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`}>
-                <label htmlFor="flightDep" className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> Departure</label>
-                <input id="flightDep" aria-label="Departure date" type="date" min={todayIso()} value={flightDep} onChange={handleDepChange} className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent cursor-pointer min-w-0 ${isCompact ? 'text-base' : 'text-base xl:text-lg'}`} />
+              <div className={`flex-1 min-w-0 hover:bg-elevated/60 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`}>
+                <label htmlFor="flightDep" className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> {t('dashboard.search.date')}</label>
+                <input id="flightDep" aria-label={t('dashboard.search.date')} type="date" min={todayIso()} value={flightDep} onChange={handleDepChange} className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent cursor-pointer min-w-0 ${isCompact ? 'text-base' : 'text-base xl:text-lg'}`} />
               </div>
 
-              <div className={`flex-1 min-w-0 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`}>
-                <label htmlFor="flightRet" className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> Return</label>
-                <input id="flightRet" aria-label="Return date" ref={returnDateInputRef} type="date" min={flightDep || todayIso()} value={flightRet} onChange={handleRetChange} onClick={() => { if (tripType === 'roundtrip') returnDateInputRef.current?.showPicker?.(); }} disabled={tripType === 'oneway'} placeholder="Add return" className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer min-w-0 ${isCompact ? 'text-base' : 'text-base xl:text-lg'}`} />
+              <div className={`flex-1 min-w-0 hover:bg-elevated/60 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`}>
+                <label htmlFor="flightRet" className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3.5 h-3.5 shrink-0 text-brand-600 dark:text-brand-400"/> {t('dashboard.search.returnDate')}</label>
+                <input id="flightRet" aria-label={t('dashboard.search.returnDate')} ref={returnDateInputRef} type="date" min={flightDep || todayIso()} value={flightRet} onChange={handleRetChange} onClick={() => { if (tripType === 'roundtrip') returnDateInputRef.current?.showPicker?.(); }} disabled={tripType === 'oneway'} placeholder={t('dashboard.search.addReturn')} className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer min-w-0 ${isCompact ? 'text-base' : 'text-base xl:text-lg'}`} />
               </div>
 
               {/* TRAVELLERS POPOVER */}
-              <div className={`flex-1 min-w-0 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group relative cursor-pointer ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`} onClick={() => { setShowTravelers(!showTravelers); setShowCabinClass(false); }}>
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Users className="w-3 h-3 shrink-0"/> Travellers</label>
+              <div className={`flex-1 min-w-0 hover:bg-elevated/60 transition-colors group relative cursor-pointer ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`} onClick={() => { setShowTravelers(!showTravelers); setShowCabinClass(false); }}>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Users className="w-3 h-3 shrink-0"/> {t('common.travelers')}</label>
                 <div className="flex items-center justify-between gap-1 mt-1 min-w-0">
-                  <div className={`font-black text-primary truncate leading-none ${isCompact ? 'text-base' : 'text-base xl:text-lg'}`}>{adults + children + infants} {!isCompact && <span className="text-xs xl:text-sm font-semibold">Traveller{adults + children + infants > 1 ? 's' : ''}</span>}</div>
+                  <div className={`font-black text-primary truncate leading-none ${isCompact ? 'text-base' : 'text-base xl:text-lg'}`}>{adults + children + infants} {!isCompact && <span className="text-xs xl:text-sm font-semibold">{adults + children + infants > 1 ? t('common.travelers') : t('common.traveler')}</span>}</div>
                   <ChevronDown className="w-4 h-4 text-muted shrink-0" />
                 </div>
                 {showTravelers && (
@@ -842,8 +844,8 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
               </div>
 
               {/* CABIN CLASS POPOVER */}
-              <div className={`flex-1 min-w-0 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group relative cursor-pointer rounded-b-xl lg:rounded-r-xl lg:rounded-bl-none ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`} onClick={() => { setShowCabinClass(!showCabinClass); setShowTravelers(false); }}>
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1">Class</label>
+              <div className={`flex-1 min-w-0 hover:bg-elevated/60 transition-colors group relative cursor-pointer rounded-b-xl lg:rounded-r-xl lg:rounded-bl-none ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 xl:p-4'}`} onClick={() => { setShowCabinClass(!showCabinClass); setShowTravelers(false); }}>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1">{t('dashboard.search.class')}</label>
                 <div className="flex items-center justify-between gap-1 mt-1 min-w-0">
                   <div className={`font-black text-primary truncate leading-none ${isCompact ? 'text-base' : 'text-base xl:text-lg'}`}>{cabinClass}</div>
                   <ChevronDown className="w-4 h-4 text-muted shrink-0" />
@@ -1052,7 +1054,7 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                 <div className="shrink-0 w-full md:w-auto">
                   <Button id="searchFlightsBtn" onClick={handleSearchFlight} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                     <div className="flex items-center justify-center gap-2">
-                      <Search className="w-5 h-5" /> Search Flights
+                      <Search className="w-5 h-5" /> {t('dashboard.search.button')}
                     </div>
                   </Button>
                 </div>
@@ -1068,7 +1070,7 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                 ref={hotelDestContainerRef}
                 className={`flex-[1.5] hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group relative rounded-t-xl lg:rounded-l-xl lg:rounded-tr-none ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 md:p-4'}`}
               >
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3 h-3"/> Destination</label>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3 h-3"/> {t('dashboard.search.destination')}</label>
                 <input 
                   id="hotelDest" 
                   type="text" 
@@ -1155,18 +1157,18 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                 document.body
               )}
 
-              <div className={`flex-1 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 md:p-4'}`}>
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3 h-3"/> Check-in</label>
+              <div className={`flex-1 hover:bg-elevated/60 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 md:p-4'}`}>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3 h-3"/> {t('common.checkIn')}</label>
                 <input id="hotelIn" type="date" min={todayIso()} value={hotelIn} onChange={handleHotelInChange} className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent cursor-pointer ${isCompact ? 'text-base' : 'text-lg'}`} />
               </div>
 
-              <div className={`flex-1 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 md:p-4'}`}>
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3 h-3"/> Check-out</label>
+              <div className={`flex-1 hover:bg-elevated/60 transition-colors cursor-pointer group ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 md:p-4'}`}>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Calendar className="w-3 h-3"/> {t('common.checkOut')}</label>
                 <input id="hotelOut" type="date" min={hotelIn || todayIso()} value={hotelOut} onChange={handleHotelOutChange} className={`w-full font-black text-primary leading-none mb-1 border-none p-0 focus:ring-0 outline-none bg-transparent cursor-pointer disabled:opacity-30 ${isCompact ? 'text-base' : 'text-lg'}`} disabled={!hotelIn} />
               </div>
 
-              <div className={`flex-[1.2] hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group relative rounded-b-xl lg:rounded-r-xl lg:rounded-bl-none ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 md:p-4'}`} onClick={() => setShowHotelGuests(!showHotelGuests)}>
-                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Users className="w-3 h-3"/> Guests & Rooms</label>
+              <div className={`flex-[1.2] hover:bg-elevated/60 transition-colors cursor-pointer group relative rounded-b-xl lg:rounded-r-xl lg:rounded-bl-none ${isCompact ? 'px-4 flex flex-col justify-center h-full' : 'p-3 md:p-4'}`} onClick={() => setShowHotelGuests(!showHotelGuests)}>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><Users className="w-3 h-3"/> {t('dashboard.search.guestsRooms')}</label>
                 <div className="flex items-center justify-between mt-1">
                   <div className={`font-black text-primary truncate leading-none ${isCompact ? 'text-base' : 'text-lg'}`}>
                     {hotelAdults + hotelChildren} {!isCompact && <><span className="text-sm font-semibold">Guest{hotelAdults + hotelChildren > 1 ? 's' : ''},</span> {hotelRooms} <span className="text-sm font-semibold">Room{hotelRooms > 1 ? 's' : ''}</span></>}
@@ -1241,7 +1243,7 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                 <div className="shrink-0 w-full md:w-auto">
                   <Button id="searchHotelsBtn" onClick={handleSearchHotel} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                     <div className="flex items-center justify-center gap-2">
-                      <Search className="w-5 h-5" /> Search Hotels
+                      <Search className="w-5 h-5" /> {t('dashboard.search.hotels')}
                     </div>
                   </Button>
                 </div>
@@ -1269,7 +1271,7 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                   }, 1200);
                 }} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                   <div className="flex items-center justify-center gap-2">
-                    Search Packages
+                    {t('dashboard.packages.button')}
                   </div>
                 </Button>
               </div>
@@ -1291,7 +1293,7 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                   navigate('/explore');
                 }} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                   <div className="flex items-center justify-center gap-2">
-                    Start Exploring
+                    {t('dashboard.explore.button')}
                   </div>
                 </Button>
               </div>
@@ -1335,7 +1337,7 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
                     }, 1200);
                   }} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                     <div className="flex items-center justify-center gap-2">
-                      <span className="text-xl leading-none -mt-0.5">🌍</span> Start Planning
+                      <MapPin className="w-4 h-4" /> {t('dashboard.plan.button')}
                     </div>
                   </Button>
                 </div>

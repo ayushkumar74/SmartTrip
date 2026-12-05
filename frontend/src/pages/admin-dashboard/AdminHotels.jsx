@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { Search, Loader2, AlertCircle, Eye, X, Hotel, MapPin, Star, Database, CheckCircle, HelpCircle, Users } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export default function AdminHotels() {
+  const { t } = useSettings();
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -57,7 +59,7 @@ export default function AdminHotels() {
       stars.push(
         <Star 
           key={i} 
-          className={`w-3 h-3 ${i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} 
+          className={`w-3 h-3 ${i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-muted/40 fill-transparent'}`}
         />
       );
     }
@@ -68,8 +70,8 @@ export default function AdminHotels() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-primary tracking-tight">Hotel Inventory</h1>
-          <p className="text-secondary font-medium mt-1">View available properties and rooms ({totalHotels} total).</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">{t('admin.hotelsTitle')}</h1>
+          <p className="text-secondary font-medium mt-1">{t('admin.hotelsSub', { count: totalHotels })}</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -146,12 +148,12 @@ export default function AdminHotels() {
               </thead>
               <tbody className="divide-y divide-theme-border">
                 {hotels.map((h) => (
-                  <tr key={h.id} className={`transition-colors ${!h.active ? 'bg-slate-50 opacity-75' : 'hover:bg-slate-50/50'}`}>
+                  <tr key={h.id} className={`transition-colors ${!h.active ? 'bg-elevated/60 opacity-75' : 'hover:bg-elevated/60'}`}>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0 border border-indigo-100 overflow-hidden">
                           {h.imageUrl ? (
-                            <img src={h.imageUrl} alt={h.name} className="w-full h-full object-cover" />
+                            <img src={h.imageUrl} alt={h.name} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/hotels/hotel_placeholder.svg'; }} className="w-full h-full object-cover" />
                           ) : (
                             <Hotel className="w-5 h-5" />
                           )}
@@ -181,7 +183,7 @@ export default function AdminHotels() {
                       </p>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700">
+                      <span className="inline-flex px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-elevated text-secondary">
                         {h.rooms?.length || 0} Room Types
                       </span>
                     </td>
@@ -264,11 +266,11 @@ export default function AdminHotels() {
 
               {/* Hotel Summary */}
               <div className="flex items-start gap-6 p-6 rounded-2xl border border-theme-border bg-surface">
-                <div className="w-32 h-32 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-theme-border">
+                <div className="w-32 h-32 rounded-xl bg-elevated flex items-center justify-center overflow-hidden shrink-0 border border-theme-border">
                   {selectedHotel.imageUrl ? (
                     <img src={selectedHotel.imageUrl} alt={selectedHotel.name} className="w-full h-full object-cover" />
                   ) : (
-                    <Hotel className="w-10 h-10 text-slate-400" />
+                    <Hotel className="w-10 h-10 text-muted" />
                   )}
                 </div>
                 <div className="flex-1 space-y-2">

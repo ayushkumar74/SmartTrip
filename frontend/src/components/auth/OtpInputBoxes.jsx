@@ -263,18 +263,18 @@ export default function OtpInputBoxes({
                 autoComplete={index === 0 ? 'one-time-code' : 'off'}
                 className={`h-full w-full rounded-[11px] border text-center text-lg font-black outline-none transition-[background-color,border-color,box-shadow,transform] duration-200 ${
                   isError
-                    ? 'border-red-400 bg-red-50 text-red-700 shadow-[0_0_0_3px_rgba(239,68,68,0.14)]'
+                    ? 'border-red-400 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 shadow-[0_0_0_3px_rgba(239,68,68,0.14)]'
                     : isDigitSuccess
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-[0_0_0_3px_rgba(16,185,129,0.18)] otp-anim-pulse'
+                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.18)] otp-anim-pulse'
                     : isDigitIncorrect
-                    ? 'border-red-400 bg-red-50 text-red-700 shadow-[0_0_0_3px_rgba(239,68,68,0.14)]'
+                    ? 'border-red-400 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 shadow-[0_0_0_3px_rgba(239,68,68,0.14)]'
                     : isDigitCorrect
-                    ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-[0_0_0_3px_rgba(16,185,129,0.14)] otp-anim-pulse'
+                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.14)] otp-anim-pulse'
                     : isNeutral
-                    ? 'border-slate-200 bg-slate-50 text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:border-brand-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(37,99,235,0.10),0_0_16px_rgba(37,99,235,0.14)]'
+                    ? 'border-theme-border bg-input text-primary shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:border-brand-500 focus:bg-surface focus:shadow-[0_0_0_3px_rgba(37,99,235,0.12),0_0_16px_rgba(37,99,235,0.16)]'
                     : isFilled
-                    ? 'border-brand-500 bg-brand-50/70 text-brand-700 shadow-[0_4px_14px_rgba(37,99,235,0.12)]'
-                    : 'border-slate-200 bg-slate-50 text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:border-brand-500 focus:bg-white focus:shadow-[0_0_0_3px_rgba(37,99,235,0.10),0_0_16px_rgba(37,99,235,0.14)]'
+                    ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 shadow-[0_4px_14px_rgba(37,99,235,0.12)]'
+                    : 'border-theme-border bg-input text-primary shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:border-brand-500 focus:bg-surface focus:shadow-[0_0_0_3px_rgba(37,99,235,0.12),0_0_16px_rgba(37,99,235,0.16)]'
                 }`}
                 style={
                   isSuccess || (isDemoComplete && !isError)

@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { Search, Loader2, AlertCircle, Eye, X, CreditCard, Banknote, Calendar, CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export default function AdminPayments() {
+  const { t } = useSettings();
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -50,7 +52,7 @@ export default function AdminPayments() {
   };
 
   const getStatusColor = (status) => {
-    if (!status) return 'bg-slate-100 text-slate-700';
+    if (!status) return 'bg-elevated text-secondary';
     const s = status.toUpperCase();
     if (s === 'COMPLETED' || s === 'SUCCESS') return 'bg-emerald-100 text-emerald-700';
     if (s === 'FAILED') return 'bg-red-100 text-red-700';
@@ -59,20 +61,20 @@ export default function AdminPayments() {
   };
 
   const getRefundColor = (status) => {
-    if (!status) return 'bg-slate-100 text-slate-700';
+    if (!status) return 'bg-elevated text-secondary';
     const s = status.toUpperCase();
     if (s === 'PROCESSED' || s === 'COMPLETED') return 'bg-emerald-100 text-emerald-700';
     if (s === 'FAILED') return 'bg-red-100 text-red-700';
     if (s === 'PENDING') return 'bg-amber-100 text-amber-700';
-    return 'bg-slate-100 text-slate-700';
+    return 'bg-elevated text-secondary';
   };
 
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-primary tracking-tight">Payments Monitoring</h1>
-          <p className="text-secondary font-medium mt-1">View transactions and refunds ({totalPayments} total).</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">{t('admin.paymentsTitle')}</h1>
+          <p className="text-secondary font-medium mt-1">{t('admin.paymentsSub', { count: totalPayments })}</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -154,7 +156,7 @@ export default function AdminPayments() {
               </thead>
               <tbody className="divide-y divide-theme-border">
                 {payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/50 transition-colors">
+                  <tr key={p.id} className="hover:bg-elevated/60 transition-colors">
                     <td className="px-6 py-4 font-mono font-bold text-primary text-xs max-w-[150px] truncate" title={p.transactionId || p.id}>
                       {p.transactionId || p.id}
                     </td>

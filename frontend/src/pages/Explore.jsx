@@ -24,7 +24,7 @@ const themes = [
 ];
 
 export default function Explore() {
-  const { formatCurrency } = useSettings();
+  const { formatCurrency, t } = useSettings();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { toggleWishlist, isWishlisted, isLoading: isWishlistLoading } = useWishlist();
@@ -125,16 +125,17 @@ export default function Explore() {
   const DestinationCard = ({ dest }) => (
     <div
       onClick={() => navigate('/plan', { state: { destination: dest.name, destinationId: dest.id } })}
-      className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:shadow-md hover:border-gray-300 transition-all duration-200 cursor-pointer flex flex-col group"
+      className="bg-surface rounded-xl overflow-hidden border border-theme-border hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition-all duration-200 cursor-pointer flex flex-col group"
     >
       <div className="w-full h-48 relative overflow-hidden bg-page">
         <img
-          src={dest.photo || dest.imageUrl || `https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=600&q=80`}
+          src={dest.photo || dest.imageUrl || '/images/hotels/hotel_placeholder.svg'}
           alt={dest.name}
           loading="lazy"
+          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/hotels/hotel_placeholder.svg'; }}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
         />
-        <span className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-gray-700 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-white/50">
+        <span className="absolute top-2 left-2 bg-surface/90 backdrop-blur-sm text-primary text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-theme-border">
           {dest.address?.split(',').pop()?.trim() || 'Destination'}
         </span>
         <WishlistButton 
@@ -144,7 +145,7 @@ export default function Explore() {
         />
       </div>
       <div className="p-4 flex flex-col flex-1">
-        <h3 className="text-sm font-bold text-gray-900 mb-1 group-hover:text-brand-600 transition-colors">
+        <h3 className="text-sm font-bold text-primary mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors">
           {dest.name}
         </h3>
         <p className="text-secondary line-clamp-2 text-sm font-medium mb-4 flex-1">
@@ -152,11 +153,11 @@ export default function Explore() {
         </p>
         <div className="flex items-center justify-between mt-auto border-t border-theme-border pt-3">
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <MapPin className="w-3 h-3 text-gray-400 shrink-0" />
-            <span className="text-xs text-gray-400 font-medium truncate">{dest.address}</span>
+            <MapPin className="w-3 h-3 text-muted shrink-0" />
+            <span className="text-xs text-muted font-medium truncate">{dest.address}</span>
           </div>
-          <span className="text-brand-600 text-xs font-semibold flex items-center group-hover:underline shrink-0 ml-2">
-            Explore <ArrowRight className="w-3 h-3 ml-1" />
+          <span className="text-brand-600 dark:text-brand-400 text-xs font-semibold flex items-center group-hover:underline shrink-0 ml-2">
+            {t('nav.explore')} <ArrowRight className="w-3 h-3 ml-1" />
           </span>
         </div>
       </div>
@@ -167,10 +168,10 @@ export default function Explore() {
     <div className="min-h-screen">
       
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 py-8 px-4 sm:px-6 lg:px-8">
+      <div className="bg-surface border-b border-theme-border py-8 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Explore Destinations</h1>
-          <p className="text-sm text-gray-500 mb-6">Discover your next travel adventure from thousands of destinations worldwide.</p>
+          <h1 className="text-2xl font-bold text-primary mb-1">{t('explore.title')}</h1>
+          <p className="text-sm text-secondary mb-6">{t('explore.subtitle')}</p>
           
           <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
@@ -181,7 +182,7 @@ export default function Explore() {
                 value={inputValue}
                 onChange={handleInputChange}
                 placeholder="Search for cities, countries, or regions..."
-                className="w-full pl-12 pr-10 py-3 bg-white border border-gray-200 rounded-xl text-gray-900 text-sm placeholder:text-gray-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100 transition-all"
+                className="w-full pl-12 pr-10 py-3 bg-input border border-theme-border rounded-xl text-primary text-sm placeholder:text-muted focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all"
               />
               {inputValue && (
                 <button type="button" onClick={clearSearch} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-primary transition-colors">
@@ -190,13 +191,13 @@ export default function Explore() {
               )}
             </div>
             <button type="submit" className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-colors shrink-0">
-              Search
+              {t('common.search')}
             </button>
           </form>
 
           {/* Clean Travel Styles Filters */}
           <div className="mt-6">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Browse by style</p>
+            <p className="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Browse by style</p>
             <div className="flex flex-wrap gap-2">
               {themes.map((theme) => {
                 const Icon = theme.icon;
@@ -211,7 +212,7 @@ export default function Explore() {
                     className={`flex items-center gap-2 px-4 py-1.5 rounded-full border text-sm font-semibold transition-colors ${
                       isActive 
                         ? 'border-brand-600 bg-brand-600 text-white' 
-                        : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900'
+                        : 'border-theme-border bg-surface text-secondary hover:border-brand-400 hover:text-primary'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -229,17 +230,17 @@ export default function Explore() {
         <div className="flex justify-between items-end mb-6">
           <div>
             <h2 className="text-xl font-black text-primary">
-              {searchQuery ? `Results for "${searchQuery}"` : 'Curated Destinations'}
+              {searchQuery ? t('explore.resultsFor', { query: searchQuery }) : t('explore.curated')}
             </h2>
             <p className="text-sm font-semibold text-secondary mt-1">
               {searchQuery 
-                ? `${displayedDestinations.length} destination(s) found`
-                : 'Popular destinations travelers are exploring right now'}
+                ? t('explore.foundCount', { count: displayedDestinations.length })
+                : t('explore.curatedSub')}
             </p>
           </div>
           {searchQuery && (
             <button onClick={clearSearch} className="text-xs font-semibold text-brand-600 hover:underline">
-              Clear
+              {t('explore.clear')}
             </button>
           )}
         </div>

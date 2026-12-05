@@ -14,7 +14,7 @@ export default function Button({
       'bg-accent text-white hover:bg-accent-hover focus:ring-accent',
 
     auth:
-      'bg-white text-slate-900 border border-slate-200 hover:border-brand-600 hover:text-white focus:ring-brand-500 hover:-translate-y-[2px] hover:shadow-[0_12px_28px_rgba(37,99,235,.20)]',
+      'bg-surface text-primary border border-theme-border hover:border-brand-600 hover:text-white focus:ring-brand-500 hover:-translate-y-[2px] hover:shadow-[0_12px_28px_rgba(37,99,235,.20)]',
 
     secondary:
       'bg-elevated text-primary border border-subtle hover:bg-elevated/80 focus:ring-subtle',

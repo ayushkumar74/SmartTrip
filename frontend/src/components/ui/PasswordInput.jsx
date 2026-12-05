@@ -31,7 +31,7 @@ export default function PasswordInput({
         onClick={() => {
           setIsVisible((visible) => !visible);
         }}
-        className="absolute right-1.5 top-1/2 z-20 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition-[color,background-color,box-shadow] duration-200 hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/15"
+        className="absolute right-1.5 top-1/2 z-20 -translate-y-1/2 rounded-lg p-2 text-muted transition-[color,background-color,box-shadow] duration-200 hover:bg-elevated hover:text-primary focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/15"
       >
         {isVisible ? (
           <EyeOff

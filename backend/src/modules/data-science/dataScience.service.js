@@ -1,3 +1,5 @@
+import prisma from '../../config/prisma.js';
+import { env } from '../../config/env.js';
 import { dataScienceClient } from './clients/dataScienceClient.js';
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -55,6 +57,51 @@ export const dataScienceService = {
       endDate: input.endDate ? requireDate(input.endDate, 'endDate') : undefined,
       searchContext: isObject(input.searchContext) ? input.searchContext : undefined,
     };
+
+    if (!env.DS_RECOMMENDATION_URL) {
+      const pref = await prisma.userPreference.findUnique({ where: { userId } });
+      const preferredStyles = (payload.travelStyles?.length ? payload.travelStyles : pref?.travelStyles || [])
+        .map((s) => s.toLowerCase());
+      const budgetLevel = (payload.budgetLevel || pref?.budgetLevel || '').toLowerCase();
+
+      const destinations = await prisma.destination.findMany({
+        include: { attractions: { take: 3 } },
+      });
+
+      const scored = destinations.map((dest) => {
+        const themes = (dest.themes || []).map((t) => t.toLowerCase());
+        const styleMatches = preferredStyles.filter((s) => themes.some((t) => t.includes(s) || s.includes(t))).length;
+        const budgetINR = Number(dest.budgetINR || 35000);
+        let budgetScore = 0;
+        if (budgetLevel === 'budget' && budgetINR <= 35000) budgetScore = 2;
+        else if (budgetLevel === 'mid-range' && budgetINR > 25000 && budgetINR <= 85000) budgetScore = 2;
+        else if (budgetLevel === 'luxury' && budgetINR > 75000) budgetScore = 2;
+        const destQueryMatch = payload.destination && dest.name.toLowerCase().includes(payload.destination.toLowerCase()) ? 3 : 0;
+        return {
+          id: dest.id,
+          name: dest.name,
+          country: dest.country,
+          region: dest.region,
+          description: dest.description,
+          imageUrl: dest.imageUrl,
+          bestTime: dest.bestTime,
+          budgetINR,
+          currency: 'INR',
+          themes: dest.themes,
+          highlights: dest.attractions.map((a) => a.name),
+          score: styleMatches * 3 + budgetScore + destQueryMatch,
+        };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      return {
+        recommendations: scored.slice(0, 6),
+        source: 'database-rule-based',
+        isMlInference: false,
+        note: 'Rule-based database recommendations (ML microservice unconfigured)',
+      };
+    }
+
     return dataScienceClient.post('recommendation', '/recommend', payload, recommendationResponse);
   },
 

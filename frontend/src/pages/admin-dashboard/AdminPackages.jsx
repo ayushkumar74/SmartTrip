@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { Search, Loader2, AlertCircle, Eye, X, Map, MapPin, Calendar, Database, CheckCircle, HelpCircle, Star, Sun } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export default function AdminPackages() {
+  const { t } = useSettings();
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -55,7 +57,7 @@ export default function AdminPackages() {
       stars.push(
         <Star 
           key={i} 
-          className={`w-3 h-3 ${i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} 
+          className={`w-3 h-3 ${i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-muted/40 fill-transparent'}`}
         />
       );
     }
@@ -66,8 +68,8 @@ export default function AdminPackages() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-primary tracking-tight">Holiday Packages</h1>
-          <p className="text-secondary font-medium mt-1">View available packaged tours and itineraries ({totalPackages} total).</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">{t('admin.packagesTitle')}</h1>
+          <p className="text-secondary font-medium mt-1">{t('admin.packagesSub', { count: totalPackages })}</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -132,12 +134,12 @@ export default function AdminPackages() {
               </thead>
               <tbody className="divide-y divide-theme-border">
                 {packages.map((pkg) => (
-                  <tr key={pkg.id} className={`transition-colors ${!pkg.active ? 'bg-slate-50 opacity-75' : 'hover:bg-slate-50/50'}`}>
+                  <tr key={pkg.id} className={`transition-colors ${!pkg.active ? 'bg-elevated/60 opacity-75' : 'hover:bg-elevated/60'}`}>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0 border border-indigo-100 overflow-hidden">
                           {pkg.imageUrl ? (
-                            <img src={pkg.imageUrl} alt={pkg.name} className="w-full h-full object-cover" />
+                            <img src={pkg.imageUrl} alt={pkg.name} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/hotels/hotel_placeholder.svg'; }} className="w-full h-full object-cover" />
                           ) : (
                             <Map className="w-6 h-6" />
                           )}
@@ -251,11 +253,11 @@ export default function AdminPackages() {
 
               {/* Package Summary */}
               <div className="flex flex-col md:flex-row items-start gap-6 p-6 rounded-2xl border border-theme-border bg-surface">
-                <div className="w-full md:w-48 h-48 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-theme-border">
+                <div className="w-full md:w-48 h-48 rounded-xl bg-elevated flex items-center justify-center overflow-hidden shrink-0 border border-theme-border">
                   {selectedPackage.imageUrl ? (
                     <img src={selectedPackage.imageUrl} alt={selectedPackage.name} className="w-full h-full object-cover" />
                   ) : (
-                    <Map className="w-12 h-12 text-slate-400" />
+                    <Map className="w-12 h-12 text-muted" />
                   )}
                 </div>
                 <div className="flex-1 w-full space-y-3">

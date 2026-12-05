@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { Search, Loader2, AlertCircle, Eye, X, Shield, Mail, Phone, Calendar } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export default function AdminUsers() {
+  const { t } = useSettings();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -49,8 +51,8 @@ export default function AdminUsers() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-primary tracking-tight">Users Management</h1>
-          <p className="text-secondary font-medium mt-1">View and manage platform users ({totalUsers} total).</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">{t('admin.usersTitle')}</h1>
+          <p className="text-secondary font-medium mt-1">{t('admin.usersSub', { count: totalUsers })}</p>
         </div>
         <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
@@ -103,7 +105,7 @@ export default function AdminUsers() {
               </thead>
               <tbody className="divide-y divide-theme-border">
                 {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/50 transition-colors">
+                  <tr key={u.id} className="hover:bg-elevated/60 transition-colors">
                     <td className="px-6 py-4">
                       <div className="font-bold text-primary">{u.name || 'Unknown'}</div>
                       <div className="text-xs text-muted flex items-center gap-1">
@@ -113,7 +115,7 @@ export default function AdminUsers() {
                     </td>
                     <td className="px-6 py-4">
                       <span className={`inline-flex px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider ${
-                        u.role === 'ADMIN' ? 'bg-purple-100 text-purple-700' : 'bg-slate-100 text-slate-700'
+                        u.role === 'ADMIN' ? 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300' : 'bg-elevated text-secondary'
                       }`}>
                         {u.role}
                       </span>

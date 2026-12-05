@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSettings } from '../context/SettingsContext';
 import { useAuth } from '../context/AuthContext';
 import { userService } from '../services/user.service';
-import { Card, CardHeader, CardContent } from '../components/ui/Card';
+import { Card } from '../components/ui/Card';
 import { 
   Palette, 
   Globe, 
@@ -24,9 +24,7 @@ import {
   LogOut, 
   Trash2, 
   CheckCircle2, 
-  AlertCircle,
   Sparkles,
-  Plane,
   ChevronRight
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -103,8 +101,6 @@ export default function Settings() {
 
   useEffect(() => {
     let active = true;
-    setPreferencesLoading(true);
-    setPreferencesError('');
 
     userService.getPreferences()
       .then((response) => {
@@ -204,16 +200,16 @@ export default function Settings() {
   };
 
   const navItems = [
-    { id: 'appearance', label: 'Appearance & Theme', icon: Palette },
-    { id: 'language', label: 'Language & Region', icon: Globe },
-    { id: 'currency', label: 'Currency', icon: DollarSign },
-    { id: 'notifications', label: 'Notifications', icon: Bell },
-    { id: 'privacy', label: 'Privacy & Security', icon: Shield },
-    { id: 'account', label: 'Account', icon: User },
-    { id: 'travel', label: 'Travel Preferences', icon: Map },
-    { id: 'accessibility', label: 'Accessibility', icon: Accessibility },
-    { id: 'data', label: 'Data & Privacy', icon: Database },
-    { id: 'about', label: 'About SmartTrip', icon: Info },
+    { id: 'appearance', label: t('settings.theme'), icon: Palette },
+    { id: 'language', label: t('settings.language'), icon: Globe },
+    { id: 'currency', label: t('settings.currency'), icon: DollarSign },
+    { id: 'notifications', label: t('settings.notifications'), icon: Bell },
+    { id: 'privacy', label: t('settings.privacy'), icon: Shield },
+    { id: 'account', label: t('settings.account'), icon: User },
+    { id: 'travel', label: t('settings.travelPrefs'), icon: Map },
+    { id: 'accessibility', label: t('settings.accessibility'), icon: Accessibility },
+    { id: 'data', label: t('settings.dataPrivacy'), icon: Database },
+    { id: 'about', label: t('settings.about'), icon: Info },
   ];
 
   return (
@@ -221,7 +217,7 @@ export default function Settings() {
       
       {/* Toast Notification */}
       {feedbackToast && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 bg-slate-900 text-white rounded-xl shadow-xl flex items-center gap-3 text-sm font-semibold border border-slate-700 animate-in slide-in-from-bottom-4 duration-200">
+        <div className="fixed bottom-6 right-6 z-50 p-4 bg-slate-900 dark:bg-slate-800 text-white rounded-xl shadow-xl flex items-center gap-3 text-sm font-semibold border border-slate-700 animate-in slide-in-from-bottom-4 duration-200">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span>{feedbackToast}</span>
         </div>
@@ -230,10 +226,10 @@ export default function Settings() {
       {/* Header */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-          {t('settings.title') || 'Settings'}
+          {t('settings.title')}
         </h1>
         <p className="text-sm text-secondary mt-1">
-          Configure platform preferences, display themes, and account security.
+          {t('settings.subtitle')}
         </p>
       </div>
 
@@ -278,21 +274,21 @@ export default function Settings() {
               <div className="px-6 py-5 border-b border-theme-border bg-page/50 flex items-center gap-2.5">
                 <Palette className="w-5 h-5 text-brand-600" />
                 <div>
-                  <h3 className="font-bold text-primary text-base">Appearance & Theme</h3>
-                  <p className="text-xs text-muted">Customize the visual theme of the SmartTrip interface.</p>
+                  <h3 className="font-bold text-primary text-base">{t('settings.theme')}</h3>
+                  <p className="text-xs text-muted">{t('settings.themeDesc')}</p>
                 </div>
               </div>
 
               <div className="p-6 space-y-6">
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-muted block mb-3">
-                    Interface Theme
+                    {t('settings.theme.interfaceLabel')}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {[
-                      { id: 'light', label: 'Light', icon: Sun, desc: 'Clean bright interface' },
-                      { id: 'dark', label: 'Dark', icon: Moon, desc: 'High-contrast midnight theme' },
-                      { id: 'system', label: 'System', icon: Monitor, desc: 'Matches device OS setting' },
+                      { id: 'light', label: t('settings.theme.light'), icon: Sun, desc: t('settings.theme.lightDesc') },
+                      { id: 'dark', label: t('settings.theme.dark'), icon: Moon, desc: t('settings.theme.darkDesc') },
+                      { id: 'system', label: t('settings.theme.system'), icon: Monitor, desc: t('settings.theme.systemDesc') },
                     ].map((opt) => {
                       const isSelected = theme === opt.id;
                       const Icon = opt.icon;
@@ -301,17 +297,17 @@ export default function Settings() {
                           key={opt.id}
                           onClick={() => {
                             setTheme(opt.id);
-                            showToast(`Theme updated to ${opt.label}`);
+                            showToast(`${t('settings.theme.interfaceLabel')}: ${opt.label}`);
                           }}
                           className={`p-4 rounded-xl border text-left transition-all ${
                             isSelected
-                              ? 'border-brand-600 bg-brand-50/50 dark:bg-brand-950/40 shadow-xs ring-2 ring-brand-500/20'
+                              ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 shadow-xs ring-2 ring-brand-500/25'
                               : 'border-theme-border bg-page hover:bg-elevated'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-2">
-                            <Icon className={`w-5 h-5 ${isSelected ? 'text-brand-600' : 'text-muted'}`} />
-                            {isSelected && <Check className="w-4 h-4 text-brand-600" />}
+                            <Icon className={`w-5 h-5 ${isSelected ? 'text-brand-600 dark:text-brand-400' : 'text-muted'}`} />
+                            {isSelected && <Check className="w-4 h-4 text-brand-600 dark:text-brand-400" />}
                           </div>
                           <div className={`font-bold text-sm ${isSelected ? 'text-brand-700 dark:text-brand-300' : 'text-primary'}`}>
                             {opt.label}
@@ -324,8 +320,8 @@ export default function Settings() {
                 </div>
 
                 <div className="p-4 rounded-xl bg-page border border-theme-border text-xs text-secondary leading-relaxed">
-                  <p className="font-semibold text-primary mb-1">Theme Persistence</p>
-                  Your theme preference is automatically stored in client storage and applies immediately across all pages, modals, and flight search views.
+                  <p className="font-semibold text-primary mb-1">{t('settings.theme.persistenceTitle')}</p>
+                  {t('settings.theme.persistenceDesc')}
                 </div>
               </div>
             </Card>
@@ -337,20 +333,20 @@ export default function Settings() {
               <div className="px-6 py-5 border-b border-theme-border bg-page/50 flex items-center gap-2.5">
                 <Globe className="w-5 h-5 text-brand-600" />
                 <div>
-                  <h3 className="font-bold text-primary text-base">Language & Region</h3>
-                  <p className="text-xs text-muted">Select supported language translations and regional market preferences.</p>
+                  <h3 className="font-bold text-primary text-base">{t('settings.language')}</h3>
+                  <p className="text-xs text-muted">{t('settings.languageDesc')}</p>
                 </div>
               </div>
 
               <div className="p-6 space-y-6">
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-muted block mb-3">
-                    Supported Languages
+                    {t('settings.language.supported')}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[
                       { id: 'en', name: 'English', sub: 'Default / International' },
-                      { id: 'hi', name: 'हिन्दी (Hindi)', sub: 'Indian Regional Translation' },
+                      { id: 'hi', name: 'हिन्दी (Hindi)', sub: 'भारतीय क्षेत्रीय अनुवाद' },
                     ].map((lang) => {
                       const isSelected = language === lang.id;
                       return (
@@ -358,17 +354,17 @@ export default function Settings() {
                           key={lang.id}
                           onClick={() => {
                             setLanguage(lang.id);
-                            showToast(`Language set to ${lang.name}`);
+                            showToast(lang.name);
                           }}
                           className={`p-4 rounded-xl border text-left transition-all ${
                             isSelected
-                              ? 'border-brand-600 bg-brand-50/50 dark:bg-brand-950/40 ring-2 ring-brand-500/20'
+                              ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 ring-2 ring-brand-500/25'
                               : 'border-theme-border bg-page hover:bg-elevated'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
                             <span className="font-bold text-sm text-primary">{lang.name}</span>
-                            {isSelected && <Check className="w-4 h-4 text-brand-600" />}
+                            {isSelected && <Check className="w-4 h-4 text-brand-600 dark:text-brand-400" />}
                           </div>
                           <span className="text-xs text-muted">{lang.sub}</span>
                         </button>
@@ -379,7 +375,7 @@ export default function Settings() {
 
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-muted block mb-3">
-                    Regional Travel Market
+                    {t('settings.language.market')}
                   </label>
                   <div className="space-y-2">
                     {supportedRegions.map((reg) => {
@@ -419,8 +415,8 @@ export default function Settings() {
               <div className="px-6 py-5 border-b border-theme-border bg-page/50 flex items-center gap-2.5">
                 <DollarSign className="w-5 h-5 text-brand-600" />
                 <div>
-                  <h3 className="font-bold text-primary text-base">Display Currency</h3>
-                  <p className="text-xs text-muted">Configure currency symbol and number formatting preferences.</p>
+                  <h3 className="font-bold text-primary text-base">{t('settings.currencyTitle')}</h3>
+                  <p className="text-xs text-muted">{t('settings.currencyDesc')}</p>
                 </div>
               </div>
 
@@ -524,7 +520,7 @@ export default function Settings() {
                               onChange={(e) => savePreference(item.key, e.target.checked)}
                               className="sr-only peer"
                             />
-                            <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600" />
+                            <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-theme-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600" />
                           </div>
                         </label>
                       );
@@ -778,7 +774,7 @@ export default function Settings() {
                       }}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600" />
+                    <div className="w-11 h-6 bg-slate-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-theme-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600" />
                   </div>
                 </label>
 

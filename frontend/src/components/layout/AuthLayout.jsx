@@ -2,29 +2,31 @@ import React, { useState, useEffect } from 'react';
 import { Plane, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import BrandLogo from '../ui/BrandLogo';
+import { useSettings } from '../../context/SettingsContext';
 
 const SLIDES = [
   {
     image: '/images/auth/auth-bg-1.jpg',
     category: 'SMARTTRIP EXPLORE',
-    headline: 'Find your next escape.',
-    supporting: 'Discover destinations that match the way you love to travel.',
+    titleKey: 'auth.slide1Title',
+    descKey: 'auth.slide1Desc',
   },
   {
     image: '/images/auth/auth-bg-2.jpg',
     category: 'SMARTTRIP PLAN',
-    headline: 'Plan less. Travel more.',
-    supporting: 'Build smarter itineraries around your flights, stays and interests.',
+    titleKey: 'auth.slide2Title',
+    descKey: 'auth.slide2Desc',
   },
   {
     image: '/images/auth/auth-bg-3.jpg',
     category: 'SMARTTRIP BOOK',
-    headline: 'Your whole trip, in one place.',
-    supporting: 'Search, compare and manage your travel plans from one simple platform.',
+    titleKey: 'auth.slide3Title',
+    descKey: 'auth.slide3Desc',
   }
 ];
 
 export default function AuthLayout({ children, isModal = false, onClose }) {
+  const { t } = useSettings();
   const [activeIndex, setActiveIndex] = useState(0);
 
   // Auto-rotate every 4 seconds
@@ -57,7 +59,7 @@ export default function AuthLayout({ children, isModal = false, onClose }) {
 
   const cardContent = (
     <section
-      className="relative z-20 flex w-full max-w-[900px] flex-row rounded-[24px] bg-white shadow-[0_22px_70px_rgba(0,0,0,0.18)] overflow-hidden max-h-[92dvh] sm:max-h-[90dvh]"
+      className="relative z-20 flex w-full max-w-[900px] flex-row rounded-[24px] bg-surface text-primary border border-theme-border shadow-[0_22px_70px_rgba(0,0,0,0.22)] overflow-hidden max-h-[92dvh] sm:max-h-[90dvh]"
       style={{
         animation: 'authCardIn 420ms cubic-bezier(.22,1,.36,1) both',
       }}
@@ -87,10 +89,10 @@ export default function AuthLayout({ children, isModal = false, onClose }) {
                 {slide.category}
               </span>
               <h2 className="mb-2 text-[22px] font-black leading-tight tracking-tight">
-                {slide.headline}
+                {t(slide.titleKey)}
               </h2>
               <p className="text-[13px] leading-relaxed text-white/80">
-                {slide.supporting}
+                {t(slide.descKey)}
               </p>
             </div>
           </div>
@@ -124,7 +126,7 @@ export default function AuthLayout({ children, isModal = false, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="absolute top-4 right-4 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="absolute top-4 right-4 z-30 flex h-8 w-8 items-center justify-center rounded-full bg-elevated text-secondary hover:bg-page hover:text-primary transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             <X className="h-4 w-4" />
           </button>
@@ -178,7 +180,7 @@ export default function AuthLayout({ children, isModal = false, onClose }) {
           {cardContent}
         </div>
       ) : (
-        <main className="relative flex h-[100dvh] min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-[#F6F8FB] px-4 py-4 sm:px-6 lg:px-8 box-border">
+        <main className="relative flex h-[100dvh] min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-page px-4 py-4 sm:px-6 lg:px-8 box-border">
           {cardContent}
         </main>
       )}

@@ -15,7 +15,7 @@ export default function HotelImage({
   src,
   alt = 'Hotel property photo',
   className = 'w-full h-full object-cover',
-  containerClassName = 'relative w-full h-full overflow-hidden bg-slate-100 dark:bg-slate-800',
+  containerClassName = 'relative w-full h-full overflow-hidden bg-elevated',
   showProvenance = false,
   isVerified = false,
 }) {
@@ -45,7 +45,7 @@ export default function HotelImage({
       
       {/* Subtle loader shimmer while image loads */}
       {!isLoaded && !hasError && (
-        <div className="absolute inset-0 bg-slate-200 dark:bg-slate-700 animate-pulse" />
+        <div className="absolute inset-0 bg-elevated animate-pulse" />
       )}
 
       {/* Optional subtle provenance badge */}

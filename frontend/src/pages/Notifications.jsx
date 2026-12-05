@@ -124,7 +124,7 @@ export default function Notifications() {
       default:
         return {
           icon: Bell,
-          bg: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700',
+          bg: 'bg-elevated text-secondary border border-theme-border',
         };
     }
   };
@@ -349,7 +349,7 @@ export default function Notifications() {
                   <div className="self-end sm:self-center shrink-0">
                     <button
                       onClick={(e) => handleMarkAsRead(notification.id, e)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 bg-page border border-theme-border hover:border-brand-300 transition-all shadow-2xs"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-secondary hover:text-brand-600 dark:hover:text-brand-400 bg-page border border-theme-border hover:border-brand-300 transition-all shadow-2xs"
                       title="Mark as read"
                     >
                       <Check className="w-3.5 h-3.5 text-brand-600" />

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useSettings } from '../../context/SettingsContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 import TravelSearchCard from './TravelSearchCard';
 import TravelCategoryNav from './TravelCategoryNav';
@@ -26,9 +27,10 @@ const getInitialTab = (location) => {
 
 export default function HeroSection() {
   const { user } = useAuth();
+  const { t } = useSettings();
   const location = useLocation();
   const navigate = useNavigate();
-  const firstName = user?.name?.split(' ')[0] || 'Traveler';
+  const firstName = user?.name?.split(' ')[0] || t('common.traveler');
 
   const [activeTab, setActiveTab] = useState(() => getInitialTab(location));
   const [isSticky, setIsSticky] = useState(false);
@@ -96,7 +98,8 @@ export default function HeroSection() {
           alt="Travel destination"
           className="w-full h-full object-cover object-center"
           onError={(e) => {
-            e.target.src = 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=80';
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = '/images/auth/auth-bg-1.jpg';
           }}
         />
         {/* Gradient overlay — dark at top/bottom, lighter in middle */}
@@ -110,13 +113,13 @@ export default function HeroSection() {
       >
         <div className="max-w-2xl">
           <p className="text-brand-300 text-xs font-semibold uppercase tracking-widest mb-1.5 drop-shadow">
-            Welcome back, {firstName}
+            {t('dashboard.heroTag')} · {firstName}
           </p>
           <h1 className="text-3xl md:text-[40px] font-black text-white leading-tight drop-shadow-xl">
-            Where will you go next?
+            {t('dashboard.welcome')}?
           </h1>
           <p className="mt-2 text-white/90 text-sm md:text-base font-medium drop-shadow max-w-md">
-            Flights, hotels &amp; holiday packages — all in one place.
+            {t('dashboard.subtitle')}
           </p>
         </div>
       </div>
@@ -131,7 +134,7 @@ export default function HeroSection() {
         </div>
         
         {/* Search card */}
-        <div className={`rounded-b-xl overflow-visible shadow-2xl bg-white relative z-10 border-x border-b border-theme-border transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isSearchingTransition ? 'opacity-0' : 'opacity-100'}`}>
+        <div className={`rounded-b-xl overflow-visible shadow-2xl bg-surface relative z-10 border-x border-b border-theme-border transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${isSearchingTransition ? 'opacity-0' : 'opacity-100'}`}>
           <TravelSearchCard activeTab={activeTab} onSearch={handleSearch} />
         </div>
       </div>

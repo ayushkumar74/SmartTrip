@@ -3,6 +3,7 @@ import { MapPin, Calendar, Users, Heart, Plane, Hotel, CheckCircle2, Sparkles, S
 import { useLocation, useNavigate } from 'react-router-dom';
 import { placesService } from '../services/places.service';
 import { tripService } from '../services/trip.service';
+import { useSettings } from '../context/SettingsContext';
 
 const todayIso = () => {
  const d = new Date();
@@ -11,7 +12,7 @@ const todayIso = () => {
 };
 
 export default function PlanTrip() {
- const { t } = {}; // not used — suppress linter
+ const { t } = useSettings();
  const location = useLocation();
  const navigate = useNavigate();
  const editingTrip = location.state?.trip || null;
@@ -195,9 +196,9 @@ export default function PlanTrip() {
         <div className="w-full lg:w-80 bg-surface border-r border-theme-border p-6 lg:p-8 shrink-0 flex flex-col">
           <div className="mb-10">
             <h1 className="text-2xl font-black text-primary tracking-tight flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-accent" /> Trip Planner
+              <Sparkles className="w-6 h-6 text-accent" /> {t('plan.title')}
             </h1>
-            <p className="text-sm font-medium text-secondary mt-2">Design your perfect itinerary.</p>
+            <p className="text-sm font-medium text-secondary mt-2">{t('plan.subtitle')}</p>
           </div>
 
  <div className="flex-1">
@@ -232,8 +233,8 @@ export default function PlanTrip() {
  
             {step === 1 && (
               <div className="animate-in fade-in slide-in-from-right-8 duration-500">
-                <h2 className="text-4xl font-black text-primary mb-4 tracking-tight">Where to?</h2>
-                <p className="text-lg text-secondary font-medium mb-8">Search for a city, region, or let us inspire you.</p>
+                <h2 className="text-4xl font-black text-primary mb-4 tracking-tight">{t('plan.whereTo')}</h2>
+                <p className="text-lg text-secondary font-medium mb-8">{t('plan.whereToSub')}</p>
                 
                 <div className="relative mb-8 shadow-xl shadow-theme-border/50 rounded-2xl">
                   <MapPin className="absolute left-6 top-1/2 -translate-y-1/2 w-6 h-6 text-muted z-10" />
@@ -292,14 +293,14 @@ export default function PlanTrip() {
  <label className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-muted mb-4">
  <Calendar className="w-4 h-4" /> Start Date
  </label>
- <input type="date" aria-label="Start date" min={todayIso()} value={plan.startDate} onChange={(e) => handleStartDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 outline-none" />
+ <input type="date" aria-label="Start date" min={todayIso()} value={plan.startDate} onChange={(e) => handleStartDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-muted outline-none bg-transparent" />
  </div>
  
  <div className="bg-surface p-6 rounded-2xl border-2 border-theme-border shadow-sm">
  <label className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-muted mb-4">
  <Calendar className="w-4 h-4" /> End Date
  </label>
- <input type="date" aria-label="End date" min={plan.startDate || todayIso()} value={plan.endDate} onChange={(e) => handleEndDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 outline-none" />
+ <input type="date" aria-label="End date" min={plan.startDate || todayIso()} value={plan.endDate} onChange={(e) => handleEndDate(e.target.value)} className="w-full text-xl font-black text-primary border-none p-0 focus:ring-0 placeholder:text-muted outline-none bg-transparent" />
  </div>
  </div>
  <div className="grid grid-cols-1 md:grid-cols-1 gap-6 mb-8">
@@ -397,7 +398,7 @@ export default function PlanTrip() {
  <span className="text-[10px] font-black uppercase text-muted leading-none mb-0.5">Day</span>
  <span className="text-lg font-black text-primary leading-none">1</span>
  </div>
- <div className="w-px h-full bg-slate-200 mt-4"></div>
+ <div className="w-px h-full bg-theme-border mt-4"></div>
  </div>
  <div className="pb-4 pt-1 flex-1">
  <h4 className="text-xl font-black text-primary mb-2">Arrival & Check-in</h4>
@@ -457,7 +458,7 @@ export default function PlanTrip() {
  <div className="mt-8 pt-8 border-t border-theme-border flex justify-between items-center">
  {step > 1 ? (
  <button onClick={() => setStep(step - 1)} className="px-6 py-3 font-black text-muted hover:text-primary transition-colors uppercase tracking-widest text-sm">
- Back
+ {t('common.back')}
  </button>
  ) : <div></div>}
  
@@ -465,14 +466,14 @@ export default function PlanTrip() {
   <div className="flex flex-col items-end gap-2">
   {saveError && <p className="text-red-600 text-xs font-bold">{saveError}</p>}
   <button onClick={handleContinue} className="bg-accent hover:bg-accent/90 text-white px-10 py-4 rounded-full font-black shadow-lg shadow-accent/20 transition-all hover:-translate-y-0.5 uppercase tracking-widest text-sm">
-  Continue
+  {t('common.continue')}
   </button>
   </div>
   ) : saved ? (
   <div className="flex flex-col items-end gap-2">
-   <span className="text-green-600 font-black text-sm">✓ Trip saved!</span>
+   <span className="text-green-600 font-black text-sm">✓ {t('plan.tripSaved')}</span>
    <button onClick={() => navigate('/my-trips')} className="bg-accent hover:bg-accent/90 text-white px-8 py-3 rounded-full font-black uppercase tracking-widest text-sm">
-    View in My Trips
+    {t('nav.myTrips')}
    </button>
   </div>
   ) : (
@@ -484,7 +485,7 @@ export default function PlanTrip() {
     className="bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white px-10 py-4 rounded-full font-black shadow-lg shadow-green-200 transition-all hover:-translate-y-0.5 uppercase tracking-widest text-sm flex items-center gap-2"
    >
     {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-    {saving ? 'Saving…' : 'Save Trip'}
+    {saving ? t('plan.savingTrip') : t('plan.saveTrip')}
    </button>
   </div>
   )}

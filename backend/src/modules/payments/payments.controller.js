@@ -9,6 +9,20 @@ const handleErr = (res, err) => {
 export const paymentController = {
 
   /**
+   * GET /api/v1/payments/mode
+   * Reports whether checkout runs in MOCK demo mode or RAZORPAY gateway mode.
+   */
+  async getPaymentMode(req, res) {
+    try {
+      const modeInfo = await paymentService.getPaymentMode();
+      return sendSuccess(res, 200, 'Payment mode retrieved', modeInfo);
+    } catch (err) {
+      console.error('[Get Payment Mode]:', err.message);
+      return handleErr(res, err);
+    }
+  },
+
+  /**
    * POST /api/v1/payments/initiate
    * Body: { bookingId }
    *

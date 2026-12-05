@@ -10,6 +10,7 @@ router.post('/webhook', paymentController.handleWebhook);
 // All other payment routes require user authentication
 router.use(authenticate);
 
+router.get('/mode',          paymentController.getPaymentMode);
 router.post('/initiate',       paymentController.initiatePayment);
 router.post('/verify',         paymentController.verifyPayment);
 router.post('/fail',           paymentController.failPayment);

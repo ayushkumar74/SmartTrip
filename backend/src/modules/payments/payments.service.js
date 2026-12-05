@@ -34,6 +34,15 @@ if (RAZORPAY_AVAILABLE) {
 const DEV_BYPASS_ENABLED = process.env.NODE_ENV === 'development'
   && process.env.PAYMENT_DEV_BYPASS_ENABLED === 'true';
 
+const ALLOWED_DEMO_METHODS = new Set(['UPI', 'CARD', 'NETBANKING', 'WALLET']);
+
+function sanitizeDemoPaymentMeta(verificationData) {
+  const rawMethod = String(verificationData?.demoPaymentMethod || '').trim().toUpperCase();
+  const method = ALLOWED_DEMO_METHODS.has(rawMethod) ? rawMethod : 'DEMO';
+  // Never store card numbers, CVVs, PINs, or real bank credentials — keep only short method tags
+  return { method };
+}
+
 const CURRENCY_MINOR_UNITS = new Map([
   ['BHD', 3], ['JOD', 3], ['KWD', 3], ['OMR', 3], ['TND', 3],
   ['CLP', 0], ['ISK', 0], ['JPY', 0], ['KRW', 0], ['VND', 0],
@@ -81,6 +90,17 @@ const paymentLock = async (tx, bookingId) => {
 
 export const paymentService = {
 
+  async getPaymentMode() {
+    const razorpay = await getRazorpay();
+    if (razorpay) {
+      return { mode: 'RAZORPAY', isDemo: false, devBypassEnabled: false };
+    }
+    if (DEV_BYPASS_ENABLED) {
+      return { mode: 'MOCK', isDemo: true, devBypassEnabled: true };
+    }
+    return { mode: 'UNAVAILABLE', isDemo: false, devBypassEnabled: false };
+  },
+
   // ── Initiate ─────────────────────────────────────────────────────────────────
 
   /**
@@ -127,8 +147,12 @@ export const paymentService = {
         return { mode: 'RAZORPAY', payment: safePayment(payment), razorpayOrderId: order.id, razorpayKeyId: RAZORPAY_KEY_ID, amount: amountMinor, currency };
       }
 
-      const payment = existingPending || await tx.payment.create({ data: { bookingId, amount: booking.totalAmount, currency: booking.currency, status: 'PENDING', paymentProvider: 'RAZORPAY' } });
-      return { mode: 'MOCK', message: 'Development-only mock payment mode is enabled.', payment: safePayment(payment) };
+      const payment = existingPending
+        ? (existingPending.paymentProvider === 'SIMULATED_DEMO'
+            ? existingPending
+            : await tx.payment.update({ where: { id: existingPending.id }, data: { paymentProvider: 'SIMULATED_DEMO' } }))
+        : await tx.payment.create({ data: { bookingId, amount: booking.totalAmount, currency: booking.currency, status: 'PENDING', paymentProvider: 'SIMULATED_DEMO' } });
+      return { mode: 'MOCK', isDemo: true, message: 'Development-only simulated demo payment mode is enabled.', payment: safePayment(payment) };
     }, { maxWait: 10000, timeout: 30000 });
   },
 
@@ -179,7 +203,17 @@ export const paymentService = {
       } else {
         if (!DEV_BYPASS_ENABLED) throw new Error('Payment gateway not configured. Cannot verify payment without Razorpay credentials.');
         if (!verificationData?.devBypass) throw new Error('Mock mode: send { devBypass: true } to confirm payment (development only)');
-        const updated = await tx.payment.updateMany({ where: { id: payment.id, status: 'PENDING' }, data: { status: 'COMPLETED', transactionId: `dev_mock_${Date.now()}` } });
+        const { method } = sanitizeDemoPaymentMeta(verificationData);
+        const updated = await tx.payment.updateMany({
+          where: { id: payment.id, status: 'PENDING' },
+          data: {
+            status: 'COMPLETED',
+            paymentProvider: 'SIMULATED_DEMO',
+            transactionId: `dev_mock_${method.toLowerCase()}_${Date.now()}`,
+            razorpayOrderId: null,
+            razorpayPaymentId: null,
+          },
+        });
         if (updated.count !== 1) return { payment, booking };
       }
 

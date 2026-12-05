@@ -7,6 +7,7 @@ import Button from '../components/ui/Button';
 import { Loader2, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import AirlineLogo from '../components/flights/AirlineLogo';
+import DemoCheckoutModal from '../components/checkout/DemoCheckoutModal';
 
 export default function BookingReview() {
   const { t, formatMoney } = useSettings();
@@ -57,6 +58,7 @@ export default function BookingReview() {
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   /*
    * Prevent duplicate booking/payment requests while
@@ -71,6 +73,7 @@ export default function BookingReview() {
    * retries payment after a failed/cancelled checkout.
    */
   const pendingBookingId = useRef(null);
+  const [hasPendingRetry, setHasPendingRetry] = useState(false);
 
   const isInternational = Boolean(
     flight?.departureCountryCode &&
@@ -130,6 +133,64 @@ export default function BookingReview() {
     return new Date(isoString).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
+  const executeFlightBookingAndPay = async (demoDetails = {}) => {
+    let bookingId = pendingBookingId.current;
+
+    if (!bookingId) {
+      const payload = {
+        flightId: id,
+        fareId: selectedFare?.id || 'saver',
+        passengerData: Array.isArray(passengers) && passengers.length > 0 ? passengers : [passenger],
+        addOns: {
+          seat: addOns.seat || '',
+          extraBaggageKg: Number(addOns.extraBaggageKg || 0),
+          meal: addOns.meal || 'NONE',
+        },
+      };
+
+      const response = await bookingService.createBooking(payload);
+      bookingId = response?.data?.booking?.id;
+      if (!bookingId) {
+        throw new Error('Booking was created but no booking ID was returned.');
+      }
+      pendingBookingId.current = bookingId;
+      setHasPendingRetry(true);
+    }
+
+    await bookingService.payBooking(bookingId, demoDetails);
+
+    const confirmed = await bookingService.getBookingDetails(bookingId);
+    const confirmedBooking = confirmed?.data?.booking;
+    if (!confirmedBooking) {
+      throw new Error('Payment completed but booking confirmation could not be loaded.');
+    }
+    if (confirmedBooking.status && confirmedBooking.status !== 'CONFIRMED') {
+      throw new Error(
+        `Payment was processed but booking status is ${confirmedBooking.status}. Please check My Trips before retrying.`
+      );
+    }
+
+    return {
+      id: confirmedBooking.id,
+      bookingId: confirmedBooking.id,
+      bookingReference: confirmedBooking.bookingReference,
+    };
+  };
+
+  const handleCheckoutComplete = (confirmed) => {
+    setCheckoutOpen(false);
+    pendingBookingId.current = null;
+    setHasPendingRetry(false);
+    try {
+      sessionStorage.removeItem(`smarttrip_flight_draft_${id}`);
+    } catch (e) {
+      console.warn('[BookingReview] Failed to remove draft from sessionStorage', e);
+    }
+    if (confirmed?.bookingId) {
+      navigate(`/my-trips/${confirmed.bookingId}`, { state: { newBooking: true } });
+    }
+  };
+
   const handleConfirmBooking = async () => {
     if (isSubmitting.current) return;
 
@@ -145,139 +206,19 @@ export default function BookingReview() {
     setBookingError('');
 
     try {
-      /*
-       * -------------------------------------------------------
-       * STEP 1 — CREATE BOOKING
-       * -------------------------------------------------------
-       *
-       * Only create a booking if we do not already have a
-       * pending booking from a previous payment attempt.
-       */
-      let bookingId = pendingBookingId.current;
-
-      if (!bookingId) {
-        const payload = {
-          flightId: id,
-          fareId: selectedFare?.id || 'saver',
-
-          /*
-           * Backend expects an array of passengers.
-           */
-          passengerData: Array.isArray(passengers) && passengers.length > 0 ? passengers : [passenger],
-
-          /*
-           * Frontend sends selections only.
-           *
-           * Backend recalculates the authoritative amount.
-           */
-          addOns: {
-            seat: addOns.seat || '',
-            extraBaggageKg: Number(
-              addOns.extraBaggageKg || 0
-            ),
-            meal: addOns.meal || 'NONE',
-          },
-        };
-
-        const response =
-          await bookingService.createBooking(payload);
-
-        bookingId = response?.data?.booking?.id;
-
-        if (!bookingId) {
-          throw new Error(
-            'Booking was created but no booking ID was returned.'
-          );
-        }
-
-        /*
-         * Remember this booking so payment retry uses
-         * the same booking instead of creating another one.
-         */
-        pendingBookingId.current = bookingId;
+      const modeRes = await bookingService.getPaymentMode().catch(() => ({ data: { mode: 'MOCK' } }));
+      if (modeRes?.data?.mode === 'MOCK') {
+        setCheckoutOpen(true);
+        return;
       }
 
-      /*
-       * -------------------------------------------------------
-       * STEP 2 — PAYMENT
-       * -------------------------------------------------------
-       *
-       * bookingService.payBooking() handles:
-       *
-       * MOCK:
-       * initiate → dev verification
-       *
-       * RAZORPAY:
-       * initiate → checkout → verify
-       */
-      await bookingService.payBooking(bookingId);
-
-      /*
-       * -------------------------------------------------------
-       * STEP 3 — FETCH AUTHORITATIVE BOOKING
-       * -------------------------------------------------------
-       *
-       * Do not trust the frontend state after payment.
-       * Fetch the booking again from the backend.
-       */
-      const confirmed =
-        await bookingService.getBookingDetails(
-          bookingId
-        );
-
-      const confirmedBooking =
-        confirmed?.data?.booking;
-
-      if (!confirmedBooking) {
-        throw new Error(
-          'Payment completed but booking confirmation could not be loaded.'
-        );
-      }
-
-      /*
-       * Payment should move the booking to CONFIRMED.
-       */
-      if (
-        confirmedBooking.status &&
-        confirmedBooking.status !== 'CONFIRMED'
-      ) {
-        throw new Error(
-          `Payment was processed but booking status is ${confirmedBooking.status}. Please check My Trips before retrying.`
-        );
-      }
-
-      /*
-       * Payment + booking succeeded.
-       * Clear pending booking reference and booking draft.
-       */
-      pendingBookingId.current = null;
-      try {
-        sessionStorage.removeItem(`smarttrip_flight_draft_${id}`);
-      } catch (e) {
-        console.warn('[BookingReview] Failed to remove draft from sessionStorage', e);
-      }
-
-      /*
-       * Redirect using the backend-confirmed booking ID.
-       */
-      navigate(
-        `/my-trips/${confirmedBooking.id}`,
-        {
-          state: {
-            newBooking: true,
-          },
-        }
-      );
+      const confirmed = await executeFlightBookingAndPay();
+      handleCheckoutComplete(confirmed);
     } catch (err) {
       console.error(
         '[Confirm Flight Booking Error]:',
         err
       );
-
-      /*
-       * Keep the existing pending booking ID so that
-       * retrying payment does not create another booking.
-       */
       setBookingError(
         err.response?.data?.message ||
           err.message ||
@@ -399,7 +340,7 @@ export default function BookingReview() {
           <div className="font-medium text-sm leading-relaxed">
             {bookingError}
 
-            {pendingBookingId.current && (
+            {hasPendingRetry && (
               <p className="mt-1 text-xs text-red-600">
                 Your booking is still saved as pending.
                 You can retry the payment without creating
@@ -666,26 +607,24 @@ export default function BookingReview() {
               <div className="flex flex-col p-3 rounded-lg bg-surface border border-slate-100 dark:border-slate-800">
 
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Seat
+                  {t('booking.review.seat')}
                 </p>
 
                 <p className="font-bold text-primary">
-
                   {addOns.seat
                     ? `${addOns.seat} · ${formatMoney(
                         addOns.seatPrice || 0,
                         flight.currency
                       )}`
-                    : 'None'}
-
+                    : t('common.none')}
                 </p>
 
               </div>
 
-              <div className="flex flex-col p-3 rounded-lg bg-surface border border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col p-3 rounded-lg bg-surface border border-theme-border">
 
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
-                  Meal
+                  {t('booking.review.meal')}
                 </p>
 
                 <p className="font-bold text-primary">
@@ -799,7 +738,7 @@ export default function BookingReview() {
               <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-700">
 
                 <span>
-                  Taxes & Fees
+                  {t('booking.review.taxes')}
                 </span>
 
                 <span className="font-bold text-primary">
@@ -818,7 +757,7 @@ export default function BookingReview() {
               <div className="flex justify-between items-center">
 
                 <span>
-                  Seat
+                  {t('booking.review.seat')}
                 </span>
 
                 <span className="font-bold text-primary">
@@ -828,7 +767,7 @@ export default function BookingReview() {
                         addOns.seatPrice || 0,
                         flight.currency
                       )
-                    : 'None'}
+                    : t('common.none')}
 
                 </span>
 
@@ -839,7 +778,7 @@ export default function BookingReview() {
               <div className="flex justify-between items-center">
 
                 <span>
-                  Extra Baggage
+                  {t('booking.review.extraBaggage')}
                 </span>
 
                 <span className="font-bold text-primary">
@@ -849,7 +788,7 @@ export default function BookingReview() {
                         addOns.baggagePrice || 0,
                         flight.currency
                       )
-                    : 'None'}
+                    : t('common.none')}
 
                 </span>
 
@@ -857,10 +796,10 @@ export default function BookingReview() {
 
               {/* MEAL */}
 
-              <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex justify-between items-center pb-4 border-b border-theme-border">
 
                 <span>
-                  Meal
+                  {t('booking.review.meal')}
                 </span>
 
                 <span className="font-bold text-primary">
@@ -871,7 +810,7 @@ export default function BookingReview() {
                         addOns.mealPrice || 0,
                         flight.currency
                       )
-                    : 'None'}
+                    : t('common.none')}
 
                 </span>
 
@@ -882,7 +821,7 @@ export default function BookingReview() {
               <div className="flex justify-between items-center pt-4 gap-4">
 
                 <span className="font-black text-lg text-primary">
-                  Total Amount
+                  {t('booking.review.totalAmount')}
                 </span>
 
                 <span className="text-2xl font-black text-brand-600 whitespace-nowrap">
@@ -932,20 +871,20 @@ export default function BookingReview() {
               isLoading={bookingLoading}
               disabled={!agreed}
             >
-              {pendingBookingId.current
-                ? (flight?.source === 'Live' ? 'Retry Pre-Production Payment' : 'Retry Demo Booking')
-                : (flight?.source === 'Live' ? 'Confirm Pre-Production Reservation (Test)' : 'Confirm Demo Booking (Simulated)')}
+              {hasPendingRetry
+                ? (flight?.source === 'Live' ? t('booking.review.retryLive') : t('booking.review.retryDemo'))
+                : (flight?.source === 'Live' ? t('booking.review.confirmLive') : t('booking.review.confirmDemo'))}
             </Button>
 
             {/* PRE-PRODUCTION / MODE NOTICE */}
 
-            <div className={`mt-5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest ${flight?.source === 'Live' ? 'text-brand-600 dark:text-brand-400' : 'text-amber-600'}`}>
+            <div className={`mt-5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest ${flight?.source === 'Live' ? 'text-accent' : 'text-amber-600 dark:text-amber-400'}`}>
 
               <CheckCircle className="h-4 w-4" />
 
               {flight?.source === 'Live'
-                ? 'Pre-Production Sandbox • Test Confirmation (No Live Ticket Issued)'
-                : 'Simulated Demo Sandbox • No Payment Charged'}
+                ? t('booking.review.liveNotice')
+                : t('booking.review.demoNotice')}
 
             </div>
 
@@ -954,6 +893,21 @@ export default function BookingReview() {
         </div>
 
       </div>
+
+      <DemoCheckoutModal
+        isOpen={checkoutOpen}
+        amount={displayedTotal}
+        currency={flight.currency || 'INR'}
+        bookingType="FLIGHT"
+        summaryTitle={`${flight.departureAirport} → ${flight.arrivalAirport}`}
+        summarySubtitle={`${flight.airline} ${flight.flightNumber} · ${passengerCount} Passenger${passengerCount > 1 ? 's' : ''}`}
+        onConfirmPayment={(paymentMeta) => executeFlightBookingAndPay(paymentMeta)}
+        onComplete={handleCheckoutComplete}
+        onCancel={() => {
+          setCheckoutOpen(false);
+          setBookingError(t('booking.review.cancelledMsg'));
+        }}
+      />
 
     </div>
   );

@@ -27,9 +27,11 @@ async function main() {
   try {
     const owner = await createUser(emails[0], `Security A ${runId}`);
     const other = await createUser(emails[1], `Security B ${runId}`);
-    const flight = await prisma.flightOffer.findFirst({ where: { active: true }, select: { id: true } });
+    const flight = await prisma.flightOffer.findFirst({ where: { active: true, priceINR: { gte: 1000 } }, select: { id: true } });
     assert(flight, 'seeded flight missing');
-    const created = await request('/bookings', { method: 'POST', body: JSON.stringify({ flightId: `db_${flight.id}`, passengerData: [{ firstName: 'Security', lastName: 'Tester', dateOfBirth: '1990-01-01', gender: 'OTHER', nationality: 'Indian' }] }) }, owner.cookie);
+    const missingFare = await request('/bookings', { method: 'POST', body: JSON.stringify({ flightId: `db_${flight.id}`, passengerData: [{ firstName: 'Security', lastName: 'Tester', dateOfBirth: '1990-01-01', gender: 'OTHER', nationality: 'Indian' }] }) }, owner.cookie);
+    assert(missingFare.response.status === 400, `booking without fareId returned ${missingFare.response.status}`);
+    const created = await request('/bookings', { method: 'POST', body: JSON.stringify({ flightId: `db_${flight.id}`, fareId: 'saver', passengerData: [{ firstName: 'Security', lastName: 'Tester', dateOfBirth: '1990-01-01', gender: 'OTHER', nationality: 'Indian' }] }) }, owner.cookie);
     assert(created.response.status === 201, `owner booking creation failed: ${JSON.stringify(created.body)}`);
     bookingId = created.body.data.booking.id;
     let result = await request(`/bookings/${bookingId}`, {}, other.cookie);

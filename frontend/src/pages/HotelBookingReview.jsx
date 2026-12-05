@@ -7,6 +7,7 @@ import { Loader2, AlertTriangle, CheckCircle, MapPin, Star, Check, ShieldCheck }
 import { useSettings } from '../context/SettingsContext';
 import { useAuth } from '../context/AuthContext';
 import HotelImage from '../components/hotels/HotelImage';
+import DemoCheckoutModal from '../components/checkout/DemoCheckoutModal';
 
 const isDateOnly = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return false;
@@ -37,6 +38,7 @@ export default function HotelBookingReview() {
   const [checkOut, setCheckOut] = useState(state?.checkOut || '');
   const [bookingError, setBookingError] = useState('');
   const [agreed, setAgreed] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const isSubmitting = useRef(false);
   const pendingBookingId = useRef(null);
 
@@ -71,36 +73,63 @@ export default function HotelBookingReview() {
       const guestData = state.guestData;
       if (!Array.isArray(guestData) || guestData.length === 0) {
         setBookingError('Complete guest details before reviewing the booking.');
-        isSubmitting.current = false;
-        setBookingLoading(false);
         return;
       }
 
-      const payload = {
-        hotelId:   hotel.id,
-        roomId:    state.roomId || hotel.rooms?.[0]?.id,
-        checkIn,
-        checkOut,
-        guestData,
-      };
-
-      let bookingId = pendingBookingId.current;
-      if (!bookingId) {
-        const response = await bookingService.createHotelBooking(payload);
-        bookingId = response.data.booking.id;
-        pendingBookingId.current = bookingId;
+      const modeRes = await bookingService.getPaymentMode().catch(() => ({ data: { mode: 'MOCK' } }));
+      if (modeRes?.data?.mode === 'MOCK') {
+        setCheckoutOpen(true);
+        return;
       }
 
-      await bookingService.payBooking(bookingId);
-      const confirmed = await bookingService.getBookingDetails(bookingId);
+      const confirmed = await executeHotelBookingAndPay();
       try { sessionStorage.removeItem('smarttrip_hotel_draft'); } catch {}
-      // Redirect to the backend-fetched booking confirmation
-      navigate(`/my-trips/${confirmed.data.booking.id}`, { state: { newBooking: true } });
+      navigate(`/my-trips/${confirmed.id}`, { state: { newBooking: true } });
     } catch (err) {
-      setBookingError(err.response?.data?.message || 'Failed to create booking. Please try again.');
-      isSubmitting.current = false;
+      setBookingError(err.response?.data?.message || err.message || 'Failed to create booking. Please try again.');
     } finally {
+      isSubmitting.current = false;
       setBookingLoading(false);
+    }
+  };
+
+  const executeHotelBookingAndPay = async (demoDetails = {}) => {
+    const hotel = state.hotel;
+    const guestData = state.guestData;
+    const payload = {
+      hotelId: hotel.id,
+      roomId: state.roomId || hotel.rooms?.[0]?.id,
+      checkIn,
+      checkOut,
+      guestData,
+    };
+
+    let bookingId = pendingBookingId.current;
+    if (!bookingId) {
+      const response = await bookingService.createHotelBooking(payload);
+      bookingId = response.data.booking.id;
+      pendingBookingId.current = bookingId;
+    }
+
+    await bookingService.payBooking(bookingId, demoDetails);
+    const confirmed = await bookingService.getBookingDetails(bookingId);
+    const confirmedBooking = confirmed.data.booking;
+    if (confirmedBooking.status && confirmedBooking.status !== 'CONFIRMED') {
+      throw new Error(`Payment processed but booking status is ${confirmedBooking.status}. Check My Trips before retrying.`);
+    }
+    return {
+      id: confirmedBooking.id,
+      bookingId: confirmedBooking.id,
+      bookingReference: confirmedBooking.bookingReference,
+    };
+  };
+
+  const handleCheckoutComplete = (confirmed) => {
+    setCheckoutOpen(false);
+    pendingBookingId.current = null;
+    try { sessionStorage.removeItem('smarttrip_hotel_draft'); } catch {}
+    if (confirmed?.bookingId) {
+      navigate(`/my-trips/${confirmed.bookingId}`, { state: { newBooking: true } });
     }
   };
 
@@ -122,8 +151,8 @@ export default function HotelBookingReview() {
     <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
       <div className="mb-6 flex justify-between items-end">
         <div>
-          <h1 className="text-2xl font-bold font-heading text-primary">Review Hotel Booking</h1>
-          <p className="text-muted text-sm mt-1">Please review your stay details and guest information before confirming.</p>
+          <h1 className="text-2xl font-bold font-heading text-primary">{t('hotels.reviewBooking')}</h1>
+          <p className="text-muted text-sm mt-1">{t('hotels.reviewSubtitle')}</p>
         </div>
       </div>
 
@@ -144,14 +173,14 @@ export default function HotelBookingReview() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 space-y-6">
           <Card className="shadow-sm border-theme-border">
-            <CardHeader title="Hotel Summary" className="mb-4 pb-4 border-b border-theme-border" />
+            <CardHeader title={t('hotels.hotelSummary')} className="mb-4 pb-4 border-b border-theme-border" />
             <div className="flex flex-col sm:flex-row gap-6 items-start">
               <div className="w-full sm:w-48 h-32 shrink-0">
                 <HotelImage 
                   src={hotel.images?.[0] || hotel.imageUrl} 
                   alt={hotel.name} 
                   isVerified={hotel.isImageVerified}
-                  className="w-full h-full object-cover rounded-lg shadow-sm border border-slate-100 dark:border-slate-800" 
+                  className="w-full h-full object-cover rounded-lg shadow-sm border border-theme-border"
                 />
               </div>
               <div className="flex-1 w-full">
@@ -162,11 +191,11 @@ export default function HotelBookingReview() {
                 </div>
                 <h3 className="text-xl font-black text-primary mb-1">{hotel.name}</h3>
                 <div className="flex items-center text-sm font-medium text-secondary mb-4">
-                  <MapPin className="w-4 h-4 mr-1 shrink-0 text-slate-400" />
+                  <MapPin className="w-4 h-4 mr-1 shrink-0 text-muted" />
                   {hotel.address || hotel.location}
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 bg-surface rounded-lg border border-slate-100 dark:border-slate-800">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 bg-surface rounded-lg border border-theme-border">
                   <div>
                     <p className="text-[10px] font-bold text-muted uppercase tracking-widest mb-1">Check-in</p>
                     <input type="date" min={new Date().toISOString().slice(0, 10)} value={checkIn} onChange={(e) => { const value = e.target.value; setCheckIn(value); if (checkOut && (!isDateOnly(value) || value >= checkOut)) setCheckOut(''); setBookingError(''); }} className="font-bold text-primary bg-transparent border-none p-0 w-full focus:ring-0 text-sm" />
@@ -189,7 +218,7 @@ export default function HotelBookingReview() {
           </Card>
 
           <Card className="shadow-sm border-theme-border">
-            <CardHeader title="Room Details" className="mb-4 pb-4 border-b border-theme-border" />
+            <CardHeader title={t('hotels.roomDetails')} className="mb-4 pb-4 border-b border-theme-border" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-4 text-sm">
               <div className="md:col-span-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">Room Type</p>
@@ -227,7 +256,7 @@ export default function HotelBookingReview() {
           </Card>
 
           <Card className="shadow-sm border-theme-border">
-            <CardHeader title="Guest Details" className="mb-4 pb-4 border-b border-theme-border" />
+            <CardHeader title={t('hotels.guestDetails')} className="mb-4 pb-4 border-b border-theme-border" />
             <div className="grid grid-cols-2 md:grid-cols-3 gap-y-5 gap-x-4 text-sm">
               <div className="col-span-2 md:col-span-1">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">Primary Guest</p>
@@ -247,10 +276,10 @@ export default function HotelBookingReview() {
               )}
               <div className="col-span-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">Contact</p>
-                <p className="font-bold text-primary">{primaryGuest?.email || 'N/A'} <span className="text-slate-300 mx-1">|</span> {primaryGuest?.mobile || 'N/A'}</p>
+                <p className="font-bold text-primary">{primaryGuest?.email || 'N/A'} <span className="text-muted mx-1">|</span> {primaryGuest?.mobile || 'N/A'}</p>
               </div>
               {primaryGuest?.specialRequest && (
-                <div className="col-span-2 md:col-span-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <div className="col-span-2 md:col-span-3 pt-3 border-t border-theme-border">
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">Special Request</p>
                   <p className="font-medium text-primary italic">"{primaryGuest.specialRequest}"</p>
                 </div>
@@ -261,14 +290,14 @@ export default function HotelBookingReview() {
 
         <div className="lg:col-span-1">
           <Card className="shadow-sm border-theme-border sticky top-6">
-            <h3 className="font-black text-xl text-primary mb-5">Price Summary</h3>
+            <h3 className="font-black text-xl text-primary mb-5">{t('hotels.priceSummary')}</h3>
             
             <div className="space-y-3 text-sm font-medium text-secondary mb-6">
               <div className="flex justify-between items-center">
                 <span>Room Subtotal ({nights} night{nights === 1 ? '' : 's'})</span>
                 <span className="font-bold text-primary">{validStay && hasRoomPrice ? formatMoney(roomPrice * nights, roomCurrency) : 'Unavailable'}</span>
               </div>
-              <div className="flex justify-between items-center pb-4 border-b border-slate-200 dark:border-slate-700">
+              <div className="flex justify-between items-center pb-4 border-b border-theme-border">
                 <div>
                   <span>Platform & Service Fee</span>
                   <span className="text-[11px] text-muted block font-normal">Fixed fee per booking</span>
@@ -277,14 +306,14 @@ export default function HotelBookingReview() {
               </div>
               
               {room?.discount && (
-                <div className="flex justify-between items-center text-emerald-600 pb-4 border-b border-slate-200 dark:border-slate-700">
+                <div className="flex justify-between items-center text-emerald-600 pb-4 border-b border-theme-border">
                   <span>Discount applied</span>
                   <span className="font-bold">-{formatMoney(room.discount, roomCurrency)}</span>
                 </div>
               )}
               
               <div className="flex justify-between items-center pt-2">
-                <span className="font-black text-lg text-primary">Total Amount</span>
+                <span className="font-black text-lg text-primary">{t('booking.review.totalAmount')}</span>
                 <span className="text-2xl font-black text-brand-600">
                   {validStay && hasRoomPrice ? formatMoney((roomPrice * nights) + 45 - (room?.discount || 0), roomCurrency) : 'Unavailable'}
                 </span>
@@ -295,12 +324,12 @@ export default function HotelBookingReview() {
               <input 
                 type="checkbox" 
                 id="terms" 
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                className="mt-0.5 h-4 w-4 rounded border-theme-border text-brand-600 focus:ring-brand-500"
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
               />
               <label htmlFor="terms" className="text-xs font-medium text-brand-800 dark:text-brand-300 leading-relaxed cursor-pointer">
-                I agree to the hotel rules, cancellation policy, and Terms of Service. I understand this booking requires confirmation.
+                {t('hotels.termsAgree')}
               </label>
             </div>
             
@@ -312,15 +341,30 @@ export default function HotelBookingReview() {
               isLoading={bookingLoading}
               disabled={!agreed || !validStay || !hasRoomPrice}
             >
-              Confirm Booking
+              {t('hotels.confirmBooking')}
             </Button>
             
-            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wider text-slate-500">
-              <ShieldCheck className="h-4 w-4 text-slate-400" /> Demo Booking · Simulated Payment
+            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wider text-muted">
+              <ShieldCheck className="h-4 w-4 text-muted" /> Demo Booking · Simulated Payment
             </div>
           </Card>
         </div>
       </div>
+
+      <DemoCheckoutModal
+        isOpen={checkoutOpen}
+        amount={(roomPrice * nights) + 45 - (room?.discount || 0)}
+        currency={roomCurrency}
+        bookingType="HOTEL"
+        summaryTitle={hotel.name}
+        summarySubtitle={`${room?.name || 'Room'} · ${nights} night${nights === 1 ? '' : 's'}`}
+        onConfirmPayment={(paymentMeta) => executeHotelBookingAndPay(paymentMeta)}
+        onComplete={handleCheckoutComplete}
+        onCancel={() => {
+          setCheckoutOpen(false);
+          setBookingError('Payment checkout cancelled. No booking was created.');
+        }}
+      />
     </div>
   );
 }

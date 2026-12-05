@@ -9,7 +9,7 @@ export default function DashboardLayout({ children }) {
   const isFullWidthPage = isDashboard || location.pathname.startsWith('/flights') || location.pathname.startsWith('/hotels') || location.pathname.startsWith('/packages');
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#f7f8fa] font-sans w-full max-w-full overflow-x-clip">
+    <div className="flex flex-col min-h-screen bg-page text-primary font-sans w-full max-w-full overflow-x-clip transition-colors duration-200">
       {/* Sticky navbar — z-index 100 keeps it above ALL page content */}
       <TopHeader onMenuClick={() => {}} isDashboard={isDashboard} />
 

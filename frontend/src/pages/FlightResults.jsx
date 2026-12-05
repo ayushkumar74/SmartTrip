@@ -207,8 +207,8 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
                     : isPast
                       ? 'border-transparent opacity-30 cursor-not-allowed bg-transparent'
                       : price === null
-                        ? 'border-theme-border/70 hover:border-brand-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 bg-page'
-                        : 'border-theme-border hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:shadow-xs bg-page'
+                        ? 'border-theme-border/70 hover:border-brand-300 hover:bg-elevated bg-page'
+                        : 'border-theme-border hover:border-brand-400 hover:bg-elevated hover:shadow-xs bg-page'
                 }`}
               >
                 {/* Date & Weekday */}
@@ -275,7 +275,7 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
 
 // Subcomponent: View Fares Modal
 function ViewFaresModal({ flight, onClose, onBook }) {
-  const { formatMoney } = useSettings();
+  const { t, formatMoney } = useSettings();
   
   // Stagger animation state
   const [visible, setVisible] = useState(false);
@@ -296,10 +296,10 @@ function ViewFaresModal({ flight, onClose, onBook }) {
       <div className={`w-full ${modalWidthClass} bg-surface/95 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-t-2xl sm:rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden flex flex-col max-h-[90vh] transition-all duration-300 transform ${visible ? 'translate-y-0 scale-100' : 'translate-y-12 sm:translate-y-8 scale-95'}`}>
         
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-theme-border flex justify-between items-center bg-white/50 dark:bg-slate-900/50">
+        <div className="p-4 sm:p-6 border-b border-theme-border flex justify-between items-center bg-surface/80">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-xl font-black text-primary">Select a Fare</h2>
+              <h2 className="text-xl font-black text-primary">{t('flights.selectFare')}</h2>
               {flight.source === 'Live' ? (
                 <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -335,7 +335,7 @@ function ViewFaresModal({ flight, onClose, onBook }) {
           <div className={`grid gap-4 ${gridClass}`}>
             {fareOptions.map((fare) => (
               <div key={fare.id} className="border border-theme-border hover:border-brand-500 hover:shadow-lg rounded-xl flex flex-col transition-all cursor-pointer group bg-page" onClick={() => onBook(flight, fare)}>
-                <div className="p-5 border-b border-theme-border bg-slate-50 dark:bg-slate-900/30 rounded-t-xl">
+                <div className="p-5 border-b border-theme-border bg-elevated rounded-t-xl">
                   <div className="text-lg font-black text-primary mb-1 uppercase tracking-wider">{fare.name}</div>
                   <div className="text-2xl font-black text-brand-600 dark:text-brand-400">{formatMoney(fare.price, flight.currency)}</div>
                 </div>
@@ -395,7 +395,7 @@ function ViewFaresModal({ flight, onClose, onBook }) {
 }
 
 export default function FlightResults() {
-  const { formatMoney } = useSettings();
+  const { t, formatMoney } = useSettings();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -491,7 +491,51 @@ export default function FlightResults() {
   const [searchError, setSearchError] = useState('');
   const [retryCount, setRetryCount] = useState(0);
 
+  const [nonStopOnly, setNonStopOnly] = useState(false);
+  const [morningOnly, setMorningOnly] = useState(false);
+  const [refundableOnly, setRefundableOnly] = useState(false);
+  const [sortByOption, setSortByOption] = useState('cheapest');
+
   const [selectedFlightForFares, setSelectedFlightForFares] = useState(null);
+
+  const parseDurationMinutes = (durationStr) => {
+    if (!durationStr) return 0;
+    const hMatch = String(durationStr).match(/(\d+)\s*h/i);
+    const mMatch = String(durationStr).match(/(\d+)\s*m/i);
+    return (hMatch ? parseInt(hMatch[1], 10) * 60 : 0) + (mMatch ? parseInt(mMatch[1], 10) : 0);
+  };
+
+  const getDepartureHour = (isoString) => {
+    const m = String(isoString || '').match(/T(\d{2}):/);
+    if (m) return parseInt(m[1], 10);
+    const d = new Date(isoString);
+    return Number.isNaN(d.getTime()) ? 12 : d.getHours();
+  };
+
+  const displayedFlights = useMemo(() => {
+    const filtered = flights.filter((f) => {
+      if (nonStopOnly && Number(f.stops) !== 0) return false;
+      if (morningOnly) {
+        const hr = getDepartureHour(f.departureTime);
+        if (hr < 5 || hr >= 12) return false;
+      }
+      if (refundableOnly) {
+        const hasRefundableOption = f.isRefundable === true || (Array.isArray(f.fareOptions) && f.fareOptions.some((opt) => /free|₹\d/i.test(opt.cancellationFee || '') && !/non-refundable/i.test(opt.cancellationFee || '')));
+        if (!hasRefundableOption) return false;
+      }
+      return true;
+    });
+
+    const sorted = [...filtered];
+    if (sortByOption === 'fastest') {
+      sorted.sort((a, b) => parseDurationMinutes(a.duration) - parseDurationMinutes(b.duration));
+    } else if (sortByOption === 'departure') {
+      sorted.sort((a, b) => new Date(a.departureTime).getTime() - new Date(b.departureTime).getTime());
+    } else {
+      sorted.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    }
+    return sorted;
+  }, [flights, nonStopOnly, morningOnly, refundableOnly, sortByOption]);
 
   const lowestPriceForActiveDate = useMemo(() => {
     if (!flights || flights.length === 0) return null;
@@ -797,22 +841,31 @@ export default function FlightResults() {
           {/* Filters */}
           <div className="hidden lg:block w-64 flex-shrink-0">
             <div className="bg-surface rounded-xl shadow-sm border border-theme-border overflow-hidden">
-              <div className="p-4 border-b border-theme-border bg-slate-50 dark:bg-slate-900/50">
+              <div className="p-4 border-b border-theme-border bg-elevated">
                 <h3 className="font-black text-primary uppercase tracking-widest text-xs">Popular Filters</h3>
               </div>
               <div className="p-4 space-y-4">
                 <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" aria-label="Non Stop flights filter" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
+                  <input type="checkbox" aria-label="Non Stop flights filter" checked={nonStopOnly} onChange={(e) => setNonStopOnly(e.target.checked)} className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
                   <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Non Stop</span>
                 </label>
                 <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" aria-label="Morning Departures filter" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
-                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Morning Departures</span>
+                  <input type="checkbox" aria-label="Morning Departures filter" checked={morningOnly} onChange={(e) => setMorningOnly(e.target.checked)} className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
+                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Morning Departures (5am–12pm)</span>
                 </label>
                 <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" aria-label="Refundable Fares filter" className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
+                  <input type="checkbox" aria-label="Refundable Fares filter" checked={refundableOnly} onChange={(e) => setRefundableOnly(e.target.checked)} className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
                   <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Refundable Fares</span>
                 </label>
+                {(nonStopOnly || morningOnly || refundableOnly) && (
+                  <button
+                    type="button"
+                    onClick={() => { setNonStopOnly(false); setMorningOnly(false); setRefundableOnly(false); }}
+                    className="text-xs font-bold text-brand-600 hover:underline pt-1"
+                  >
+                    Clear filters
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -821,11 +874,12 @@ export default function FlightResults() {
           <div className="flex-1">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-xl font-black text-primary">
-                {urlFrom && urlTo ? `Flights from ${urlFrom} to ${urlTo}` : 'Search for Flights'}
+                {urlFrom && urlTo ? t('flights.routeHeading', { from: urlFrom, to: urlTo }) : t('flights.searchHeading')}
               </h2>
-              <select aria-label="Sort flights by" className="text-xs font-bold uppercase tracking-widest bg-surface border border-theme-border rounded-lg px-3 py-2 cursor-pointer text-primary focus:ring-1 focus:ring-brand-500 outline-none">
-                <option>Cheapest First</option>
-                <option>Fastest First</option>
+              <select aria-label="Sort flights by" value={sortByOption} onChange={(e) => setSortByOption(e.target.value)} className="text-xs font-bold uppercase tracking-widest bg-surface border border-theme-border rounded-lg px-3 py-2 cursor-pointer text-primary focus:ring-1 focus:ring-brand-500 outline-none">
+                <option value="cheapest">{t('flights.sortCheapest')}</option>
+                <option value="fastest">{t('flights.sortFastest')}</option>
+                <option value="departure">{t('flights.sortDeparture')}</option>
               </select>
             </div>
 
@@ -833,33 +887,42 @@ export default function FlightResults() {
               <div className="flex flex-col items-center justify-center gap-4 py-20 px-5 bg-surface rounded-2xl shadow-sm border border-theme-border">
                 <div className="flex items-center gap-3 text-brand-500"><Plane className="w-8 h-8 motion-safe:animate-bounce" /></div>
                 <div className="text-center">
-                  <p className="font-black text-lg text-primary">Searching flights...</p>
-                  <p className="text-sm font-semibold text-secondary mt-1">Comparing prices across airlines</p>
+                  <p className="font-black text-lg text-primary">{t('flights.searchingTitle')}</p>
+                  <p className="text-sm font-semibold text-secondary mt-1">{t('flights.searchingSub')}</p>
                 </div>
                 <div className="w-full max-w-xs h-1.5 overflow-hidden rounded-full bg-elevated mt-2"><div className="h-full w-1/2 rounded-full bg-brand-500 motion-safe:animate-pulse" /></div>
               </div>
             ) : searchError ? (
               <div className="bg-surface rounded-2xl border border-red-200 dark:border-red-900/50 py-16 px-6 text-center shadow-sm">
                 <Plane className="w-12 h-12 text-red-500 mx-auto mb-4" />
-                <h3 className="text-xl font-black text-primary mb-2">Flight search unavailable</h3>
+                <h3 className="text-xl font-black text-primary mb-2">{t('flights.unavailableTitle')}</h3>
                 <p className="text-secondary font-semibold mb-6 max-w-lg mx-auto">{searchError}</p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Button onClick={() => setRetryCount((count) => count + 1)} className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
-                    Retry search
+                    {t('flights.retrySearch')}
                   </Button>
                   <Button onClick={() => executeSearch(addDaysIso(urlDate || todayIso(), 1))} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
                     Search Tomorrow ({formatDateParts(addDaysIso(urlDate || todayIso(), 1)).dayMonth})
                   </Button>
                   {urlSource !== 'demo' && (
                     <Button onClick={() => executeSearch(urlDate, 'demo')} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full text-amber-600 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30">
-                      Explore Demo Inventory
+                      {t('flights.exploreDemo')}
                     </Button>
                   )}
                 </div>
               </div>
-            ) : flights && flights.length > 0 ? (
+            ) : flights && flights.length > 0 && displayedFlights.length === 0 ? (
+              <div className="bg-surface rounded-2xl border border-theme-border py-16 px-6 text-center shadow-sm">
+                <Plane className="w-10 h-10 text-muted mx-auto mb-3" />
+                <h3 className="text-lg font-black text-primary mb-2">No flights match your active filters</h3>
+                <p className="text-secondary text-sm mb-5">{flights.length} flight{flights.length === 1 ? '' : 's'} available on this date before filtering.</p>
+                <Button onClick={() => { setNonStopOnly(false); setMorningOnly(false); setRefundableOnly(false); }} variant="outline" className="font-black uppercase tracking-widest text-xs px-6 py-2.5 rounded-full">
+                  Clear Filters
+                </Button>
+              </div>
+            ) : displayedFlights && displayedFlights.length > 0 ? (
               <div className="space-y-4">
-                {flights.length > 0 && flights.every(f => f.source !== 'Live') && (
+                {displayedFlights.length > 0 && displayedFlights.every(f => f.source !== 'Live') && (
                   <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-3 shadow-sm mb-4">
                     <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
                     <div>
@@ -872,7 +935,7 @@ export default function FlightResults() {
                     </div>
                   </div>
                 )}
-                {flights.map((flight, index) => (
+                {displayedFlights.map((flight, index) => (
                   <div key={flight.id} className="min-w-0 bg-surface rounded-2xl shadow-sm border border-theme-border hover:border-brand-500/50 hover:shadow-lg transition-all duration-300 flex flex-col md:flex-row p-5 relative group animate-fade-in" style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}>
                     
                     {/* Airline Identity */}

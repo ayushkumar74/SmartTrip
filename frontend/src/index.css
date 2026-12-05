@@ -65,26 +65,27 @@
   :root {
     color-scheme: light;
 
-    --st-page:     #f7f8fa;   /* off-white */
+    --st-page:     #f7f8fa;
     --st-surface:  #ffffff;
-    --st-elevated: #f0f2f5;
-    --st-input:    #f7f8fa;
+    --st-elevated: #f1f5f9;
+    --st-input:    #ffffff;
 
-    --st-text-primary:   #111827;  /* gray-900 */
-    --st-text-secondary: #4b5563;  /* gray-600 */
-    --st-text-muted:     #9ca3af;  /* gray-400 */
+    --st-text-primary:   #0f172a;
+    --st-text-secondary: #475569;
+    --st-text-muted:     #64748b;
 
-    --st-border:        #e5e7eb;   /* gray-200 */
-    --st-border-strong: #d1d5db;   /* gray-300 */
+    --st-border:        #e2e8f0;
+    --st-border-strong: #cbd5e1;
 
-    --st-accent:       #2563eb;    /* blue-600 */
-    --st-accent-hover: #1d4ed8;    /* blue-700 */
+    --st-accent:       #2563eb;
+    --st-accent-hover: #1d4ed8;
+    --st-focus-ring:   rgba(37, 99, 235, 0.25);
 
     --st-success: #16a34a;
     --st-warning: #d97706;
     --st-danger:  #dc2626;
 
-    --color-overlay: rgba(0, 0, 0, 0.5);
+    --color-overlay: rgba(15, 23, 42, 0.55);
 
     /* Z-index layer system */
     --z-base:       1;
@@ -99,26 +100,27 @@
   .dark {
     color-scheme: dark;
 
-    --st-page:     #121212;
-    --st-surface:  #1e1e1e;
-    --st-elevated: #2d2d2d;
-    --st-input:    #1e1e1e;
+    --st-page:     #0b1120;
+    --st-surface:  #111827;
+    --st-elevated: #1e293b;
+    --st-input:    #0f172a;
 
-    --st-text-primary:   #f5f5f5;
-    --st-text-secondary: #a3a3a3;
-    --st-text-muted:     #737373;
+    --st-text-primary:   #f8fafc;
+    --st-text-secondary: #cbd5e1;
+    --st-text-muted:     #94a3b8;
 
-    --st-border:        #333333;
-    --st-border-strong: #404040;
+    --st-border:        #1f2937;
+    --st-border-strong: #334155;
 
     --st-accent:       #3b82f6;
     --st-accent-hover: #60a5fa;
+    --st-focus-ring:   rgba(59, 130, 246, 0.35);
 
     --st-success: #4ade80;
     --st-warning: #fbbf24;
     --st-danger:  #f87171;
 
-    --color-overlay: rgba(0, 0, 0, 0.75);
+    --color-overlay: rgba(2, 6, 23, 0.78);
   }
 
   /* ─── Base reset ─────────────────────────────────────────────────────────── */
@@ -183,10 +185,10 @@
 
   /* Glass effects */
   .glass {
-    @apply bg-white/80 backdrop-blur-md border border-white/30 shadow-lg;
+    @apply bg-surface/85 backdrop-blur-md border border-theme-border shadow-lg;
   }
   .glass-dark {
-    @apply bg-gray-900/80 backdrop-blur-md border border-gray-700/50 shadow-xl;
+    @apply bg-slate-900/85 backdrop-blur-md border border-slate-700/50 shadow-xl;
   }
 
   /* Card styles */
@@ -194,7 +196,7 @@
     @apply bg-surface border border-theme-border rounded-xl shadow-sm;
   }
   .card-hover {
-    @apply hover:shadow-md hover:border-gray-300 transition-all duration-200;
+    @apply hover:shadow-md hover:border-strong transition-all duration-200;
   }
 
   /* Text truncation helpers */
@@ -204,18 +206,18 @@
 
   /* Travel-specific badge */
   .badge-status-confirmed {
-    @apply bg-green-50 text-green-700 border border-green-200 text-xs font-semibold px-2 py-0.5 rounded-full;
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60 text-xs font-semibold px-2 py-0.5 rounded-full;
   }
   .badge-status-pending {
-    @apply bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold px-2 py-0.5 rounded-full;
+    @apply bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60 text-xs font-semibold px-2 py-0.5 rounded-full;
   }
   .badge-status-cancelled {
-    @apply bg-red-50 text-red-700 border border-red-200 text-xs font-semibold px-2 py-0.5 rounded-full;
+    @apply bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60 text-xs font-semibold px-2 py-0.5 rounded-full;
   }
 
   /* Image fallback */
   .img-placeholder {
-    @apply bg-gray-100 flex items-center justify-center text-gray-400;
+    @apply bg-elevated flex items-center justify-center text-muted;
   }
 
   /* Section container */
@@ -233,8 +235,8 @@
 @layer components {
   /* Search input style */
   .search-input {
-    @apply w-full bg-white border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-900 
-           placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 
+    @apply w-full bg-input border border-theme-border rounded-lg px-4 py-2.5 text-sm text-primary
+           placeholder:text-muted focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20
            transition-all duration-150;
   }
 
@@ -248,8 +250,8 @@
 
   /* Secondary/ghost button */
   .btn-ghost {
-    @apply text-gray-600 font-medium rounded-lg px-4 py-2 
-           hover:bg-gray-100 active:bg-gray-200 
+    @apply text-secondary font-medium rounded-lg px-4 py-2
+           hover:bg-elevated active:bg-elevated/80
            transition-colors duration-150;
   }
 }

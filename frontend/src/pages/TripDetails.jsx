@@ -4,13 +4,14 @@ import { bookingService } from '../services/booking.service';
 import { Card, CardHeader } from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
-import { Loader2, ArrowLeft, Plane, Hotel, Users, Receipt, Star, Check, MapPin } from 'lucide-react';
+import { Loader2, ArrowLeft, Plane, Users, Receipt, Star, Check, MapPin } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import AirlineLogo from '../components/flights/AirlineLogo';
 import HotelImage from '../components/hotels/HotelImage';
+import BrandLogo from '../components/ui/BrandLogo';
 
 export default function TripDetails() {
- const { formatMoney } = useSettings();
+ const { formatMoney, t } = useSettings();
  const { id } = useParams();
  const navigate = useNavigate();
 
@@ -94,17 +95,21 @@ export default function TripDetails() {
     <div className="booking-document max-w-4xl mx-auto py-8 px-4 sm:px-6 print:py-0 print:px-0">
       <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 print:mb-4">
         <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/my-trips')} className="print:hidden p-2 text-gray-400 hover:text-primary dark:text-slate-400 dark:hover:text-white bg-surface hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full transition-colors">
+          <button onClick={() => navigate('/my-trips')} className="print:hidden p-2 text-muted hover:text-primary bg-surface hover:bg-elevated border border-theme-border rounded-full transition-colors">
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-2xl font-black font-heading text-primary uppercase tracking-tight">{flight ? 'SmartTrip Flight Booking Confirmation' : hotel ? 'SmartTrip Hotel Booking Voucher' : 'SmartTrip Package Booking Voucher'}</h1>
-            <p className="text-sm font-bold text-secondary mt-1">SmartTrip Booking Reference: <span className="font-mono text-primary">{booking.bookingReference}</span></p>
+            <div className="flex items-center gap-2 mb-1">
+              <BrandLogo size="sm" variant="icon-only" to={null} />
+              <span className="text-[11px] font-bold uppercase tracking-widest text-muted">{t('common.appName')}</span>
+            </div>
+            <h1 className="text-2xl font-black font-heading text-primary uppercase tracking-tight">{flight ? t('tripDetails.flightVoucher') : hotel ? t('tripDetails.hotelVoucher') : t('tripDetails.packageVoucher')}</h1>
+            <p className="text-sm font-bold text-secondary mt-1">{t('tripDetails.bookingRef')} <span className="font-mono text-primary">{booking.bookingReference}</span></p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {(hotel?.provider === 'DATABASE' || payment?.transactionId?.startsWith('dev_mock_') || flight?.smartTripTicketId?.startsWith('ST-DEMO')) && (
-            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded">
+          {(hotel?.provider === 'DATABASE' || payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_') || flight?.smartTripTicketId?.startsWith('ST-DEMO')) && (
+            <span className="text-[11px] font-semibold text-secondary bg-elevated border border-theme-border px-2.5 py-1 rounded">
               Demo Booking
             </span>
           )}
@@ -114,8 +119,8 @@ export default function TripDetails() {
         </div>
       </div>
       <div className="print:hidden flex flex-wrap gap-3 mb-6">
-        <Button variant="outline" onClick={() => window.print()}>{flight ? 'Print Confirmation / Save PDF' : 'Print Voucher / Save PDF'}</Button>
-        <Button variant="outline" onClick={() => navigate('/my-trips')}>Back to My Trips</Button>
+        <Button variant="outline" onClick={() => window.print()}>{flight ? t('tripDetails.printConfirm') : t('tripDetails.printVoucher')}</Button>
+        <Button variant="outline" onClick={() => navigate('/my-trips')}>{t('tripDetails.backToMyTrips')}</Button>
       </div>
 
       <div className="space-y-6 print:space-y-4">
@@ -129,7 +134,7 @@ export default function TripDetails() {
         )}
         {flight && (
           <Card className="shadow-sm border-theme-border print:shadow-none print:border-gray-300">
-            <CardHeader title="Flight Itinerary" className="mb-4 pb-4 border-b border-theme-border print:border-gray-300" />
+            <CardHeader title={t('tripDetails.flightItinerary')} className="mb-4 pb-4 border-b border-theme-border print:border-gray-300" />
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-theme-border print:border-gray-300">
               <div className="flex items-center gap-4">
                 <AirlineLogo
@@ -144,7 +149,7 @@ export default function TripDetails() {
                 </div>
               </div>
               
-              <div className="flex-1 w-full max-w-md mx-auto flex items-center justify-between bg-surface dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800 print:bg-transparent print:border-none print:p-0">
+              <div className="flex-1 w-full max-w-md mx-auto flex items-center justify-between bg-elevated rounded-xl p-4 border border-theme-border print:bg-transparent print:border-none print:p-0">
                 <div className="text-center">
                   <p className="text-xl font-black text-primary">{new Date(flight.departureTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
                   <p className="font-bold text-primary mt-1">{flight.departureAirport}</p>
@@ -155,7 +160,7 @@ export default function TripDetails() {
                   <p className="text-xs font-bold text-muted mb-2">{flight.duration || ''}</p>
                   <div className="w-full relative flex items-center justify-center">
                     <div className="h-[2px] bg-slate-200 dark:bg-slate-700 w-full absolute rounded-full print:bg-gray-300"></div>
-                    <div className="relative bg-surface dark:bg-slate-800 print:bg-white px-2 text-brand-500">
+                    <div className="relative bg-elevated print:bg-white px-2 text-brand-500">
                       <Plane className="h-4 w-4" />
                     </div>
                   </div>
@@ -194,7 +199,7 @@ export default function TripDetails() {
               </div>
             </div>
             
-            <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 print:border-gray-200 bg-slate-50 dark:bg-slate-900/50 print:bg-transparent rounded-lg p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+            <div className="mt-6 pt-4 bg-elevated border-t border-theme-border print:border-gray-200 print:bg-transparent rounded-lg p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
               <div>
                 <p className="text-xs font-semibold text-muted mb-1">SmartTrip Ticket ID</p>
                 <p className="font-mono font-bold text-primary text-base">{flight.smartTripTicketId || 'Not issued — pre-production flow'}</p>
@@ -224,11 +229,11 @@ export default function TripDetails() {
                 </div>
                 <h3 className="text-2xl font-black text-primary mb-1">{hotel.hotelName}</h3>
                 <div className="flex items-center text-sm font-medium text-secondary mb-4">
-                  <MapPin className="w-4 h-4 mr-1 shrink-0 text-slate-400" />
+                  <MapPin className="w-4 h-4 mr-1 shrink-0 text-muted" />
                   {hotel.hotelCity || hotel.city || 'City unavailable'}
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 bg-surface dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 print:bg-transparent print:border-none print:p-0">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 bg-elevated rounded-xl border border-theme-border print:bg-transparent print:border-none print:p-0">
                   <div>
                     <p className="text-[10px] font-bold text-muted uppercase tracking-widest mb-1">Check-in</p>
                     <p className="font-bold text-primary text-sm">{new Date(hotel.checkIn).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
@@ -281,7 +286,7 @@ export default function TripDetails() {
             </div>
 
             {hotel.providerConfirmation && (
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 print:border-gray-200 bg-slate-50 dark:bg-slate-900/50 print:bg-transparent rounded-lg p-4 flex justify-between items-center">
+              <div className="mt-6 pt-4 bg-elevated border-t border-theme-border print:border-gray-200 print:bg-transparent rounded-lg p-4 flex justify-between items-center">
                 <div>
                   <p className="text-xs font-semibold text-emerald-600 mb-1">Hotel Confirmation Number</p>
                   <p className="font-mono font-black text-emerald-700 text-lg tracking-widest">{hotel.providerConfirmation}</p>
@@ -296,7 +301,7 @@ export default function TripDetails() {
             <CardHeader title="PACKAGE BOOKING VOUCHER" className="mb-4 pb-4 border-b border-theme-border print:border-gray-300" />
             <div className="flex flex-col md:flex-row gap-6 items-start pb-6 border-b border-theme-border print:border-gray-300">
               {pkg.packageImageUrl ? (
-                <img src={pkg.packageImageUrl} alt={pkg.packageName} className="w-full md:w-56 h-36 object-cover rounded-lg shadow-sm border border-slate-100 dark:border-slate-800" />
+                <img src={pkg.packageImageUrl} alt={pkg.packageName} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = '/images/hotels/hotel_placeholder.svg'; }} className="w-full md:w-56 h-36 object-cover rounded-lg shadow-sm border border-slate-100 dark:border-slate-800" />
               ) : (
                 <div className="w-full md:w-56 h-36 bg-brand-50 dark:bg-brand-900/20 flex items-center justify-center rounded-lg border border-brand-100 dark:border-brand-800/50">
                   <MapPin className="h-10 w-10 text-brand-400" />
@@ -305,11 +310,11 @@ export default function TripDetails() {
               <div className="flex-1 w-full">
                 <h3 className="text-2xl font-black text-primary mb-1">{pkg.packageName}</h3>
                 <div className="flex items-center text-sm font-medium text-secondary mb-4">
-                  <MapPin className="w-4 h-4 mr-1 shrink-0 text-slate-400" />
+                  <MapPin className="w-4 h-4 mr-1 shrink-0 text-muted" />
                   {pkg.destination || 'Destination unavailable'}
                 </div>
                 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 bg-surface dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800 print:bg-transparent print:border-none print:p-0">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 bg-elevated rounded-xl border border-theme-border print:bg-transparent print:border-none print:p-0">
                   <div>
                     <p className="text-[10px] font-bold text-muted uppercase tracking-widest mb-1">Travel Date</p>
                     <p className="font-bold text-primary text-sm">{pkg.travelDate ? new Date(pkg.travelDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '--'}</p>
@@ -326,7 +331,7 @@ export default function TripDetails() {
               </div>
             </div>
             {pkg.providerConfirmation && (
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 print:border-gray-200 bg-slate-50 dark:bg-slate-900/50 print:bg-transparent rounded-lg p-4 flex justify-between items-center">
+              <div className="mt-6 pt-4 bg-elevated border-t border-theme-border print:border-gray-200 print:bg-transparent rounded-lg p-4 flex justify-between items-center">
                 <div>
                   <p className="text-xs font-semibold text-emerald-600 mb-1">Package Provider Confirmation</p>
                   <p className="font-mono font-black text-emerald-700 text-lg tracking-widest">{pkg.providerConfirmation}</p>
@@ -339,7 +344,7 @@ export default function TripDetails() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:grid-cols-2 print:gap-4 break-inside-avoid">
           <Card className="shadow-sm border-theme-border print:shadow-none print:border-gray-300">
             <h3 className="font-black text-primary flex items-center gap-2 mb-4 pb-3 border-b border-theme-border print:border-gray-300 uppercase tracking-tight">
-              <Users className="h-5 w-5 text-brand-600" /> {hotel ? 'Guest Details' : pkg ? 'Traveler Details' : 'Passenger Details'}
+              <Users className="h-5 w-5 text-brand-600" /> {hotel ? t('tripDetails.guestDetails') : pkg ? t('tripDetails.travelerDetails') : t('tripDetails.passengerDetails')}
             </h3>
             <div className="space-y-4">
               {passengers.map((p, idx) => {
@@ -367,7 +372,7 @@ export default function TripDetails() {
 
           <Card className="shadow-sm border-theme-border print:shadow-none print:border-gray-300 h-fit">
             <h3 className="font-black text-primary flex items-center gap-2 mb-4 pb-3 border-b border-theme-border print:border-gray-300 uppercase tracking-tight">
-              <Receipt className="h-5 w-5 text-emerald-600" /> Payment Summary
+              <Receipt className="h-5 w-5 text-emerald-600" /> {t('tripDetails.paymentSummary')}
             </h3>
             <div className="space-y-3 text-sm font-medium text-secondary">
               <div className="flex justify-between items-center">
@@ -403,12 +408,19 @@ export default function TripDetails() {
               <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 print:border-gray-300 bg-slate-50 dark:bg-slate-900/50 print:bg-transparent rounded p-3 flex justify-between items-center">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted block">Payment Status</span>
-                  {(payment?.transactionId?.startsWith('dev_mock_') || !payment?.razorpayPaymentId) && (
-                    <span className="text-[10px] text-slate-400 font-medium">Simulated development transaction</span>
+                  {(payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_') || !payment?.razorpayPaymentId) && (
+                    <span className="text-[10px] text-muted font-medium">
+                      Simulated demo transaction
+                      {payment?.transactionId?.startsWith('dev_mock_') && (() => {
+                        const parts = payment.transactionId.split('_');
+                        const method = parts[2] && !/^\d+$/.test(parts[2]) ? parts[2].toUpperCase() : null;
+                        return method ? ` · ${method}` : '';
+                      })()}
+                    </span>
                   )}
                 </div>
                 <Badge variant={payment?.status === 'SUCCESS' || payment?.status === 'COMPLETED' ? 'green' : payment?.status === 'PENDING' ? 'yellow' : payment?.status === 'REFUNDED' ? 'blue' : 'gray'} className="text-xs">
-                  {payment?.transactionId?.startsWith('dev_mock_') ? 'SIMULATED' : (payment?.status || 'PENDING')}
+                  {(payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_')) ? 'SIMULATED' : (payment?.status || 'PENDING')}
                 </Badge>
               </div>
 
@@ -435,7 +447,7 @@ export default function TripDetails() {
                   {payment?.razorpayRefundId && (
                     <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 print:border-gray-300 flex flex-col gap-1">
                       <span className="text-xs font-semibold text-muted uppercase tracking-wider">Refund Reference</span>
-                      <span className="text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1.5 rounded text-primary break-all">
+                      <span className="text-xs font-mono bg-elevated px-2 py-1.5 rounded text-primary break-all">
                         {payment.razorpayRefundId.includes('dev_mock') ? 'Development/Mock' : payment.razorpayRefundId}
                       </span>
                     </div>
@@ -448,7 +460,7 @@ export default function TripDetails() {
             {booking.status !== 'CANCELLED' && booking.status !== 'COMPLETED' && (
               <div className="mt-6 print:hidden">
                 <Button fullWidth variant="outline" className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:hover:bg-red-900/20 transition-colors" disabled={cancelLoading} onClick={handleCancel}>
-                  {cancelLoading ? 'Cancelling...' : 'Cancel Booking'}
+                  {cancelLoading ? t('tripDetails.cancelling') : t('tripDetails.cancelBooking')}
                 </Button>
               </div>
             )}

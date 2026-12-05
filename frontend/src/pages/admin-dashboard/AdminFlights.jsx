@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { Search, Loader2, AlertCircle, Eye, X, Plane, Clock, MapPin, Tag, Database, Globe } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export default function AdminFlights() {
+  const { t } = useSettings();
   const [flights, setFlights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -61,8 +63,8 @@ export default function AdminFlights() {
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black text-primary tracking-tight">Flight Inventory</h1>
-          <p className="text-secondary font-medium mt-1">View available flight schedules and offers ({totalFlights} total).</p>
+          <h1 className="text-3xl font-black text-primary tracking-tight">{t('admin.flightsTitle')}</h1>
+          <p className="text-secondary font-medium mt-1">{t('admin.flightsSub', { count: totalFlights })}</p>
         </div>
         
         <div className="flex flex-wrap items-center gap-3">
@@ -140,7 +142,7 @@ export default function AdminFlights() {
               </thead>
               <tbody className="divide-y divide-theme-border">
                 {flights.map((f) => (
-                  <tr key={f.id} className={`transition-colors ${!f.active ? 'bg-slate-50 opacity-75' : 'hover:bg-slate-50/50'}`}>
+                  <tr key={f.id} className={`transition-colors ${!f.active ? 'bg-elevated/60 opacity-75' : 'hover:bg-elevated/60'}`}>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0 border border-indigo-100 overflow-hidden">
@@ -171,7 +173,7 @@ export default function AdminFlights() {
                       <p className="text-[10px] font-bold text-muted tracking-wider mt-0.5">{formatDuration(f.durationMinutes)}</p>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-slate-100 text-slate-700">
+                      <span className="inline-flex px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-elevated text-secondary">
                         {f.cabinClass.replace('_', ' ')}
                       </span>
                     </td>
@@ -257,11 +259,11 @@ export default function AdminFlights() {
 
               {/* Flight Summary */}
               <div className="flex items-center gap-6 p-6 rounded-2xl border border-theme-border bg-surface">
-                <div className="w-16 h-16 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-elevated flex items-center justify-center overflow-hidden shrink-0 border border-theme-border">
                   {selectedFlight.airline?.logoUrl ? (
                     <img src={selectedFlight.airline.logoUrl} alt={selectedFlight.airline.name} className="w-full h-full object-cover" />
                   ) : (
-                    <Plane className="w-8 h-8 text-slate-400" />
+                    <Plane className="w-8 h-8 text-muted" />
                   )}
                 </div>
                 <div className="flex-1">

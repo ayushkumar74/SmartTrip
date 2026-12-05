@@ -141,12 +141,24 @@ export const flightService = {
     let calendar = [];
 
     if (source !== 'demo' && activeProvider && activeProvider !== databaseProvider) {
-      calendar = await activeProvider.getFareCalendar(criteria);
-      return (calendar || []).map(item => ({
-        ...item,
-        source: 'Live',
-        isLive: true
-      }));
+      try {
+        calendar = await activeProvider.getFareCalendar(criteria);
+        const items = Array.isArray(calendar) ? calendar : [];
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const queryableFutureItems = items.filter((item) => item.date > todayStr);
+        const allFutureFailed = queryableFutureItems.length > 0 && queryableFutureItems.every((item) => item.status === 'error');
+        if (!allFutureFailed) {
+          return items.map(item => ({
+            ...item,
+            source: 'Live',
+            isLive: true
+          }));
+        }
+        console.warn(`[Flight Provider Fallback] ${activeProviderSource} fare calendar failed for all future dates; using database provider`);
+      } catch (error) {
+        if (!shouldFallbackToDatabase(error)) throw error;
+        console.warn(`[Flight Provider Fallback] ${activeProviderSource} fare calendar failed; using database provider`);
+      }
     }
 
     // Demo calendar for explicit demo mode or when no live provider is configured

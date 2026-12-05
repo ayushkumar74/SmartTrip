@@ -32,11 +32,13 @@ export const loginUser = async (req, res) => {
     const user = await authService.verifyCredentials(email, password);
 
     // Password verified! Now require email OTP before issuing authenticated session
-    await otpService.requestOtp(user.email, 'LOGIN');
+    const otpResult = await otpService.requestOtp(user.email, 'LOGIN');
 
-    sendSuccess(res, 200, 'One-time verification code sent to your email.', {
+    sendSuccess(res, 200, otpResult?.message || 'One-time verification code sent to your email.', {
       email: user.email,
       requiresOtp: true,
+      isDemo: Boolean(otpResult?.isDemo),
+      testOtp: otpResult?.testOtp,
     });
   } catch (error) {
     if (error.code === 'EMAIL_NOT_VERIFIED' || error.statusCode === 403) {

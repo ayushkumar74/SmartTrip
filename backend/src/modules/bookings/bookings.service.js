@@ -5,6 +5,13 @@ import { hotelService } from '../hotels/hotels.service.js';
 import { paymentService } from '../payments/payments.service.js';
 import { isDateOnly, validateFlightPassengers, validateHotelGuests } from '../../utils/requestValidation.js';
 import { packageService } from '../packages/packages.service.js';
+import { resolveFlightSeatsSelection } from '../../utils/seatPricing.js';
+
+const defaultPaymentProvider = () => (
+  process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+    ? 'RAZORPAY'
+    : 'SIMULATED_DEMO'
+);
 
 /** Generates a random alphanumeric booking reference */
 const genRef = (prefix = 'ST') =>
@@ -131,6 +138,12 @@ export const bookingService = {
     const flight = await flightService.getFlightDetails(flightId);
     if (!flight) throw new Error('Flight not found');
 
+    if (typeof flight.availableSeats === 'number' && flight.availableSeats < passengerData.length) {
+      const err = new Error('Insufficient seat availability for the selected flight.');
+      err.statusCode = 409;
+      throw err;
+    }
+
     if (flight.expiresAt && new Date(flight.expiresAt) <= new Date()) {
       const err = new Error('This flight offer has expired. Please search again to get current availability and pricing.');
       err.statusCode = 410;
@@ -146,13 +159,12 @@ export const bookingService = {
       : false;
     validateFlightPassengers(passengerData, { international });
 
-    const seat = typeof addOns.seat === 'string' && /^[1-9][0-9]?[A-F]$/.test(addOns.seat) ? addOns.seat : null;
+    const { seat, seatPrice } = resolveFlightSeatsSelection(addOns.seat, passengerData.length);
     const extraBaggageKg = Number(addOns.extraBaggageKg || 0);
     const meal = addOns.meal || 'NONE';
     const mealPrices = { NONE: 0, VEG_SANDWICH: 180, VEG_BIRYANI: 280, VEG_MEAL: 320, CHICKEN_MEAL: 420, NON_VEG_SANDWICH: 260, JAIN_MEAL: 320, GLUTEN_FREE: 350, WATER: 40, TEA_COFFEE: 90 };
     if (!Number.isInteger(extraBaggageKg) || ![0, 5, 10, 15].includes(extraBaggageKg)) throw new Error('Unsupported extra baggage selection');
     if (!Object.prototype.hasOwnProperty.call(mealPrices, meal)) throw new Error('Unsupported meal selection');
-    const seatPrice = seat ? (/^13/.test(seat) ? 799 : 499) : 0;
     const baggagePrice = { 0: 0, 5: 600, 10: 1000, 15: 1400 }[extraBaggageKg];
     const mealPrice = mealPrices[meal] * passengerData.length;
     const addOnsTotal = seatPrice + baggagePrice + mealPrice;
@@ -172,8 +184,27 @@ export const bookingService = {
     const isDuffel = flightId.startsWith('duffel');
     const isTravelport = flightId.startsWith('tp_');
 
-    // 3. Atomic transaction: Booking + FlightBooking + Passengers + Payment
+    // 3. Atomic transaction: decrement DB inventory (if demo) + Booking + FlightBooking + Passengers + Payment
     const booking = await prisma.$transaction(async (tx) => {
+      if (flightId.startsWith('db_')) {
+        const offerId = flightId.replace('db_', '');
+        const decremented = await tx.flightOffer.updateMany({
+          where: {
+            id: offerId,
+            active: true,
+            availableSeats: { gte: passengerData.length },
+          },
+          data: {
+            availableSeats: { decrement: passengerData.length },
+          },
+        });
+        if (decremented.count !== 1) {
+          const err = new Error('Selected flight no longer has enough available seats.');
+          err.statusCode = 409;
+          throw err;
+        }
+      }
+
       const newBooking = await tx.booking.create({
         data: {
           userId,
@@ -231,7 +262,7 @@ export const bookingService = {
           amount:          totalAmount,
           currency,
           status:          'PENDING',
-          paymentProvider: 'RAZORPAY', // gateway to be wired when keys are available
+          paymentProvider: defaultPaymentProvider(), // SIMULATED_DEMO in dev/demo mode; RAZORPAY when live keys exist
         },
       });
 
@@ -347,7 +378,7 @@ export const bookingService = {
           amount:          totalAmount,
           currency,
           status:          'PENDING',
-          paymentProvider: 'RAZORPAY',
+          paymentProvider: defaultPaymentProvider(),
         },
       });
 
@@ -440,7 +471,7 @@ export const bookingService = {
           amount: totalAmount,
           currency,
           status: 'PENDING',
-          paymentProvider: 'RAZORPAY',
+          paymentProvider: defaultPaymentProvider(),
         },
       });
 
@@ -519,7 +550,7 @@ export const bookingService = {
       await bookingLock(tx, bookingId);
       const booking = await tx.booking.findFirst({
         where: { id: bookingId, userId },
-        include: { payments: true, cancellations: true },
+        include: { payments: true, cancellations: true, flightBooking: true, passengers: true },
       });
       if (!booking) throw new Error('Booking not found or access denied');
       if (booking.cancellations[0]) return { booking, created: false, payments: [] };
@@ -527,6 +558,13 @@ export const bookingService = {
 
       const completedPayments = booking.payments.filter((payment) => payment.status === 'COMPLETED');
       const updated = await tx.booking.update({ where: { id: bookingId }, data: { status: 'CANCELLED' } });
+      if (booking.type === 'FLIGHT' && booking.flightBooking?.flightOfferId) {
+        const seatsToRestore = Math.max(1, booking.passengers?.length || 1);
+        await tx.flightOffer.updateMany({
+          where: { id: booking.flightBooking.flightOfferId },
+          data: { availableSeats: { increment: seatsToRestore } },
+        });
+      }
       await tx.cancellation.create({
         data: {
           bookingId,

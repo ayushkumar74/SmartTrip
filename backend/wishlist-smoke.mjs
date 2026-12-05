@@ -1,8 +1,9 @@
 import prisma from './src/config/prisma.js';
+import { getLatestEmailFor } from './src/services/email.service.js';
 
 const base = 'http://localhost:5000/api/v1';
 const runId = Date.now().toString(36);
-const password = `WishlistSmoke-${runId}!`;
+const password = `WishlistSmoke1-${runId}!`;
 const emails = [`wishlist-smoke-a-${runId}@example.test`, `wishlist-smoke-b-${runId}@example.test`];
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
@@ -16,11 +17,35 @@ async function request(path, options = {}, cookie = '') {
   return { response, body };
 }
 
+async function waitForOtp(email, afterIso) {
+  for (let i = 0; i < 20; i++) {
+    const rec = getLatestEmailFor(email);
+    if (rec && (!afterIso || rec.sentAt >= afterIso)) {
+      const m = rec.text?.match(/\b(\d{6})\b/);
+      if (m) return m[1];
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`Timed out waiting for OTP email for ${email}`);
+}
+
 async function registerLogin(email, name) {
+  const regStart = new Date().toISOString();
   let result = await request('/auth/register', { method: 'POST', body: JSON.stringify({ name, email, password }) });
   assert(result.response.status === 201, `register failed: ${JSON.stringify(result.body)}`);
+
+  const regOtp = await waitForOtp(email, regStart);
+  result = await request('/auth/otp/verify', { method: 'POST', body: JSON.stringify({ identifier: email, otp: regOtp, purpose: 'REGISTRATION' }) });
+  assert(result.response.status === 200, `registration OTP verify failed: ${JSON.stringify(result.body)}`);
+
+  const loginStart = new Date().toISOString();
   result = await request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
   assert(result.response.status === 200, `login failed: ${JSON.stringify(result.body)}`);
+
+  const loginOtp = result.body?.data?.testOtp || await waitForOtp(email, loginStart);
+  result = await request('/auth/otp/verify', { method: 'POST', body: JSON.stringify({ identifier: email, otp: loginOtp, purpose: 'LOGIN' }) });
+  assert(result.response.status === 200, `login OTP verify failed: ${JSON.stringify(result.body)}`);
+
   return (result.response.headers.getSetCookie?.() || []).map((value) => value.split(';')[0]).join('; ');
 }
 
@@ -62,6 +87,7 @@ async function main() {
     const users = await prisma.user.findMany({ where: { email: { in: emails } }, select: { id: true } });
     const userIds = users.map((user) => user.id);
     if (userIds.length) await prisma.wishlist.deleteMany({ where: { userId: { in: userIds } } });
+    await prisma.otpChallenge.deleteMany({ where: { identifier: { in: emails } } });
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     assert(await prisma.user.count({ where: { email: { in: emails } } }) === 0, 'temporary wishlist users remain after cleanup');
     console.log('CLEANUP: PASS');

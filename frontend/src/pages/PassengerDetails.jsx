@@ -44,7 +44,7 @@ export default function PassengerDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { formatMoney } = useSettings();
+  const { formatMoney, t } = useSettings();
 
   const queryParams = new URLSearchParams(location.search);
   const fareIdFromUrl = queryParams.get('fare');
@@ -329,7 +329,7 @@ export default function PassengerDetails() {
     return (
       <div className="flex flex-col justify-center items-center min-h-[60vh] gap-3">
         <Loader2 className="h-10 w-10 text-brand-600 animate-spin" />
-        <p className="text-sm font-bold text-slate-500">Loading flight & fare details...</p>
+        <p className="text-sm font-bold text-muted">{t('common.loading')}</p>
       </div>
     );
   }
@@ -381,9 +381,9 @@ export default function PassengerDetails() {
       </div>
 
       <div className="mb-6">
-        <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Passenger Details</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">
-          Enter traveler information as it appears on official government-issued ID.
+        <h1 className="text-3xl font-black text-primary tracking-tight">{t('flights.passengerDetails')}</h1>
+        <p className="text-sm text-secondary font-medium mt-1">
+          {t('flights.passengerSubtitle')}
         </p>
       </div>
 
@@ -397,7 +397,7 @@ export default function PassengerDetails() {
       {/* ── FLIGHT & SELECTED FARE SUMMARY CARD ──────────────────────────── */}
       {flight && (
         <div className="mb-8 bg-surface rounded-2xl border border-theme-border shadow-sm overflow-hidden">
-          <div className="bg-slate-50/80 dark:bg-slate-900/40 px-6 py-4 border-b border-theme-border flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-elevated px-6 py-4 border-b border-theme-border flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <AirlineLogo logoUrl={flight.airlineLogoUrl} airlineCode={flight.airlineCode} airlineName={flight.airline} className="w-9 h-9" />
               <div>
@@ -421,7 +421,7 @@ export default function PassengerDetails() {
               <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
                 {resolvedFare.name} Fare
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-secondary border border-theme-border">
+              <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-elevated text-secondary border border-theme-border">
                 {totalPassengersCount} Traveler{totalPassengersCount > 1 ? 's' : ''}
               </span>
             </div>
@@ -495,34 +495,34 @@ export default function PassengerDetails() {
             : `Passenger ${idx + 1} (${p.type === 'CHILD' ? 'Child' : p.type === 'INFANT' ? 'Infant' : 'Adult'})`;
 
           return (
-            <Card key={`passenger_${idx}`} className="mb-8 overflow-hidden border-slate-200 dark:border-slate-800 shadow-sm">
-              <div className="bg-white dark:bg-slate-900 px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <Card key={`passenger_${idx}`} className="mb-8 overflow-hidden border-theme-border shadow-sm">
+              <div className="bg-surface px-6 py-4 border-b border-theme-border flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 rounded-lg">
                     {isPrimary ? <User className="w-5 h-5" /> : <Users className="w-5 h-5" />}
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-slate-900 dark:text-white">{pLabel}</h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    <h2 className="text-base font-bold text-primary">{pLabel}</h2>
+                    <p className="text-xs text-secondary font-medium">
                       {isPrimary
                         ? 'Contact information below will receive booking confirmations and e-tickets.'
                         : 'Please provide exact details as shown on government ID.'}
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-black uppercase tracking-wider text-muted px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded">
+                <span className="text-xs font-black uppercase tracking-wider text-muted px-2.5 py-1 bg-elevated rounded border border-theme-border">
                   {p.type}
                 </span>
               </div>
 
-              <div className="p-6 bg-slate-50/40 dark:bg-slate-950/20">
+              <div className="p-6 bg-elevated/40">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-5 gap-x-5">
                   <div className="lg:col-span-1">
                     <Select
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Title</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Title</span>}
                       value={p.title}
                       onChange={(e) => handlePassengerChange(idx, 'title', e.target.value)}
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     >
                       <option value="MR">Mr</option>
                       <option value="MS">Ms</option>
@@ -534,56 +534,56 @@ export default function PassengerDetails() {
 
                   <div className="lg:col-span-1">
                     <Input
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">First Name *</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">First Name *</span>}
                       required
                       value={p.firstName}
                       onChange={(e) => handlePassengerChange(idx, 'firstName', e.target.value)}
                       placeholder="e.g. John"
                       error={validationErrors[`${idx}_firstName`]}
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     />
                   </div>
 
                   <div className="lg:col-span-1">
                     <Input
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Middle Name</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Middle Name</span>}
                       value={p.middleName}
                       onChange={(e) => handlePassengerChange(idx, 'middleName', e.target.value)}
                       placeholder="Optional"
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     />
                   </div>
 
                   <div className="lg:col-span-1">
                     <Input
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Last Name *</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Last Name *</span>}
                       required
                       value={p.lastName}
                       onChange={(e) => handlePassengerChange(idx, 'lastName', e.target.value)}
                       placeholder="e.g. Doe"
                       error={validationErrors[`${idx}_lastName`]}
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     />
                   </div>
 
                   <div className="lg:col-span-1">
                     <Input
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Date of Birth *</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Date of Birth *</span>}
                       type="date"
                       required
                       value={p.dateOfBirth}
                       onChange={(e) => handlePassengerChange(idx, 'dateOfBirth', e.target.value)}
                       error={validationErrors[`${idx}_dateOfBirth`]}
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     />
                   </div>
 
                   <div className="lg:col-span-1">
                     <Select
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Gender *</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Gender *</span>}
                       value={p.gender}
                       onChange={(e) => handlePassengerChange(idx, 'gender', e.target.value)}
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     >
                       <option value="MALE">Male</option>
                       <option value="FEMALE">Female</option>
@@ -593,22 +593,22 @@ export default function PassengerDetails() {
 
                   <div className="lg:col-span-1">
                     <Input
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Nationality *</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Nationality *</span>}
                       required
                       value={p.nationality}
                       onChange={(e) => handlePassengerChange(idx, 'nationality', e.target.value)}
                       error={validationErrors[`${idx}_nationality`]}
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     />
                   </div>
 
                   <div className="lg:col-span-1">
                     <Input
-                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Frequent Flyer</span>}
+                      label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Frequent Flyer</span>}
                       value={p.frequentFlyerNumber}
                       onChange={(e) => handlePassengerChange(idx, 'frequentFlyerNumber', e.target.value)}
                       placeholder="Optional"
-                      className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                      className="h-11 bg-input border-theme-border"
                     />
                   </div>
 
@@ -617,26 +617,26 @@ export default function PassengerDetails() {
                     <>
                       <div className="sm:col-span-2 lg:col-span-2">
                         <Input
-                          label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Email Address *</span>}
+                          label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Email Address *</span>}
                           type="email"
                           required
                           value={p.email}
                           onChange={(e) => handlePassengerChange(idx, 'email', e.target.value)}
                           placeholder="e.g. traveler@example.com"
                           error={validationErrors['0_email']}
-                          className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                          className="h-11 bg-input border-theme-border"
                         />
                       </div>
 
                       <div className="sm:col-span-2 lg:col-span-2">
                         <Input
-                          label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Mobile Number (India) *</span>}
+                          label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Mobile Number (India) *</span>}
                           required
                           value={p.mobile}
                           onChange={(e) => handlePassengerChange(idx, 'mobile', e.target.value)}
                           placeholder="+91 98765 43210"
                           error={validationErrors['0_mobile']}
-                          className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                          className="h-11 bg-input border-theme-border"
                         />
                       </div>
                     </>
@@ -644,37 +644,37 @@ export default function PassengerDetails() {
 
                   {/* International Flight Passport Fields */}
                   {isInternational && (
-                    <div className="col-span-1 sm:col-span-2 lg:col-span-4 mt-2 pt-4 border-t border-slate-200 dark:border-slate-800">
+                    <div className="col-span-1 sm:col-span-2 lg:col-span-4 mt-2 pt-4 border-t border-theme-border">
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                         <div>
                           <Input
-                            label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Passport Number *</span>}
+                            label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Passport Number *</span>}
                             required
                             value={p.passportNumber}
                             onChange={(e) => handlePassengerChange(idx, 'passportNumber', e.target.value)}
                             error={validationErrors[`${idx}_passportNumber`]}
-                            className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                            className="h-11 bg-input border-theme-border"
                           />
                         </div>
                         <div>
                           <Input
-                            label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Passport Expiry *</span>}
+                            label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Passport Expiry *</span>}
                             type="date"
                             required
                             value={p.passportExpiry}
                             onChange={(e) => handlePassengerChange(idx, 'passportExpiry', e.target.value)}
                             error={validationErrors[`${idx}_passportExpiry`]}
-                            className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                            className="h-11 bg-input border-theme-border"
                           />
                         </div>
                         <div>
                           <Input
-                            label={<span className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Issuing Country *</span>}
+                            label={<span className="text-[11px] font-bold uppercase tracking-widest text-muted">Issuing Country *</span>}
                             required
                             value={p.passportIssuingCountry}
                             onChange={(e) => handlePassengerChange(idx, 'passportIssuingCountry', e.target.value)}
                             error={validationErrors[`${idx}_passportIssuingCountry`]}
-                            className="h-11 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                            className="h-11 bg-input border-theme-border"
                           />
                         </div>
                       </div>
@@ -691,15 +691,15 @@ export default function PassengerDetails() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-full sm:w-auto px-6 py-3 text-sm font-bold text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl transition-colors"
+            className="w-full sm:w-auto px-6 py-3 text-sm font-bold text-secondary hover:text-primary bg-elevated hover:bg-surface border border-theme-border rounded-xl transition-colors"
           >
-            Back to Flight Results
+            {t('flights.backResults')}
           </button>
           <button
             type="submit"
             className="w-full sm:w-auto px-8 py-3 text-sm font-bold text-white bg-brand-600 hover:bg-brand-500 shadow-md hover:shadow-lg rounded-xl transition-all flex items-center justify-center gap-2"
           >
-            <span>Continue to Add-ons</span>
+            <span>{t('flights.continueAddons')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

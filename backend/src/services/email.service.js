@@ -75,6 +75,9 @@ function getTransporter() {
       host: env.SMTP_HOST,
       port: Number(env.SMTP_PORT) || 587,
       secure: env.SMTP_SECURE === 'true' || Number(env.SMTP_PORT) === 465,
+      connectionTimeout: 4000,
+      greetingTimeout: 4000,
+      socketTimeout: 6000,
       auth: {
         user: env.SMTP_USER,
         pass: env.SMTP_PASS,
@@ -136,6 +139,23 @@ export async function sendEmail({ to, subject, html, text }) {
         command: smtpError.command || null,
         responseCode: smtpError.responseCode || null,
       });
+
+      if (env.NODE_ENV === 'development' && env.OTP_PROVIDER === 'dev') {
+        console.warn(`[Email Delivery Fallback] SMTP unavailable (${category}); using development preview delivery.`);
+        console.log(`\n============================================================`);
+        console.log(`📨 [SMARTTRIP EMAIL SERVICE — DEV FALLBACK PREVIEW]`);
+        console.log(`To:      ${normalizedTo}`);
+        console.log(`Subject: ${subject}`);
+        console.log(`Preview: ${text}`);
+        console.log(`============================================================\n`);
+        return {
+          success: true,
+          messageId: `preview-fallback-${Date.now()}`,
+          provider: 'preview-fallback',
+          fallbackUsed: true,
+        };
+      }
+
       const deliveryError = new Error(`Email delivery failed (${category}). Please try again later.`);
       deliveryError.statusCode = 502;
       deliveryError.deliveryCategory = category;
@@ -208,6 +228,33 @@ export async function sendLoginOtpEmail(to, otp) {
       </div>
       <p style="font-size: 12px; color: #64748b; line-height: 1.5; margin: 0; text-align: center;">
         This code expires in 5 minutes. If you did not make this request, we recommend changing your password immediately.
+      </p>
+    </div>
+  `;
+
+  return sendEmail({ to, subject, html, text });
+}
+
+/**
+ * Sends a 6-digit email change verification OTP email.
+ */
+export async function sendEmailChangeOtpEmail(to, otp) {
+  const subject = `${otp} is your SmartTrip email verification code`;
+  const text = `SmartTrip Email Update Verification\n\nUse this one-time code to confirm updating your account email to ${to}: ${otp}\n\nThis code will expire in 5 minutes. If you did not request this change, your existing email remains unchanged.`;
+  const html = `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 540px; margin: 0 auto; padding: 32px 24px; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0;">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <span style="font-size: 24px; font-weight: 900; color: #2563eb; letter-spacing: -0.5px;">SmartTrip</span>
+      </div>
+      <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin: 0 0 12px; text-align: center;">Confirm Email Address Change</h2>
+      <p style="font-size: 14px; color: #475569; line-height: 1.6; margin: 0 0 24px; text-align: center;">
+        Enter this 6-digit verification code in your SmartTrip profile to confirm your new email address. Your current email will not change until verified.
+      </p>
+      <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 24px;">
+        <span style="font-size: 32px; font-weight: 800; letter-spacing: 8px; color: #1d4ed8; font-family: monospace;">${otp}</span>
+      </div>
+      <p style="font-size: 12px; color: #64748b; line-height: 1.5; margin: 0; text-align: center;">
+        This code expires in 5 minutes and can only be used once. Never share your verification code with anyone.
       </p>
     </div>
   `;

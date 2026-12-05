@@ -6,6 +6,7 @@ import React, {
 import { useNavigate, useLocation } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { useAuth } from '../../context/AuthContext';
+import { useSettings } from '../../context/SettingsContext';
 import { authService } from '../../services/auth.service';
 import AuthLayout from '../layout/AuthLayout';
 import OtpInputBoxes from './OtpInputBoxes';
@@ -41,6 +42,7 @@ export default function UnifiedAuth({
     completeProfile,
     refreshUser,
   } = useAuth();
+  const { t } = useSettings();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -328,7 +330,7 @@ export default function UnifiedAuth({
         {error && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50/90 p-3 text-xs text-red-700 animate-in fade-in slide-in-from-top-1"
+            className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 dark:border-red-800/60 bg-red-50/90 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 animate-in fade-in slide-in-from-top-1"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
             <span className="flex-1 leading-relaxed font-medium">{error}</span>
@@ -340,30 +342,30 @@ export default function UnifiedAuth({
           <div className="animate-in fade-in duration-300">
             {/* Header */}
             <div className="mb-5 text-center">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Login / Sign up
+              <h1 className="text-xl sm:text-2xl font-black text-primary tracking-tight">
+                {t('auth.title')}
               </h1>
-              <p className="mt-1 text-xs text-slate-500">
-                Enter your {inputMode === 'phone' ? 'mobile number' : 'email address'} to continue
+              <p className="mt-1 text-xs text-secondary">
+                {t('auth.subtitle')}
               </p>
             </div>
 
             {/* Input Mode Tabs: Mobile vs Email */}
-            <div className="mb-4 flex rounded-xl bg-slate-100 p-1 border border-slate-200/80">
+            <div className="mb-4 flex rounded-xl bg-elevated p-1 border border-theme-border">
               <button
                 type="button"
                 onClick={() => {
                   setInputMode('phone');
                   setError(null);
                 }}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-all duration-200 ${
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${
                   inputMode === 'phone'
-                    ? 'bg-white text-brand-600 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-surface text-accent shadow-sm'
+                    : 'text-secondary hover:text-primary'
                 }`}
               >
                 <Phone className="h-3.5 w-3.5" />
-                Mobile
+                {t('auth.phoneTab')}
               </button>
               <button
                 type="button"
@@ -371,22 +373,22 @@ export default function UnifiedAuth({
                   setInputMode('email');
                   setError(null);
                 }}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-all duration-200 ${
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-bold transition-all duration-200 cursor-pointer ${
                   inputMode === 'email'
-                    ? 'bg-white text-brand-600 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-surface text-accent shadow-sm'
+                    : 'text-secondary hover:text-primary'
                 }`}
               >
                 <Mail className="h-3.5 w-3.5" />
-                Email
+                {t('auth.emailTab')}
               </button>
             </div>
 
             <form onSubmit={handleSendOtp} className="space-y-4">
               {inputMode === 'phone' ? (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Mobile Number
+                  <label className="block text-xs font-semibold text-primary mb-1.5">
+                    {t('auth.mobileLabel')}
                   </label>
                   <div className="flex gap-2">
                     {/* Country Calling Code Selector */}
@@ -394,7 +396,7 @@ export default function UnifiedAuth({
                       <select
                         value={callingCode}
                         onChange={(e) => setCallingCode(e.target.value)}
-                        className="h-11 sm:h-12 appearance-none rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 pr-7 text-xs sm:text-sm font-semibold text-slate-800 shadow-sm transition-colors hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 cursor-pointer"
+                        className="h-11 sm:h-12 appearance-none rounded-xl border border-theme-border bg-input px-2.5 sm:px-3 pr-7 text-xs sm:text-sm font-semibold text-primary shadow-sm transition-colors hover:border-strong focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 cursor-pointer"
                         aria-label="Country calling code"
                       >
                         {COUNTRY_CODES.map((c) => (
@@ -403,7 +405,7 @@ export default function UnifiedAuth({
                           </option>
                         ))}
                       </select>
-                      <div className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-[10px]">
+                      <div className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-muted text-[10px]">
                         ▼
                       </div>
                     </div>
@@ -420,7 +422,7 @@ export default function UnifiedAuth({
                           setPhoneNumber(val);
                           if (error) setError(null);
                         }}
-                        placeholder="Enter Mobile Number"
+                        placeholder={t('auth.mobilePlaceholder')}
                         maxLength={15}
                         required
                       />
@@ -430,7 +432,7 @@ export default function UnifiedAuth({
               ) : (
                 <div>
                   <Input
-                    label="Email Address"
+                    label={t('auth.emailLabel')}
                     type="email"
                     variant="auth"
                     value={emailInput}
@@ -438,7 +440,7 @@ export default function UnifiedAuth({
                       setEmailInput(e.target.value);
                       if (error) setError(null);
                     }}
-                    placeholder="Enter your email"
+                    placeholder={t('auth.emailPlaceholder')}
                     required
                   />
                 </div>
@@ -452,7 +454,7 @@ export default function UnifiedAuth({
                 isLoading={loading}
                 className="mt-2"
               >
-                Continue
+                {t('auth.continue')}
               </Button>
             </form>
 
@@ -460,11 +462,11 @@ export default function UnifiedAuth({
             {isGoogleConfigured && (
               <>
                 <div className="my-5 flex items-center gap-3">
-                  <div className="h-px flex-1 bg-slate-200" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    Or continue with
+                  <div className="h-px flex-1 bg-theme-border" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
+                    {t('auth.orContinueWith')}
                   </span>
-                  <div className="h-px flex-1 bg-slate-200" />
+                  <div className="h-px flex-1 bg-theme-border" />
                 </div>
 
                 {/* Google Icon-Only Button */}
@@ -474,7 +476,7 @@ export default function UnifiedAuth({
                   aria-label="Sign in with Google"
                 >
                   <div
-                    className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md hover:scale-105 active:scale-95 focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2"
+                    className="relative inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-theme-border bg-surface shadow-sm transition-all duration-200 hover:border-strong hover:shadow-md hover:scale-105 active:scale-95 focus-within:ring-2 focus-within:ring-brand-500 focus-within:ring-offset-2"
                     title="Sign in with Google"
                   >
                     <GoogleLogin
@@ -515,16 +517,8 @@ export default function UnifiedAuth({
             )}
 
             {/* Legal terms disclaimer */}
-            <p className="mt-5 text-center text-[11px] leading-relaxed text-slate-400">
-              By proceeding, you agree to SmartTrip's{' '}
-              <a href="#terms" className="text-slate-600 hover:text-brand-600 underline">
-                Terms of Use
-              </a>{' '}
-              and{' '}
-              <a href="#privacy" className="text-slate-600 hover:text-brand-600 underline">
-                Privacy Policy
-              </a>
-              .
+            <p className="mt-5 text-center text-[11px] leading-relaxed text-muted">
+              {t('footer.termsOfService')} &amp; {t('footer.privacyPolicy')}
             </p>
           </div>
         )}
@@ -534,13 +528,13 @@ export default function UnifiedAuth({
           <div className="animate-in fade-in duration-300">
             {/* Header */}
             <div className="mb-4 text-center">
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Verify {inputMode === 'phone' ? 'Mobile Number' : 'Email Address'}
+              <h1 className="text-xl sm:text-2xl font-black text-primary tracking-tight">
+                {t('auth.verifyTitle')}
               </h1>
-              <p className="mt-1 text-xs text-slate-500">
-                Enter the 6-digit code sent to
+              <p className="mt-1 text-xs text-secondary">
+                {t('auth.otpSentTo', { target: getIdentifier() })}
               </p>
-              <div className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-800">
+              <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-elevated px-3 py-1 text-xs font-bold text-primary border border-theme-border">
                 <span>{getIdentifier()}</span>
                 <button
                   type="button"
@@ -550,32 +544,31 @@ export default function UnifiedAuth({
                     setOtpValues(['', '', '', '', '', '']);
                     setOtpVisualState('idle');
                   }}
-                  className="ml-1 text-[11px] font-semibold text-brand-600 hover:text-brand-700 underline cursor-pointer"
+                  className="ml-1 text-[11px] font-semibold text-accent hover:text-accent-hover underline cursor-pointer"
                 >
-                  Change
+                  {t('common.edit')}
                 </button>
               </div>
             </div>
 
             {/* Demo Mode Badge */}
             {isDemo && testOtp && (
-              <div className="mb-4 flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <div className="mb-4 flex items-center justify-between rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
                 <div className="flex items-center gap-1.5 font-medium">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                  <span>Demo Mode: Code is <strong className="font-mono text-sm tracking-widest">{testOtp}</strong></span>
+                  <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                  <span>Demo OTP: <strong className="font-mono text-sm tracking-widest">{testOtp}</strong></span>
                 </div>
                 <button
                   type="button"
                   onClick={handleFillDemoOtp}
-                  className="rounded-lg bg-amber-200/70 px-2 py-0.5 text-[10px] font-bold text-amber-900 hover:bg-amber-300 transition-colors cursor-pointer"
+                  className="rounded-lg bg-amber-200/70 dark:bg-amber-800/60 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-300 transition-colors cursor-pointer"
                 >
-                  Auto-fill
+                  {t('auth.autoFillOtp', { otp: testOtp })}
                 </button>
               </div>
             )}
 
             <form onSubmit={handleVerifyOtp} className="space-y-4">
-              {/* Animated 6-digit OTP input boxes */}
               <OtpInputBoxes
                 otpValues={otpValues}
                 setOtpValues={setOtpValues}
@@ -587,7 +580,6 @@ export default function UnifiedAuth({
                 autoFocus={true}
               />
 
-              {/* Verify & Continue Button */}
               <Button
                 type="submit"
                 variant="auth"
@@ -598,10 +590,10 @@ export default function UnifiedAuth({
                 {otpVisualState === 'success' ? (
                   <span className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                    Verified!
+                    {t('profile.verified')}!
                   </span>
                 ) : (
-                  'Verify & Continue'
+                  t('auth.verifyContinue')
                 )}
               </Button>
             </form>
@@ -609,17 +601,17 @@ export default function UnifiedAuth({
             {/* Resend and Countdown */}
             <div className="mt-4 text-center text-xs">
               {countdown > 0 ? (
-                <span className="font-medium text-slate-400">
-                  Resend code in <span className="font-mono font-bold text-slate-600">00:{countdown.toString().padStart(2, '0')}</span>
+                <span className="font-medium text-muted">
+                  {t('auth.resendIn', { seconds: countdown.toString().padStart(2, '0') })}
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={handleResendOtp}
                   disabled={loading}
-                  className="font-bold text-brand-600 hover:text-brand-700 transition-colors cursor-pointer disabled:opacity-50"
+                  className="font-bold text-accent hover:text-accent-hover transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Resend code
+                  {t('auth.resendOtp')}
                 </button>
               )}
             </div>
@@ -634,10 +626,10 @@ export default function UnifiedAuth({
                   setOtpValues(['', '', '', '', '', '']);
                   setOtpVisualState('idle');
                 }}
-                className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 transition-colors"
+                className="inline-flex items-center gap-1 text-xs text-muted hover:text-primary transition-colors cursor-pointer"
               >
                 <ArrowLeft className="h-3 w-3" />
-                Back to {inputMode === 'phone' ? 'phone' : 'email'} entry
+                {t('auth.changeMethod')}
               </button>
             </div>
           </div>
@@ -646,23 +638,22 @@ export default function UnifiedAuth({
         {/* ══════════════════ STEP 3: Complete Profile ══════════════════ */}
         {step === 'profile' && (
           <div className="animate-in fade-in duration-300">
-            {/* Header */}
             <div className="mb-5 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600 border border-brand-100">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 dark:bg-brand-950/60 text-accent border border-brand-200 dark:border-brand-800/50">
                 <User className="h-6 w-6" />
               </div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Complete your profile
+              <h1 className="text-xl sm:text-2xl font-black text-primary tracking-tight">
+                {t('auth.completeProfileTitle')}
               </h1>
-              <p className="mt-1 text-xs text-slate-500">
-                Enter your full name to personalize your bookings
+              <p className="mt-1 text-xs text-secondary">
+                {t('auth.completeProfileSub')}
               </p>
             </div>
 
             <form onSubmit={handleCompleteProfile} className="space-y-4">
               <div>
                 <Input
-                  label="Full Name"
+                  label={t('auth.fullNameLabel')}
                   type="text"
                   variant="auth"
                   value={fullName}
@@ -670,7 +661,7 @@ export default function UnifiedAuth({
                     setFullName(e.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="e.g. Ayush Kumar"
+                  placeholder={t('auth.fullNamePlaceholder')}
                   required
                   autoFocus
                 />
@@ -683,7 +674,7 @@ export default function UnifiedAuth({
                 isLoading={loading}
                 className="mt-2"
               >
-                Complete & Continue
+                {t('auth.saveContinue')}
               </Button>
             </form>
           </div>

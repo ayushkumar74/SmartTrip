@@ -1,6 +1,8 @@
 import React from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useSettings } from '../../context/SettingsContext';
+import BrandLogo from '../ui/BrandLogo';
 import { 
   LayoutDashboard, 
   Users, 
@@ -14,6 +16,7 @@ import {
 
 const AdminLayout = ({ children }) => {
   const { logout, user } = useAuth();
+  const { t } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -23,21 +26,21 @@ const AdminLayout = ({ children }) => {
   };
 
   const navItems = [
-    { name: 'Dashboard', path: '/admin', icon: LayoutDashboard, exact: true },
-    { name: 'Users', path: '/admin/users', icon: Users, exact: false },
-    { name: 'Bookings', path: '/admin/bookings', icon: CalendarCheck, exact: false },
-    { name: 'Payments', path: '/admin/payments', icon: CreditCard, exact: false },
-    { name: 'Flights', path: '/admin/flights', icon: Plane, exact: false },
-    { name: 'Hotels', path: '/admin/hotels', icon: Hotel, exact: false },
-    { name: 'Packages', path: '/admin/packages', icon: Map, exact: false },
+    { name: t('nav.dashboard'), path: '/admin', icon: LayoutDashboard, exact: true },
+    { name: t('admin.users'), path: '/admin/users', icon: Users, exact: false },
+    { name: t('admin.bookings'), path: '/admin/bookings', icon: CalendarCheck, exact: false },
+    { name: t('admin.payments'), path: '/admin/payments', icon: CreditCard, exact: false },
+    { name: t('admin.flights'), path: '/admin/flights', icon: Plane, exact: false },
+    { name: t('admin.hotels'), path: '/admin/hotels', icon: Hotel, exact: false },
+    { name: t('admin.packages'), path: '/admin/packages', icon: Map, exact: false },
   ];
 
   return (
-    <div className="flex h-screen bg-page font-sans text-primary">
+    <div className="flex h-screen bg-page font-sans text-primary transition-colors">
       {/* Sidebar */}
       <aside className="w-64 bg-surface border-r border-theme-border flex flex-col hidden md:flex shrink-0">
-        <div className="h-16 flex items-center px-6 border-b border-theme-border shrink-0">
-          <span className="text-xl font-black text-primary tracking-tight">SmartTrip <span className="text-accent">Admin</span></span>
+        <div className="h-16 flex items-center px-5 border-b border-theme-border shrink-0">
+          <BrandLogo size="sm" subtitle={t('nav.adminPanel')} to="/admin" />
         </div>
         
         <div className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
@@ -79,10 +82,10 @@ const AdminLayout = ({ children }) => {
           </div>
           <button
             onClick={handleLogout}
-            className="flex items-center justify-center w-full gap-2 px-4 py-2.5 text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 rounded-xl transition-colors"
+            className="flex items-center justify-center w-full gap-2 px-4 py-2.5 text-sm font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/60 border border-red-200/70 dark:border-red-900/50 rounded-xl transition-colors"
           >
             <LogOut className="w-4 h-4" />
-            Sign Out
+            {t('nav.signOut')}
           </button>
         </div>
       </aside>
@@ -91,8 +94,8 @@ const AdminLayout = ({ children }) => {
       <main className="flex-1 flex flex-col h-screen overflow-hidden">
         {/* Mobile Header */}
         <header className="md:hidden h-16 bg-surface border-b border-theme-border flex items-center justify-between px-4 shrink-0">
-          <span className="text-lg font-black text-primary">SmartTrip Admin</span>
-          <button onClick={handleLogout} className="text-red-600 p-2"><LogOut className="w-5 h-5" /></button>
+          <BrandLogo size="sm" subtitle={t('nav.adminPanel')} to="/admin" />
+          <button onClick={handleLogout} className="text-red-600 dark:text-red-400 p-2" aria-label={t('nav.signOut')}><LogOut className="w-5 h-5" /></button>
         </header>
 
         {/* Page Content */}

@@ -9,7 +9,7 @@ import HotelImage from '../components/hotels/HotelImage';
 const nightsBetween = (checkIn, checkOut) => Math.max(1, Math.ceil((new Date(`${checkOut}T00:00:00`) - new Date(`${checkIn}T00:00:00`)) / 86400000));
 
 export default function HotelRoomSelection() {
-  const { formatMoney } = useSettings();
+  const { t, formatMoney } = useSettings();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -61,7 +61,7 @@ export default function HotelRoomSelection() {
   return (
     <div className="bg-page min-h-screen py-6 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto space-y-5">
-        <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-sm font-bold text-secondary hover:text-primary"><ArrowLeft className="w-4 h-4" /> Back to hotels</button>
+        <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center gap-2 text-sm font-bold text-secondary hover:text-primary"><ArrowLeft className="w-4 h-4" /> {t('hotels.backToHotels')}</button>
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-[280px_1fr]">
             <div className="w-full h-56 md:h-full">
@@ -77,7 +77,7 @@ export default function HotelRoomSelection() {
                 <div className="flex items-center gap-0.5">
                   {Array.from({ length: Math.floor(hotel.rating || 0) }, (_, index) => <Star key={index} className="w-4 h-4 fill-yellow-400 text-yellow-400" />)}
                 </div>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-slate-600 bg-slate-100 border border-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold text-secondary bg-elevated border border-theme-border">
                   Demo inventory
                 </span>
                 {hasCoordinates && (
@@ -131,7 +131,7 @@ export default function HotelRoomSelection() {
           </div>
 
           {hasCoordinates ? (
-            <div className="relative w-full h-64 md:h-80 rounded-xl overflow-hidden border border-theme-border shadow-inner bg-slate-100 dark:bg-slate-900">
+            <div className="relative w-full h-64 md:h-80 rounded-xl overflow-hidden border border-theme-border shadow-inner bg-elevated">
               <iframe
                 title={`Map of ${hotel.name}`}
                 width="100%"
@@ -156,12 +156,12 @@ export default function HotelRoomSelection() {
           )}
         </Card>
 
-        <div className="flex items-center justify-between"><div><h2 className="text-xl font-black text-primary">Choose your room</h2><p className="text-sm text-secondary">{state.checkIn} to {state.checkOut} · {nights} night{nights === 1 ? '' : 's'} · {state.guests || 'Selected guests'}</p></div></div>
+        <div className="flex items-center justify-between"><div><h2 className="text-xl font-black text-primary">{t('hotels.chooseRoom')}</h2><p className="text-sm text-secondary">{state.checkIn} → {state.checkOut} · {nights} · {state.guests || ''}</p></div></div>
         <div className="space-y-4">
           {rooms.map((room) => {
             const nightly = Number(room.price || 0);
             const total = nightly * nights;
-            return <Card key={room.id} className="p-5"><div className="grid lg:grid-cols-[1fr_auto] gap-5 items-center"><div><h3 className="text-lg font-black text-primary">{room.name}</h3><div className="flex flex-wrap gap-3 mt-2 text-sm text-secondary"><span className="inline-flex items-center gap-1"><Wifi className="w-4 h-4" /> {room.capacity || 2} guests</span>{room.mealPlan && <span className="inline-flex items-center gap-1"><Utensils className="w-4 h-4" /> {room.mealPlan}</span>}{room.cancellation && <span className="inline-flex items-center gap-1"><ShieldCheck className="w-4 h-4 text-green-600" /> {room.cancellation}</span>}</div><div className="flex flex-wrap gap-2 mt-3">{(room.amenities || []).map((amenity) => <span key={amenity} className="text-xs font-semibold text-secondary">{amenity}</span>)}</div></div><div className="lg:text-right lg:min-w-48"><div className="text-xs font-bold uppercase tracking-widest text-muted">Per night</div><div className="text-2xl font-black text-primary">{formatMoney(nightly, room.currency || 'INR')}</div><div className="text-sm text-secondary">{nights} nights · {formatMoney(total, room.currency || 'INR')}</div><div className="text-xs text-muted mt-1">Platform fee & taxes calculated at review</div><Button className="mt-3 w-full lg:w-auto bg-blue-600 text-white" onClick={() => selectRoom(room)}>Select room</Button></div></div></Card>;
+            return <Card key={room.id} className="p-5"><div className="grid lg:grid-cols-[1fr_auto] gap-5 items-center"><div><h3 className="text-lg font-black text-primary">{room.name}</h3><div className="flex flex-wrap gap-3 mt-2 text-sm text-secondary"><span className="inline-flex items-center gap-1"><Wifi className="w-4 h-4" /> {room.capacity || 2} {t('common.guests')}</span>{room.mealPlan && <span className="inline-flex items-center gap-1"><Utensils className="w-4 h-4" /> {room.mealPlan}</span>}{room.cancellation && <span className="inline-flex items-center gap-1"><ShieldCheck className="w-4 h-4 text-green-600" /> {room.cancellation}</span>}</div><div className="flex flex-wrap gap-2 mt-3">{(room.amenities || []).map((amenity) => <span key={amenity} className="text-xs font-semibold text-secondary">{amenity}</span>)}</div></div><div className="lg:text-right lg:min-w-48"><div className="text-xs font-bold uppercase tracking-widest text-muted">{t('hotels.perNight')}</div><div className="text-2xl font-black text-primary">{formatMoney(nightly, room.currency || 'INR')}</div><div className="text-sm text-secondary">{nights} × {formatMoney(nightly, room.currency || 'INR')} = {formatMoney(total, room.currency || 'INR')}</div><div className="text-xs text-muted mt-1">{t('hotels.feesTaxesNote')}</div><Button className="mt-3 w-full lg:w-auto bg-blue-600 text-white" onClick={() => selectRoom(room)}>{t('hotels.selectRoom')}</Button></div></div></Card>;
           })}
         </div>
       </div>

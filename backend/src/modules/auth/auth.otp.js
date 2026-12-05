@@ -5,6 +5,7 @@ import { env } from '../../config/env.js';
 import {
   sendRegistrationOtpEmail,
   sendLoginOtpEmail,
+  sendEmailChangeOtpEmail,
 } from '../../services/email.service.js';
 
 // SMS fallback / provider abstraction
@@ -30,11 +31,33 @@ const deliverOtp = async (identifier, otp, purpose) => {
 
   if (isEmail) {
     if (purpose === 'REGISTRATION') {
-      await sendRegistrationOtpEmail(identifier, otp);
-      return { isDemo: false, message: 'Verification code sent to your email.' };
+      const result = await sendRegistrationOtpEmail(identifier, otp);
+      const isPreview = Boolean(result?.provider?.startsWith('preview'));
+      return {
+        isDemo: isPreview,
+        message: isPreview
+          ? 'Verification code generated (development email preview mode).'
+          : 'Verification code sent to your email.',
+      };
     }
-    await sendLoginOtpEmail(identifier, otp);
-    return { isDemo: false, message: 'One-time verification code sent to your email.' };
+    if (purpose === 'EMAIL_CHANGE') {
+      const result = await sendEmailChangeOtpEmail(identifier, otp);
+      const isPreview = Boolean(result?.provider?.startsWith('preview'));
+      return {
+        isDemo: isPreview,
+        message: isPreview
+          ? 'Email update verification code generated (development email preview mode).'
+          : 'Email update verification code sent to your new email.',
+      };
+    }
+    const result = await sendLoginOtpEmail(identifier, otp);
+    const isPreview = Boolean(result?.provider?.startsWith('preview'));
+    return {
+      isDemo: isPreview,
+      message: isPreview
+        ? 'One-time verification code generated (development email preview mode).'
+        : 'One-time verification code sent to your email.',
+    };
   }
 
   // Phone delivery: check if real SMS provider configured
@@ -173,4 +196,74 @@ export const verifyOtp = async (identifier, otp, purpose = 'LOGIN') => {
   });
 
   return { success: true };
+};
+
+/**
+ * Generates and dispatches an OTP scoped strictly to (userId + newEmail) for email updates.
+ */
+export const requestEmailChangeOtp = async (userId, newEmail) => {
+  const normalizedEmail = String(newEmail || '').toLowerCase().trim();
+  const scopedIdentifier = `email_change:${userId}:${normalizedEmail}`;
+
+  const recentChallenge = await prisma.otpChallenge.findFirst({
+    where: {
+      identifier: scopedIdentifier,
+      purpose: 'EMAIL_CHANGE',
+      consumedAt: null,
+      createdAt: { gte: new Date(Date.now() - 60 * 1000) },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  if (recentChallenge) {
+    const elapsedSeconds = Math.floor((Date.now() - recentChallenge.createdAt.getTime()) / 1000);
+    const retryAfter = Math.max(1, 60 - elapsedSeconds);
+    const error = new Error(`Please wait ${retryAfter} seconds before requesting a new verification code.`);
+    error.statusCode = 429;
+    throw error;
+  }
+
+  const otp = crypto.randomInt(100000, 999999).toString();
+  const salt = await bcrypt.genSalt(10);
+  const otpHash = await bcrypt.hash(otp, salt);
+  const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+  await prisma.otpChallenge.updateMany({
+    where: {
+      identifier: scopedIdentifier,
+      purpose: 'EMAIL_CHANGE',
+      consumedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+    data: { consumedAt: new Date() },
+  });
+
+  await prisma.otpChallenge.create({
+    data: {
+      identifier: scopedIdentifier,
+      purpose: 'EMAIL_CHANGE',
+      otpHash,
+      expiresAt,
+      maxAttempts: 5,
+    },
+  });
+
+  const deliveryResult = await deliverOtp(normalizedEmail, otp, 'EMAIL_CHANGE');
+
+  return {
+    success: true,
+    message: deliveryResult?.message || 'Verification code sent to your new email address.',
+    isDemo: Boolean(deliveryResult?.isDemo),
+    expiresInSeconds: 300,
+    testOtp: (deliveryResult?.isDemo && env.NODE_ENV !== 'production') ? otp : undefined,
+  };
+};
+
+/**
+ * Verifies a scoped email-change OTP challenge with attempt limits and single-use consumption.
+ */
+export const verifyEmailChangeOtp = async (userId, newEmail, otp) => {
+  const normalizedEmail = String(newEmail || '').toLowerCase().trim();
+  const scopedIdentifier = `email_change:${userId}:${normalizedEmail}`;
+  return verifyOtp(scopedIdentifier, String(otp || '').trim(), 'EMAIL_CHANGE');
 };
