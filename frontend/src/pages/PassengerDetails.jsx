@@ -407,15 +407,10 @@ export default function PassengerDetails() {
             </div>
 
             <div className="flex items-center gap-2">
-              {flight.source === 'Live' ? (
+              {flight.source === 'Live' && (
                 <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   Live GDS
-                </span>
-              ) : (
-                <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 flex items-center gap-1.5" title="Simulated demo flight. Not bookable on live GDS.">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  Demo Flight
                 </span>
               )}
               <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
@@ -426,14 +421,6 @@ export default function PassengerDetails() {
               </span>
             </div>
           </div>
-
-          {/* Demo Sandbox Alert Banner */}
-          {flight.source !== 'Live' && (
-            <div className="bg-amber-500/10 border-b border-amber-500/20 px-6 py-2.5 text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-              <span>Simulated Demo Flight: This flight is test sandbox inventory and cannot be ticketed on live airlines.</span>
-            </div>
-          )}
 
           <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             {/* Timeline */}

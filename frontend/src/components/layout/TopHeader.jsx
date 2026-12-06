@@ -104,7 +104,7 @@ export default function TopHeader({ isDashboard }) {
   const HeaderContent = ({ isHero, onMenuToggle, isMenuOpen }) => (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-[64px] flex items-center justify-between">
       {/* Logo */}
-      <div className="justify-self-start flex items-center">
+      <div className="justify-self-start flex items-center shrink-0">
         <BrandLogo
           variant={isHero ? 'hero' : 'default'}
           to="/dashboard"
@@ -115,7 +115,7 @@ export default function TopHeader({ isDashboard }) {
       </div>
 
       {/* Global Sticky Nav Items */}
-      <div className={`flex-1 min-w-0 flex justify-center overflow-x-auto no-scrollbar mx-2 sm:mx-4 transition-opacity duration-200 ${!isHero ? 'opacity-100 visible' : 'opacity-0 invisible hidden lg:block'}`}>
+      <div className={`hidden lg:flex flex-1 min-w-0 justify-center overflow-x-auto no-scrollbar mx-2 sm:mx-4 transition-opacity duration-200 ${!isHero ? 'opacity-100 visible' : 'opacity-0 invisible pointer-events-none'}`}>
         {!isHero && (
           <div className="flex gap-4 sm:gap-6">
             {navItems.map((item) => {
@@ -141,7 +141,7 @@ export default function TopHeader({ isDashboard }) {
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2 justify-self-end">
+      <div className="flex items-center gap-2 justify-self-end shrink-0">
         {/* Wishlist link */}
         <Link
           to="/wishlists"

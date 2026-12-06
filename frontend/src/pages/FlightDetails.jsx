@@ -4,7 +4,7 @@ import { flightService } from '../services/flight.service';
 import { Card } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { useSettings } from '../context/SettingsContext';
-import { Plane, Clock, Info, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Plane, Clock, Loader2, CheckCircle2, Info } from 'lucide-react';
 import AirlineLogo from '../components/flights/AirlineLogo';
 
 export default function FlightDetails() {
@@ -141,27 +141,15 @@ export default function FlightDetails() {
                   <h3 className="font-bold text-primary">{flight.airline}</h3>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-sm text-secondary">Flight {flight.flightNumber}</span>
-                    {flight.source === 'Live' ? (
+                    {flight.source === 'Live' && (
                       <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         Live GDS
-                      </span>
-                    ) : (
-                      <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1" title="Simulated demo flight. Not bookable on live GDS.">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                        Demo Flight
                       </span>
                     )}
                   </div>
                 </div>
               </div>
-
-              {flight.source !== 'Live' && (
-                <div className="mb-6 p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-                  <span>Simulated Demo Flight: This flight is test sandbox inventory and cannot be ticketed on live airlines.</span>
-                </div>
-              )}
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative">
                 {/* Departure */}

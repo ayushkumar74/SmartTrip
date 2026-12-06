@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { flightService } from '../services/flight.service';
 import { placesService } from '../services/places.service';
 import Button from '../components/ui/Button';
-import { Plane, Loader2, X, ChevronRight, ChevronLeft, Check, AlertTriangle, Calendar, Users } from 'lucide-react';
+import { Plane, Loader2, X, ChevronRight, ChevronLeft, Check, Info, Calendar, Users } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import AirportAutocomplete from '../components/flights/AirportAutocomplete';
 import AirlineLogo from '../components/flights/AirlineLogo';
@@ -45,7 +45,7 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
       ? { ...globalCalendarCache.get(routeKey) }
       : {};
   });
-  const [calendarSource, setCalendarSource] = useState(null);
+  const [, setCalendarSource] = useState(null);
   const [loading, setLoading] = useState(false);
   const [calendarError, setCalendarError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
@@ -172,7 +172,7 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
         </button>
 
         {/* 7-Date Strip */}
-        <div className="flex-1 grid grid-cols-7 gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <div className="flex-1 flex md:grid md:grid-cols-7 gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 snap-x">
           {dateList.map((dateStr) => {
             const isSelected = dateStr === activeDate;
             const isPast = dateStr < todayIso();
@@ -193,7 +193,6 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
 
             const isPending = isSelectedDatePending || (loading && !isSelected && entry === undefined);
             const isError = entry?.status === 'error' || isSelectedDateError || (calendarError && entry === undefined);
-            const isDemo = entry?.source === 'Demo' || (!entry?.isLive && calendarSource === 'Demo');
 
             return (
               <button
@@ -201,7 +200,7 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
                 type="button"
                 disabled={isPast}
                 onClick={() => onDateSelect(dateStr)}
-                className={`py-2 px-1 sm:px-2 rounded-xl border flex flex-col items-center justify-center transition-all min-w-[65px] sm:min-w-0 select-none ${
+                className={`py-2 px-2 rounded-xl border flex flex-col items-center justify-center transition-all min-w-[84px] sm:min-w-[96px] md:min-w-0 shrink-0 snap-start select-none ${
                   isSelected
                     ? 'bg-brand-50 border-brand-500 shadow-md ring-2 ring-brand-500/25 dark:bg-brand-950/40 dark:border-brand-400'
                     : isPast
@@ -233,11 +232,6 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
                   ) : typeof price === 'number' && price > 0 ? (
                     <div className="flex items-center gap-1 animate-fade-in">
                       <span>{formatMoney(price, 'INR')}</span>
-                      {isDemo && !isSelected && (
-                        <span className="text-[8px] font-extrabold uppercase px-1 py-0.2 bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded">
-                          Demo
-                        </span>
-                      )}
                     </div>
                   ) : (
                     <span className="text-[10px] sm:text-[11px] font-semibold text-muted">No flights</span>
@@ -300,35 +294,24 @@ function ViewFaresModal({ flight, onClose, onBook }) {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-black text-primary">{t('flights.selectFare')}</h2>
-              {flight.source === 'Live' ? (
+              {flight.source === 'Live' && (
                 <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                   Live GDS
-                </span>
-              ) : (
-                <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                  Demo Flight • Test Pricing
                 </span>
               )}
             </div>
             <div className="text-sm font-semibold text-secondary mt-1 flex items-center gap-2">
               <AirlineLogo logoUrl={flight.airlineLogoUrl} airlineCode={flight.airlineCode} airlineName={flight.airline} className="w-5 h-5" />
+              <span>{flight.airline} · {flight.flightNumber}</span>
+              <span className="text-muted">•</span>
               <span>{flight.departureAirport} → {flight.arrivalAirport}</span>
               <span className="text-muted">•</span>
               <span>{new Date(flight.departureTime).toLocaleDateString()}</span>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 hover:bg-elevated rounded-full transition-colors text-secondary"><X className="w-6 h-6" /></button>
+          <button onClick={onClose} aria-label="Close fare options" className="p-2 hover:bg-elevated rounded-full transition-colors text-secondary cursor-pointer"><X className="w-6 h-6" /></button>
         </div>
-
-        {/* Demo Flight Notice */}
-        {flight.source !== 'Live' && (
-          <div className="bg-amber-500/10 border-b border-amber-500/25 px-4 sm:px-6 py-2.5 text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-            <span className="shrink-0 font-black uppercase tracking-wider text-[10px] bg-amber-500/20 px-1.5 py-0.5 rounded">Notice</span>
-            <span>Simulated demo inventory. Fares and rules are for test evaluation only and not bookable on live GDS.</span>
-          </div>
-        )}
 
         {/* Fare Options */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-surface">
@@ -376,13 +359,8 @@ function ViewFaresModal({ flight, onClose, onBook }) {
                     className="w-full font-black uppercase tracking-widest text-xs py-3"
                     onClick={(e) => { e.stopPropagation(); onBook(flight, fare); }}
                   >
-                    {flight.source === 'Live' ? `Book ${fare.name}` : `Simulate ${fare.name} (Demo)`}
+                    Book {fare.name}
                   </Button>
-                  {flight.source !== 'Live' && (
-                    <p className="text-[10px] text-center font-semibold text-amber-700/80 dark:text-amber-400/80 mt-1.5">
-                      Simulated test fare • No payment card charged
-                    </p>
-                  )}
                 </div>
               </div>
             ))}
@@ -494,9 +472,48 @@ export default function FlightResults() {
   const [nonStopOnly, setNonStopOnly] = useState(false);
   const [morningOnly, setMorningOnly] = useState(false);
   const [refundableOnly, setRefundableOnly] = useState(false);
+  const [selectedAirlines, setSelectedAirlines] = useState([]);
   const [sortByOption, setSortByOption] = useState('cheapest');
 
   const [selectedFlightForFares, setSelectedFlightForFares] = useState(null);
+
+  const toggleAirlineFilter = (code) => {
+    setSelectedAirlines((prev) =>
+      prev.includes(code) ? prev.filter((item) => item !== code) : [...prev, code]
+    );
+  };
+
+  const clearAllFilters = () => {
+    setNonStopOnly(false);
+    setMorningOnly(false);
+    setRefundableOnly(false);
+    setSelectedAirlines([]);
+  };
+
+  const airlineFacets = useMemo(() => {
+    const map = new Map();
+    for (const f of flights) {
+      const code = String(f.airlineCode || f.airline || '').trim().toUpperCase();
+      if (!code) continue;
+      const existing = map.get(code);
+      const price = Number(f.price || 0);
+      if (!existing) {
+        map.set(code, {
+          code,
+          name: f.airline || code,
+          logoUrl: f.airlineLogoUrl || null,
+          count: 1,
+          minPrice: price,
+        });
+      } else {
+        existing.count += 1;
+        if (price > 0 && (existing.minPrice <= 0 || price < existing.minPrice)) {
+          existing.minPrice = price;
+        }
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => a.minPrice - b.minPrice);
+  }, [flights]);
 
   const parseDurationMinutes = (durationStr) => {
     if (!durationStr) return 0;
@@ -514,6 +531,10 @@ export default function FlightResults() {
 
   const displayedFlights = useMemo(() => {
     const filtered = flights.filter((f) => {
+      if (selectedAirlines.length > 0) {
+        const code = String(f.airlineCode || f.airline || '').trim().toUpperCase();
+        if (!selectedAirlines.includes(code)) return false;
+      }
       if (nonStopOnly && Number(f.stops) !== 0) return false;
       if (morningOnly) {
         const hr = getDepartureHour(f.departureTime);
@@ -535,7 +556,7 @@ export default function FlightResults() {
       sorted.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
     }
     return sorted;
-  }, [flights, nonStopOnly, morningOnly, refundableOnly, sortByOption]);
+  }, [flights, selectedAirlines, nonStopOnly, morningOnly, refundableOnly, sortByOption]);
 
   const lowestPriceForActiveDate = useMemo(() => {
     if (!flights || flights.length === 0) return null;
@@ -563,6 +584,7 @@ export default function FlightResults() {
 
     setLoading(true);
     setSearchError('');
+    setSelectedAirlines([]);
     setFlights([]); // Clear old results immediately so previous date flights do not persist while loading
 
     flightService.searchFlights({
@@ -839,49 +861,133 @@ export default function FlightResults() {
         <div className="flex flex-col lg:flex-row gap-6">
 
           {/* Filters */}
-          <div className="hidden lg:block w-64 flex-shrink-0">
+          <div className="hidden lg:block w-64 flex-shrink-0 space-y-4">
             <div className="bg-surface rounded-xl shadow-sm border border-theme-border overflow-hidden">
-              <div className="p-4 border-b border-theme-border bg-elevated">
+              <div className="p-4 border-b border-theme-border bg-elevated flex items-center justify-between">
                 <h3 className="font-black text-primary uppercase tracking-widest text-xs">Popular Filters</h3>
-              </div>
-              <div className="p-4 space-y-4">
-                <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" aria-label="Non Stop flights filter" checked={nonStopOnly} onChange={(e) => setNonStopOnly(e.target.checked)} className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
-                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Non Stop</span>
-                </label>
-                <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" aria-label="Morning Departures filter" checked={morningOnly} onChange={(e) => setMorningOnly(e.target.checked)} className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
-                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Morning Departures (5am–12pm)</span>
-                </label>
-                <label className="flex items-center gap-3 cursor-pointer group">
-                  <input type="checkbox" aria-label="Refundable Fares filter" checked={refundableOnly} onChange={(e) => setRefundableOnly(e.target.checked)} className="w-4 h-4 text-brand-600 rounded border-theme-border focus:ring-brand-500 bg-transparent" />
-                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Refundable Fares</span>
-                </label>
-                {(nonStopOnly || morningOnly || refundableOnly) && (
+                {(nonStopOnly || morningOnly || refundableOnly || selectedAirlines.length > 0) && (
                   <button
                     type="button"
-                    onClick={() => { setNonStopOnly(false); setMorningOnly(false); setRefundableOnly(false); }}
-                    className="text-xs font-bold text-brand-600 hover:underline pt-1"
+                    onClick={clearAllFilters}
+                    className="text-[11px] font-bold text-accent hover:underline cursor-pointer"
                   >
-                    Clear filters
+                    Reset all
                   </button>
                 )}
               </div>
+              <div className="p-4 space-y-3.5">
+                <label className="flex items-center gap-3 cursor-pointer group">
+                  <input type="checkbox" aria-label="Non Stop flights filter" checked={nonStopOnly} onChange={(e) => setNonStopOnly(e.target.checked)} className="w-4 h-4 accent-brand-600 rounded border-theme-border focus:ring-brand-500" />
+                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Non Stop</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer group">
+                  <input type="checkbox" aria-label="Morning Departures filter" checked={morningOnly} onChange={(e) => setMorningOnly(e.target.checked)} className="w-4 h-4 accent-brand-600 rounded border-theme-border focus:ring-brand-500" />
+                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Morning (5am–12pm)</span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer group">
+                  <input type="checkbox" aria-label="Refundable Fares filter" checked={refundableOnly} onChange={(e) => setRefundableOnly(e.target.checked)} className="w-4 h-4 accent-brand-600 rounded border-theme-border focus:ring-brand-500" />
+                  <span className="text-sm font-semibold text-secondary group-hover:text-primary transition-colors">Refundable Fares</span>
+                </label>
+              </div>
+
+              {airlineFacets.length > 0 && (
+                <div className="border-t border-theme-border">
+                  <div className="px-4 py-3 bg-elevated/60 border-b border-theme-border">
+                    <h4 className="font-black text-primary uppercase tracking-widest text-xs">Airlines</h4>
+                  </div>
+                  <div className="p-4 space-y-3">
+                    {airlineFacets.map((carrier) => {
+                      const checked = selectedAirlines.includes(carrier.code);
+                      return (
+                        <label key={carrier.code} className="flex items-center justify-between gap-2 cursor-pointer group">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <input
+                              type="checkbox"
+                              aria-label={`Filter by ${carrier.name}`}
+                              checked={checked}
+                              onChange={() => toggleAirlineFilter(carrier.code)}
+                              className="w-4 h-4 accent-brand-600 rounded border-theme-border focus:ring-brand-500 shrink-0"
+                            />
+                            <AirlineLogo logoUrl={carrier.logoUrl} airlineCode={carrier.code} airlineName={carrier.name} className="w-5 h-5 rounded-md p-0.5" />
+                            <span className="text-xs font-semibold text-secondary group-hover:text-primary truncate transition-colors">
+                              {carrier.name} <span className="text-muted">({carrier.count})</span>
+                            </span>
+                          </div>
+                          {carrier.minPrice > 0 && (
+                            <span className="text-[11px] font-bold text-primary shrink-0">
+                              {formatMoney(carrier.minPrice, 'INR')}
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
           {/* Results */}
-          <div className="flex-1">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-black text-primary">
-                {urlFrom && urlTo ? t('flights.routeHeading', { from: urlFrom, to: urlTo }) : t('flights.searchHeading')}
-              </h2>
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
+              <div>
+                <h2 className="text-xl font-black text-primary">
+                  {urlFrom && urlTo ? t('flights.routeHeading', { from: urlFrom, to: urlTo }) : t('flights.searchHeading')}
+                </h2>
+                {!loading && flights.length > 0 && (
+                  <p className="text-xs text-muted font-medium mt-0.5">
+                    Showing {displayedFlights.length} of {flights.length} available flights across {airlineFacets.length} airline{airlineFacets.length === 1 ? '' : 's'}
+                  </p>
+                )}
+              </div>
               <select aria-label="Sort flights by" value={sortByOption} onChange={(e) => setSortByOption(e.target.value)} className="text-xs font-bold uppercase tracking-widest bg-surface border border-theme-border rounded-lg px-3 py-2 cursor-pointer text-primary focus:ring-1 focus:ring-brand-500 outline-none">
                 <option value="cheapest">{t('flights.sortCheapest')}</option>
                 <option value="fastest">{t('flights.sortFastest')}</option>
                 <option value="departure">{t('flights.sortDeparture')}</option>
               </select>
             </div>
+
+            {/* Responsive Compact Filter Bar for Tablet & Mobile */}
+            {!loading && flights.length > 0 && (
+              <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-3">
+                <button
+                  type="button"
+                  onClick={() => setNonStopOnly((v) => !v)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${nonStopOnly ? 'bg-brand-600 text-white border-brand-600' : 'bg-surface text-secondary border-theme-border'}`}
+                >
+                  Non Stop
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMorningOnly((v) => !v)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${morningOnly ? 'bg-brand-600 text-white border-brand-600' : 'bg-surface text-secondary border-theme-border'}`}
+                >
+                  Morning
+                </button>
+                {airlineFacets.map((carrier) => {
+                  const active = selectedAirlines.includes(carrier.code);
+                  return (
+                    <button
+                      key={`mob_${carrier.code}`}
+                      type="button"
+                      onClick={() => toggleAirlineFilter(carrier.code)}
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${active ? 'bg-brand-600 text-white border-brand-600' : 'bg-surface text-secondary border-theme-border'}`}
+                    >
+                      <span>{carrier.name}</span>
+                    </button>
+                  );
+                })}
+                {(nonStopOnly || morningOnly || refundableOnly || selectedAirlines.length > 0) && (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold text-accent underline cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+            )}
 
             {loading ? (
               <div className="flex flex-col items-center justify-center gap-4 py-20 px-5 bg-surface rounded-2xl shadow-sm border border-theme-border">
@@ -905,8 +1011,8 @@ export default function FlightResults() {
                     Search Tomorrow ({formatDateParts(addDaysIso(urlDate || todayIso(), 1)).dayMonth})
                   </Button>
                   {urlSource !== 'demo' && (
-                    <Button onClick={() => executeSearch(urlDate, 'demo')} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full text-amber-600 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30">
-                      {t('flights.exploreDemo')}
+                    <Button onClick={() => executeSearch(urlDate, 'demo')} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
+                      View Sample Schedules
                     </Button>
                   )}
                 </div>
@@ -916,23 +1022,18 @@ export default function FlightResults() {
                 <Plane className="w-10 h-10 text-muted mx-auto mb-3" />
                 <h3 className="text-lg font-black text-primary mb-2">No flights match your active filters</h3>
                 <p className="text-secondary text-sm mb-5">{flights.length} flight{flights.length === 1 ? '' : 's'} available on this date before filtering.</p>
-                <Button onClick={() => { setNonStopOnly(false); setMorningOnly(false); setRefundableOnly(false); }} variant="outline" className="font-black uppercase tracking-widest text-xs px-6 py-2.5 rounded-full">
+                <Button onClick={clearAllFilters} variant="outline" className="font-black uppercase tracking-widest text-xs px-6 py-2.5 rounded-full">
                   Clear Filters
                 </Button>
               </div>
             ) : displayedFlights && displayedFlights.length > 0 ? (
               <div className="space-y-4">
                 {displayedFlights.length > 0 && displayedFlights.every(f => f.source !== 'Live') && (
-                  <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-3 shadow-sm mb-4">
-                    <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 mt-0.5" />
-                    <div>
-                      <div className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                        Demo Sandbox Inventory
-                      </div>
-                      <p className="text-xs font-medium text-amber-700/90 dark:text-amber-400/90 mt-0.5">
-                        Live GDS flights are not available for this route in the pre-production sandbox agency. Displaying simulated demo inventory for testing. Fares cannot be ticketed on live airlines.
-                      </p>
-                    </div>
+                  <div className="px-4 py-2.5 bg-surface border border-theme-border rounded-xl flex items-center gap-2.5 text-xs text-secondary">
+                    <Info className="w-4 h-4 shrink-0 text-accent" />
+                    <span>
+                      Illustrative flight schedules and fares are shown for route planning. Live airline ticketing is not active on this environment.
+                    </span>
                   </div>
                 )}
                 {displayedFlights.map((flight, index) => (
@@ -941,22 +1042,24 @@ export default function FlightResults() {
                     {/* Airline Identity */}
                     <div className="w-full md:w-[220px] flex items-center gap-4 shrink-0 mb-5 md:mb-0">
                       <AirlineLogo logoUrl={flight.airlineLogoUrl} airlineCode={flight.airlineCode} airlineName={flight.airline} className="w-12 h-12 text-lg" />
-                      <div>
+                      <div className="min-w-0">
                         <div className="font-black text-primary text-base leading-tight flex items-center gap-2">
-                          <span>{flight.airline || flight.airlineCode}</span>
-                          {flight.source === 'Live' ? (
-                            <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
+                          <span className="truncate">{flight.airline || flight.airlineCode}</span>
+                          {flight.source === 'Live' && (
+                            <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                               Live GDS
                             </span>
-                          ) : (
-                            <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1" title="Simulated demo flight. Not bookable on live GDS.">
-                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                              Demo Flight
+                          )}
+                        </div>
+                        <div className="text-xs font-bold uppercase tracking-widest text-secondary mt-0.5 flex items-center gap-1.5">
+                          <span>{flight.flightNumber}</span>
+                          {flight.stopoverAirport && (
+                            <span className="text-[10px] font-semibold normal-case tracking-normal text-muted">
+                              · via {flight.stopoverAirport}
                             </span>
                           )}
                         </div>
-                        <div className="text-xs font-bold uppercase tracking-widest text-secondary mt-0.5">{flight.flightNumber}</div>
                       </div>
                     </div>
 
@@ -1012,16 +1115,16 @@ export default function FlightResults() {
                 <h3 className="text-xl font-black text-primary mb-2">No flights found for this route</h3>
                 <p className="text-secondary font-semibold mb-6 max-w-md mx-auto">
                   {urlSource === 'demo'
-                    ? 'No demo flights match the selected route and date. Try another date or return to dashboard.'
-                    : 'Live GDS inventory is not provisioned for this route in the Travelport pre-production training partition. You can try another date or explore demo inventory.'}
+                    ? 'No scheduled flights match the selected route and date. Try another date or return to dashboard.'
+                    : 'No flights available for this route and date right now. Try another date or check scheduled routes.'}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Button onClick={() => executeSearch(addDaysIso(urlDate || todayIso(), 1))} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
                     Search Tomorrow
                   </Button>
                   {urlSource !== 'demo' && (
-                    <Button onClick={() => executeSearch(urlDate, 'demo')} className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full bg-amber-600 hover:bg-amber-700 text-white">
-                      Explore Demo Inventory
+                    <Button onClick={() => executeSearch(urlDate, 'demo')} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">
+                      Check Scheduled Routes
                     </Button>
                   )}
                   <Button onClick={() => navigate('/')} variant="outline" className="font-black uppercase tracking-widest text-xs px-8 py-3 rounded-full">

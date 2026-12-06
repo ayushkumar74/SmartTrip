@@ -170,10 +170,13 @@ export default function BookingReview() {
       );
     }
 
+    const latestPayment = Array.isArray(confirmedBooking.payments) ? confirmedBooking.payments[0] : null;
     return {
       id: confirmedBooking.id,
       bookingId: confirmedBooking.id,
       bookingReference: confirmedBooking.bookingReference,
+      transactionId: latestPayment?.transactionId || latestPayment?.razorpayPaymentId || null,
+      paymentStatus: latestPayment?.status || 'COMPLETED',
     };
   };
 
@@ -333,7 +336,7 @@ export default function BookingReview() {
       {/* BOOKING ERROR */}
 
       {bookingError && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-start gap-3 shadow-sm">
+        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 rounded-lg flex items-start gap-3 shadow-sm">
 
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
 
@@ -341,7 +344,7 @@ export default function BookingReview() {
             {bookingError}
 
             {hasPendingRetry && (
-              <p className="mt-1 text-xs text-red-600">
+              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                 Your booking is still saved as pending.
                 You can retry the payment without creating
                 another booking.
@@ -389,15 +392,10 @@ export default function BookingReview() {
                     <p className="text-sm font-medium text-secondary">
                       {flight.flightNumber}
                     </p>
-                    {flight.source === 'Live' ? (
+                    {flight.source === 'Live' && (
                       <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         Live GDS
-                      </span>
-                    ) : (
-                      <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded flex items-center gap-1" title="Simulated demo flight. Not bookable on live GDS.">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                        Demo Flight
                       </span>
                     )}
                   </div>
@@ -432,14 +430,7 @@ export default function BookingReview() {
 
             </div>
 
-            {flight.source !== 'Live' && (
-              <div className="mt-4 p-3.5 bg-amber-500/10 border border-amber-500/25 rounded-xl text-xs font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-600" />
-                <span>Simulated Demo Flight: This booking is for sandbox test evaluation only and cannot be ticketed on live airlines.</span>
-              </div>
-            )}
-
-            <div className="mt-6 flex items-center justify-between bg-surface rounded-lg p-4 border border-slate-100 dark:border-slate-800">
+            <div className="mt-6 flex items-center justify-between bg-elevated/60 rounded-lg p-4 border border-theme-border">
 
               <div className="flex-1">
 
@@ -571,7 +562,7 @@ export default function BookingReview() {
                           Contact
                         </p>
                         <p className="font-bold text-primary">
-                          {p.email} <span className="text-slate-300 mx-1">|</span> {p.mobile}
+                          {p.email} <span className="text-muted mx-1">|</span> {p.mobile}
                         </p>
                       </div>
                     )}
@@ -824,7 +815,7 @@ export default function BookingReview() {
                   {t('booking.review.totalAmount')}
                 </span>
 
-                <span className="text-2xl font-black text-brand-600 whitespace-nowrap">
+                <span className="text-2xl font-black text-accent whitespace-nowrap">
 
                   {formatMoney(
                     displayedTotal,
@@ -844,7 +835,7 @@ export default function BookingReview() {
               <input
                 type="checkbox"
                 id="terms"
-                className="mt-0.5 h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
+                className="mt-0.5 h-4 w-4 rounded border-theme-border accent-brand-600 focus:ring-brand-500"
                 checked={agreed}
                 onChange={(e) => {
                   setAgreed(e.target.checked);
@@ -876,15 +867,17 @@ export default function BookingReview() {
                 : (flight?.source === 'Live' ? t('booking.review.confirmLive') : t('booking.review.confirmDemo'))}
             </Button>
 
-            {/* PRE-PRODUCTION / MODE NOTICE */}
+            {/* PAYMENT SANDBOX DISCLOSURE */}
 
-            <div className={`mt-5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest ${flight?.source === 'Live' ? 'text-accent' : 'text-amber-600 dark:text-amber-400'}`}>
+            <div className="mt-4 flex items-center justify-center gap-1.5 text-[11px] font-medium text-muted text-center">
 
-              <CheckCircle className="h-4 w-4" />
+              <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
 
-              {flight?.source === 'Live'
-                ? t('booking.review.liveNotice')
-                : t('booking.review.demoNotice')}
+              <span>
+                {flight?.source === 'Live'
+                  ? t('booking.review.liveNotice')
+                  : t('booking.review.demoNotice')}
+              </span>
 
             </div>
 

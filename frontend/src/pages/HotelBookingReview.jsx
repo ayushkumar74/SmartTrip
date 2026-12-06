@@ -117,10 +117,13 @@ export default function HotelBookingReview() {
     if (confirmedBooking.status && confirmedBooking.status !== 'CONFIRMED') {
       throw new Error(`Payment processed but booking status is ${confirmedBooking.status}. Check My Trips before retrying.`);
     }
+    const latestPayment = Array.isArray(confirmedBooking.payments) ? confirmedBooking.payments[0] : null;
     return {
       id: confirmedBooking.id,
       bookingId: confirmedBooking.id,
       bookingReference: confirmedBooking.bookingReference,
+      transactionId: latestPayment?.transactionId || latestPayment?.razorpayPaymentId || null,
+      paymentStatus: latestPayment?.status || 'COMPLETED',
     };
   };
 
@@ -157,15 +160,15 @@ export default function HotelBookingReview() {
       </div>
 
       {bookingError && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-start gap-3 shadow-sm">
+        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 rounded-lg flex items-start gap-3 shadow-sm">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <span className="font-medium">{bookingError}</span>
         </div>
       )}
 
       {!validStay && (
-        <div className="mb-6 p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg text-sm font-semibold shadow-sm flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600" />
+        <div className="mb-6 p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 rounded-lg text-sm font-semibold shadow-sm flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
           <span>Check-in and check-out dates are required, and check-out must be after check-in.</span>
         </div>
       )}
@@ -344,8 +347,8 @@ export default function HotelBookingReview() {
               {t('hotels.confirmBooking')}
             </Button>
             
-            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-semibold tracking-wider text-muted">
-              <ShieldCheck className="h-4 w-4 text-muted" /> Demo Booking · Simulated Payment
+            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-medium text-muted">
+              <ShieldCheck className="h-4 w-4 text-emerald-500" /> Sandbox Checkout · No Real Charge
             </div>
           </Card>
         </div>

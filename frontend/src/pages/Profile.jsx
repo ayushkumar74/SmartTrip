@@ -33,6 +33,7 @@ import { userService } from '../services/user.service';
 import { Card } from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import OtpInputBoxes from '../components/auth/OtpInputBoxes';
+import { formatOtpErrorMessage } from '../utils/otpFeedback';
 
 export default function Profile() {
   const { user, refreshUser } = useAuth();
@@ -251,6 +252,7 @@ export default function Profile() {
     const code = otpValues.join('');
     if (code.length !== 6) {
       setEmailModalError('Please enter the complete 6-digit verification code.');
+      setOtpVisualState('error');
       return;
     }
 
@@ -270,7 +272,7 @@ export default function Profile() {
       setTimeout(() => setSuccessMessage(''), 5000);
     } catch (err) {
       setOtpVisualState('error');
-      setEmailModalError(err.response?.data?.message || 'Invalid or expired verification code.');
+      setEmailModalError(formatOtpErrorMessage(err.response?.data?.message || ''));
       setEmailLoading(false);
     }
   };
@@ -1032,7 +1034,7 @@ export default function Profile() {
             </div>
 
             <div className="p-6 space-y-5">
-              {emailModalError && (
+              {emailModalError && emailStep !== 'otp' && (
                 <div
                   role="alert"
                   className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 text-xs font-semibold flex items-start gap-2"
@@ -1124,6 +1126,7 @@ export default function Profile() {
                     otpVisualState={otpVisualState}
                     setOtpVisualState={setOtpVisualState}
                     onErrorClear={() => setEmailModalError('')}
+                    errorMessage={emailModalError}
                     disabled={emailLoading}
                     autoFocus={true}
                   />

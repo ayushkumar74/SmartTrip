@@ -434,7 +434,7 @@ export default function FlightAddons() {
         </Card>
 
         {/* ADD-ONS SUMMARY */}
-        <Card className="border-theme-border shadow-md mt-8 bg-slate-900 dark:bg-slate-900 text-white">
+        <Card className="border-slate-800 shadow-md mt-8 !bg-slate-900 text-white">
           <div className="p-2 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div className="w-full sm:w-auto">
               <h3 className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-4">

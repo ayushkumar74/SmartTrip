@@ -98,8 +98,8 @@ export default function HotelGuestDetails() {
       </div>
 
       {error && (
-        <div className="mb-8 p-4 bg-red-50 border-l-4 border-red-500 text-red-800 rounded-r shadow-sm flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-red-600" />
+        <div className="mb-8 p-4 bg-red-50 dark:bg-red-950/40 border-l-4 border-red-500 text-red-800 dark:text-red-300 rounded-r shadow-sm flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
           <p className="font-semibold text-sm">{error}</p>
         </div>
       )}

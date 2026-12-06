@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { bookingService } from '../services/booking.service';
 import { tripService } from '../services/trip.service';
-import { Loader2, Plane, Calendar, MapPin, Search, Sparkles, Building2, ChevronRight, CheckCircle2, Package } from 'lucide-react';
+import { Loader2, Plane, Calendar, MapPin, Search, Sparkles, Building2, ChevronRight, CheckCircle2, Package, Download } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
+import { triggerBookingTicketDownload } from '../utils/ticketDownload';
 
 function StatusBadge({ status }) {
   const map = {
@@ -32,6 +33,20 @@ export default function MyTrips() {
   const [error, setError] = useState('');
   const [itineraryTrips, setItineraryTrips] = useState([]);
   const [tripsLoading, setTripsLoading] = useState(true);
+  const [downloadingId, setDownloadingId] = useState(null);
+
+  const handleDownloadTicket = async (e, booking) => {
+    e.stopPropagation();
+    if (!booking?.id || downloadingId) return;
+    try {
+      setDownloadingId(booking.id);
+      await triggerBookingTicketDownload(booking);
+    } catch (err) {
+      setError(err?.response?.data?.message || err?.message || 'Failed to download e-ticket.');
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   useEffect(() => {
     bookingService.getUserBookings()
@@ -90,8 +105,8 @@ export default function MyTrips() {
 
       {/* Success toast */}
       {showSuccess && (
-        <div className="mb-6 p-4 bg-green-50 border border-green-200 text-green-800 rounded-xl flex items-center gap-2 text-sm font-medium">
-          <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
+        <div className="mb-6 p-4 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 rounded-xl flex items-center gap-2 text-sm font-medium">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           Booking created successfully! It may take a moment to confirm.
         </div>
       )}
@@ -203,12 +218,12 @@ export default function MyTrips() {
 
                 {/* Icon */}
                 <div className="px-4 py-4 shrink-0">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isHotel ? 'bg-indigo-50' : isPackage ? 'bg-emerald-50' : 'bg-blue-50'}`}>
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isHotel ? 'bg-indigo-50 dark:bg-indigo-950/50' : isPackage ? 'bg-emerald-50 dark:bg-emerald-950/50' : 'bg-blue-50 dark:bg-blue-950/50'}`}>
                     {isHotel
-                      ? <Building2 className="w-5 h-5 text-indigo-600" />
+                      ? <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                       : isPackage
-                        ? <Package className="w-5 h-5 text-emerald-600" />
-                        : <Plane className="w-5 h-5 text-brand-600" />
+                        ? <Package className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                        : <Plane className="w-5 h-5 text-brand-600 dark:text-brand-400" />
                     }
                   </div>
                 </div>
@@ -231,7 +246,9 @@ export default function MyTrips() {
                         )}
                       </div>
                       {flight.flightNumber && (
-                        <div className="text-xs text-muted mt-1">{flight.provider || ''} {flight.flightNumber}</div>
+                        <div className="text-xs text-muted mt-1">
+                          {flight.airline ? `${flight.airline} · ` : ''}{flight.flightNumber}
+                        </div>
                       )}
                     </>
                   )}
@@ -270,8 +287,24 @@ export default function MyTrips() {
                   )}
                 </div>
 
-                {/* Amount + arrow */}
+                {/* Download + Amount + arrow */}
                 <div className="shrink-0 pr-4 flex items-center gap-3">
+                  {booking.status === 'CONFIRMED' && (
+                    <button
+                      type="button"
+                      onClick={(e) => handleDownloadTicket(e, booking)}
+                      disabled={downloadingId === booking.id}
+                      aria-label={`Download ticket for ${booking.bookingReference}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-theme-border bg-elevated hover:bg-brand-50 dark:hover:bg-brand-950/50 text-xs font-bold text-accent transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      {downloadingId === booking.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5" />
+                      )}
+                      <span className="hidden md:inline">Download Ticket</span>
+                    </button>
+                  )}
                   <div className="text-right hidden sm:block">
                     <div className="text-xs text-muted">{t('common.total')}</div>
                     <div className="font-bold text-primary text-sm">{formatCurrency(parseFloat(booking.totalAmount) || 0, booking.currency)}</div>

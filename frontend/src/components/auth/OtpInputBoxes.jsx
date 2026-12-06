@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from 'react';
+import { AlertCircle } from 'lucide-react';
 
 /**
  * OtpInputBoxes
@@ -7,14 +8,14 @@ import React, { useRef, useEffect } from 'react';
  * - Immediate, lag-free digit entry with subtle scale/fade pop
  * - Automatic focus advancement to the next box
  * - Full clipboard paste support (6 digits)
- * - Intelligent Backspace handling (clears current box or jumps back)
+ * - Intelligent Backspace & Delete handling
  * - Arrow-key navigation & digit replacement
- * - Explicit verification states:
- *     - idle: neutral border and background
- *     - typing: blue focus border & subtle glow
- *     - verifying: smooth orbit animation across boxes
- *     - success: all boxes transition to emerald green with a subtle pulse
- *     - error: all boxes transition to red with an error shake, keeping entered digits for correction
+ * - Supports both:
+ *     1) Development/Demo mode (when `demoOtp` is provided): live per-digit feedback
+ *        (correct = green, incorrect = red + subtle shake, empty = neutral, all correct = emerald success)
+ *     2) Production / live SMTP mode (`demoOtp = null`): backend-authoritative group-level
+ *        verification states (never leaks individual digits)
+ *     - Full group error highlighting, shake, & inline `role="alert"` error message below boxes
  * - Respects prefers-reduced-motion
  */
 export default function OtpInputBoxes({
@@ -24,10 +25,13 @@ export default function OtpInputBoxes({
   otpVisualState = 'idle', // 'idle' | 'typing' | 'verifying' | 'success' | 'error'
   setOtpVisualState,
   onErrorClear,
+  errorMessage = '',
+  errorId = 'otp-group-error',
   disabled = false,
   autoFocus = true,
 }) {
   const inputRefs = useRef([]);
+  const groupRef = useRef(null);
   const demoOtpDigits = /^\d{6}$/.test(String(demoOtp ?? '')) ? String(demoOtp) : null;
   const isDemoComplete = Boolean(demoOtpDigits && otpValues.join('') === demoOtpDigits);
 
@@ -46,6 +50,23 @@ export default function OtpInputBoxes({
   const isSuccess = otpVisualState === 'success';
   const isError = otpVisualState === 'error';
   const isDisabled = disabled || isVerifying || isSuccess;
+
+  // Trigger group shake cleanly on transitions into error state without remounting inputs
+  useEffect(() => {
+    if (!isError || !groupRef.current) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    groupRef.current.animate(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(5px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(3px)' },
+        { transform: 'translateX(0)' },
+      ],
+      { duration: 420, easing: 'cubic-bezier(.36,.07,.19,.97)' }
+    );
+  }, [isError, errorMessage]);
 
   const triggerDigitErrorAnimation = (index) => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
@@ -72,16 +93,15 @@ export default function OtpInputBoxes({
   const handleDigitChange = (index, rawValue) => {
     if (isDisabled) return;
 
-    // Filter only numeric input
     const cleanDigits = rawValue.replace(/\D/g, '');
     if (!cleanDigits && rawValue !== '') return;
 
-    // Support typing over an existing character
     const digit = cleanDigits.slice(-1);
 
     const newValues = [...otpValues];
     newValues[index] = digit;
     setOtpValues(newValues);
+
     if (demoOtpDigits && digit && digit !== demoOtpDigits[index]) {
       triggerDigitErrorAnimation(index);
     }
@@ -89,7 +109,6 @@ export default function OtpInputBoxes({
     if (onErrorClear) onErrorClear();
     if (setOtpVisualState) setOtpVisualState('typing');
 
-    // Auto-advance to next box if digit was entered
     if (digit && index < 5) {
       inputRefs.current[index + 1]?.focus();
       inputRefs.current[index + 1]?.select();
@@ -104,16 +123,26 @@ export default function OtpInputBoxes({
       const newValues = [...otpValues];
 
       if (newValues[index]) {
-        // Clear current box
         newValues[index] = '';
         setOtpValues(newValues);
       } else if (index > 0) {
-        // Jump back and clear previous box
         newValues[index - 1] = '';
         setOtpValues(newValues);
         inputRefs.current[index - 1]?.focus();
       }
 
+      if (setOtpVisualState) setOtpVisualState('typing');
+      if (onErrorClear) onErrorClear();
+      return;
+    }
+
+    if (e.key === 'Delete') {
+      e.preventDefault();
+      const newValues = [...otpValues];
+      if (newValues[index]) {
+        newValues[index] = '';
+        setOtpValues(newValues);
+      }
       if (setOtpVisualState) setOtpVisualState('typing');
       if (onErrorClear) onErrorClear();
       return;
@@ -131,6 +160,23 @@ export default function OtpInputBoxes({
       inputRefs.current[index + 1]?.focus();
       inputRefs.current[index + 1]?.select();
       return;
+    }
+
+    // Re-typing the exact same digit into an already-filled box clears error & advances cleanly
+    if (
+      /^\d$/.test(e.key) &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      otpValues[index] === e.key
+    ) {
+      e.preventDefault();
+      if (onErrorClear) onErrorClear();
+      if (setOtpVisualState) setOtpVisualState('typing');
+      if (index < 5) {
+        inputRefs.current[index + 1]?.focus();
+        inputRefs.current[index + 1]?.select();
+      }
     }
   };
 
@@ -156,7 +202,7 @@ export default function OtpInputBoxes({
   };
 
   return (
-    <>
+    <div className="mb-5">
       <style>{`
         @keyframes digitPop {
           0% {
@@ -181,14 +227,6 @@ export default function OtpInputBoxes({
           }
         }
 
-        @keyframes otpShake {
-          0%, 100% { transform: translateX(0); }
-          20% { transform: translateX(-6px); }
-          40% { transform: translateX(5px); }
-          60% { transform: translateX(-4px); }
-          80% { transform: translateX(3px); }
-        }
-
         @keyframes otpOrbitOne {
           0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
           50% { transform: translate3d(-8px, -6px, 0) scale(.94); opacity: .82; }
@@ -202,7 +240,6 @@ export default function OtpInputBoxes({
         }
 
         @media (prefers-reduced-motion: reduce) {
-          .otp-anim-shake,
           .otp-anim-pop,
           .otp-anim-orbit,
           .otp-anim-pulse {
@@ -213,23 +250,20 @@ export default function OtpInputBoxes({
       `}</style>
 
       <div
-        className={`relative mx-auto mb-5 flex max-w-[320px] justify-center gap-1.5 sm:gap-2 ${
-          isError ? 'otp-anim-shake' : ''
+        ref={groupRef}
+        role="group"
+        aria-label="6-digit verification code"
+        aria-invalid={isError ? 'true' : 'false'}
+        aria-describedby={errorMessage ? errorId : undefined}
+        className={`relative mx-auto flex max-w-[320px] justify-center gap-1.5 sm:gap-2 rounded-2xl transition-colors ${
+          isError ? 'p-1.5 bg-red-50/70 dark:bg-red-950/25 border border-red-300/80 dark:border-red-800/60' : ''
         }`}
-        style={
-          isError
-            ? {
-                animation: 'otpShake 480ms cubic-bezier(.36,.07,.19,.97)',
-              }
-            : undefined
-        }
       >
         {otpValues.map((value, index) => {
           const isFilled = Boolean(value);
           const isDigitCorrect = Boolean(demoOtpDigits && isFilled && value === demoOtpDigits[index]);
           const isDigitIncorrect = Boolean(demoOtpDigits && isFilled && !isDigitCorrect);
-          const isDigitSuccess = isSuccess || (isDemoComplete && !isError);
-          const isNeutral = !demoOtpDigits && !isSuccess && !isError;
+          const isDigitSuccess = isSuccess || (isDemoComplete && !isError && !isVerifying);
 
           return (
             <div
@@ -260,28 +294,27 @@ export default function OtpInputBoxes({
                 onFocus={(e) => e.target.select()}
                 disabled={isDisabled}
                 aria-label={`OTP digit ${index + 1}`}
+                aria-invalid={isError || isDigitIncorrect ? 'true' : 'false'}
                 autoComplete={index === 0 ? 'one-time-code' : 'off'}
-                className={`h-full w-full rounded-[11px] border text-center text-lg font-black outline-none transition-[background-color,border-color,box-shadow,transform] duration-200 ${
+                className={`h-full w-full rounded-[11px] text-center text-lg font-black outline-none transition-[background-color,border-color,box-shadow,transform] duration-200 ${
                   isError
-                    ? 'border-red-400 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 shadow-[0_0_0_3px_rgba(239,68,68,0.14)]'
+                    ? 'border-2 border-red-500 bg-red-50 dark:bg-red-950/45 dark:border-red-500 text-red-700 dark:text-red-300 shadow-[0_0_0_3px_rgba(239,68,68,0.16)] focus:border-red-600 focus:shadow-[0_0_0_3px_rgba(239,68,68,0.24)]'
                     : isDigitSuccess
-                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.18)] otp-anim-pulse'
+                    ? 'border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.18)] otp-anim-pulse'
                     : isDigitIncorrect
-                    ? 'border-red-400 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 shadow-[0_0_0_3px_rgba(239,68,68,0.14)]'
+                    ? 'border-2 border-red-500 bg-red-50 dark:bg-red-950/45 dark:border-red-500 text-red-700 dark:text-red-300 shadow-[0_0_0_3px_rgba(239,68,68,0.16)] focus:border-red-600 focus:shadow-[0_0_0_3px_rgba(239,68,68,0.24)]'
                     : isDigitCorrect
-                    ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.14)] otp-anim-pulse'
-                    : isNeutral
-                    ? 'border-theme-border bg-input text-primary shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:border-brand-500 focus:bg-surface focus:shadow-[0_0_0_3px_rgba(37,99,235,0.12),0_0_16px_rgba(37,99,235,0.16)]'
+                    ? 'border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.14)] otp-anim-pulse'
                     : isFilled
-                    ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 shadow-[0_4px_14px_rgba(37,99,235,0.12)]'
-                    : 'border-theme-border bg-input text-primary shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:border-brand-500 focus:bg-surface focus:shadow-[0_0_0_3px_rgba(37,99,235,0.12),0_0_16px_rgba(37,99,235,0.16)]'
+                    ? 'border border-brand-500 bg-brand-50/60 dark:bg-brand-950/35 text-primary shadow-[0_2px_10px_rgba(37,99,235,0.10)] focus:border-brand-600 focus:bg-surface focus:shadow-[0_0_0_3px_rgba(37,99,235,0.16)]'
+                    : 'border border-theme-border bg-input text-primary shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:border-brand-500 focus:bg-surface focus:shadow-[0_0_0_3px_rgba(37,99,235,0.12),0_0_16px_rgba(37,99,235,0.16)]'
                 }`}
                 style={
-                  isSuccess || (isDemoComplete && !isError)
+                  isDigitSuccess
                     ? {
                         animation: 'successPulse 420ms ease-out both',
                       }
-                    : isFilled && !isVerifying
+                    : isFilled && !isVerifying && !isError
                     ? {
                         animation: 'digitPop 180ms ease-out both',
                       }
@@ -292,6 +325,18 @@ export default function OtpInputBoxes({
           );
         })}
       </div>
-    </>
+
+      {errorMessage && (
+        <div
+          id={errorId}
+          role="alert"
+          aria-live="assertive"
+          className="mx-auto mt-3 flex max-w-[320px] items-start gap-2 rounded-xl border border-red-300 dark:border-red-800/70 bg-red-50/95 dark:bg-red-950/50 px-3 py-2.5 text-xs font-medium text-red-700 dark:text-red-300 shadow-xs animate-in fade-in slide-in-from-top-1"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+          <span className="flex-1 leading-relaxed">{errorMessage}</span>
+        </div>
+      )}
+    </div>
   );
 }

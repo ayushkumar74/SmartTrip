@@ -113,10 +113,13 @@ export default function PackageBookingReview() {
     if (confirmedBooking.status && confirmedBooking.status !== 'CONFIRMED') {
       throw new Error(`Payment processed but booking status is ${confirmedBooking.status}. Check My Trips before retrying.`);
     }
+    const latestPayment = Array.isArray(confirmedBooking.payments) ? confirmedBooking.payments[0] : null;
     return {
       id: confirmedBooking.id,
       bookingId: confirmedBooking.id,
       bookingReference: confirmedBooking.bookingReference,
+      transactionId: latestPayment?.transactionId || latestPayment?.razorpayPaymentId || null,
+      paymentStatus: latestPayment?.status || 'COMPLETED',
     };
   };
 
@@ -145,7 +148,7 @@ export default function PackageBookingReview() {
       </div>
 
       {bookingError && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-start gap-3 shadow-sm">
+        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 rounded-lg flex items-start gap-3 shadow-sm">
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
           <span className="font-medium">{bookingError}</span>
         </div>

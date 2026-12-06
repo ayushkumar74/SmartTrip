@@ -100,7 +100,7 @@ export default function Wishlist() {
   </div>
 
     {error && (
-     <div className="mb-6 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+     <div className="mb-6 flex items-center gap-3 rounded-lg border border-red-200 dark:border-red-800/60 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-700 dark:text-red-300" role="alert">
         <X className="h-4 w-4 shrink-0" />
         <span>{error}</span>
      </div>
@@ -134,7 +134,7 @@ export default function Wishlist() {
   <button 
     onClick={(e) => { e.stopPropagation(); removeFromWishlist(item.id); }}
     disabled={removingId === item.id}
-  className="absolute top-4 right-4 bg-surface/90 p-2 rounded-full text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors shadow-sm"
+  className="absolute top-4 right-4 bg-surface/90 p-2 rounded-full text-red-500 hover:bg-red-50 dark:hover:bg-red-950/60 hover:text-red-600 dark:hover:text-red-400 transition-colors shadow-sm"
     aria-label={`Remove ${display.name} from wishlist`}
   >
     {removingId === item.id ? <Loader2 className="w-5 h-5 animate-spin" /> : <Heart className="w-5 h-5 fill-current" />}

@@ -1,0 +1,23 @@
+<svg width="210" height="44" viewBox="0 0 210 44" fill="none" xmlns="http://www.w3.org/2000/svg" data-brand="smarttrip-wordmark-light">
+  <defs>
+    <linearGradient id="st-wm-light-bg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1e3a8a" />
+      <stop offset="0.58" stop-color="#2563eb" />
+      <stop offset="1" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="st-wm-light-t" x1="7" y1="8.75" x2="23" y2="24.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7dd3fc" />
+      <stop offset="1" stop-color="#93c5fd" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(4 6)">
+    <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#st-wm-light-bg)" />
+    <path d="M7.2 8.75H22.2" stroke="url(#st-wm-light-t)" stroke-width="3.1" stroke-linecap="round" />
+    <path d="M16 8.75V24.5" stroke="url(#st-wm-light-t)" stroke-width="3.1" stroke-linecap="round" />
+    <path d="M22.2 12.1H12.8C10.4 12.1 9.2 13.2 9.2 14.7C9.2 16.2 10.6 17.1 13.1 17.1H18.9C21.4 17.1 22.8 18.2 22.8 19.9C22.8 21.8 21.3 23.1 18.5 23.1H10" stroke="#ffffff" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="8.6" cy="23.1" r="1.9" fill="#bae6fd" stroke="#1e40af" stroke-width="0.9" />
+    <circle cx="24.3" cy="8.75" r="2.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2" />
+  </g>
+  <text x="46" y="29" font-family="Outfit, Inter, system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.6" fill="#0f172a">Smart<tspan fill="#2563eb">Trip</tspan></text>
+  <circle cx="155" cy="26" r="2.6" fill="#0ea5e9" />
+</svg>

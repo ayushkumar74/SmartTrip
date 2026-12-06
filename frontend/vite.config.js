@@ -23,17 +23,12 @@ export default defineConfig(({ mode, command }) => {
 
   // Determine effective API URL for the bundle:
   // - In production: if absent or pointing to localhost, fallback safely to '/api/v1'
-  // - In production: if an explicit HTTPS or relative path is provided, use it
-  // - In development: default to 'http://localhost:5000/api/v1'
+  // - In development: proxy '/api' to 127.0.0.1:5000 so localhost/tunnel browsers use relative '/api/v1'
   let effectiveApiUrl;
-  if (isProduction) {
-    if (!rawApiUrl || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(rawApiUrl)) {
-      effectiveApiUrl = '/api/v1';
-    } else {
-      effectiveApiUrl = rawApiUrl;
-    }
+  if (!rawApiUrl || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(rawApiUrl)) {
+    effectiveApiUrl = '/api/v1';
   } else {
-    effectiveApiUrl = rawApiUrl || 'http://localhost:5000/api/v1';
+    effectiveApiUrl = rawApiUrl;
   }
 
   return {
@@ -42,8 +37,20 @@ export default defineConfig(({ mode, command }) => {
       'import.meta.env.VITE_API_URL': JSON.stringify(effectiveApiUrl),
     },
     server: {
+      host: '0.0.0.0',
       port: 5174,
       strictPort: true,
+      allowedHosts: ['.trycloudflare.com', 'localhost', '127.0.0.1'],
+      headers: {
+        'Referrer-Policy': 'no-referrer-when-downgrade',
+      },
+      proxy: {
+        '/api': {
+          target: 'http://127.0.0.1:5000',
+          changeOrigin: true,
+          secure: false,
+        },
+      },
     },
     build: {
       rollupOptions: {

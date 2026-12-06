@@ -10,6 +10,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { authService } from '../../services/auth.service';
 import AuthLayout from '../layout/AuthLayout';
 import OtpInputBoxes from './OtpInputBoxes';
+import { formatOtpErrorMessage } from '../../utils/otpFeedback';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
 import {
@@ -182,7 +183,7 @@ export default function UnifiedAuth({
 
     const otp = otpValues.join('');
     if (otp.length !== 6) {
-      setError('Please enter the complete 6-digit code.');
+      setError('Please enter the complete 6-digit verification code.');
       setOtpVisualState('error');
       return;
     }
@@ -218,7 +219,7 @@ export default function UnifiedAuth({
       }, 500);
     } catch (err) {
       if (currentAttempt !== attemptIdRef.current) return;
-      setError(getErrorMessage(err, 'Invalid or expired OTP. Please try again.'));
+      setError(formatOtpErrorMessage(getErrorMessage(err, '')));
       setOtpVisualState('error');
       setLoading(false);
     }
@@ -280,6 +281,11 @@ export default function UnifiedAuth({
 
   /* ────────────────── Google OAuth ────────────────── */
   const handleGoogleSuccess = async (credentialResponse) => {
+    if (!credentialResponse?.credential) {
+      setError('Google sign-in did not return an ID token. Please check that this origin is authorized in Google Cloud Console.');
+      return;
+    }
+
     try {
       setError(null);
       setLoading(true);
@@ -326,8 +332,8 @@ export default function UnifiedAuth({
     <AuthLayout isModal={isModal} onClose={onClose}>
       <div className="w-full max-w-sm mx-auto">
 
-        {/* Global Error Alert */}
-        {error && (
+        {/* Global Error Alert (non-OTP steps; OTP step renders error inline with boxes) */}
+        {error && step !== 'otp' && (
           <div
             role="alert"
             className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 dark:border-red-800/60 bg-red-50/90 dark:bg-red-950/40 p-3 text-xs text-red-700 dark:text-red-300 animate-in fade-in slide-in-from-top-1"
@@ -481,10 +487,10 @@ export default function UnifiedAuth({
                   >
                     <GoogleLogin
                       onSuccess={handleGoogleSuccess}
-                      onError={() => setError('Google sign-in failed. Please try again.')}
+                      onError={() => setError('Google sign-in failed. If running locally, ensure this origin is listed in Google Cloud Console Authorized JavaScript origins.')}
                       type="icon"
                       shape="circle"
-                      size="medium"
+                      size="large"
                       theme="outline"
                       useOneTap={false}
                       containerProps={{ 'aria-label': 'Sign in with Google' }}
@@ -576,6 +582,7 @@ export default function UnifiedAuth({
                 otpVisualState={otpVisualState}
                 setOtpVisualState={setOtpVisualState}
                 onErrorClear={() => setError(null)}
+                errorMessage={error || ''}
                 disabled={loading}
                 autoFocus={true}
               />

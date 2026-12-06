@@ -1,25 +1,30 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { bookingService } from '../services/booking.service';
 import { Card, CardHeader } from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
-import { Loader2, ArrowLeft, Plane, Users, Receipt, Star, Check, MapPin } from 'lucide-react';
+import { Loader2, ArrowLeft, Plane, Users, Receipt, Star, Check, MapPin, Download } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import AirlineLogo from '../components/flights/AirlineLogo';
 import HotelImage from '../components/hotels/HotelImage';
 import BrandLogo from '../components/ui/BrandLogo';
+import { triggerBookingTicketDownload } from '../utils/ticketDownload';
 
-export default function TripDetails() {
- const { formatMoney, t } = useSettings();
- const { id } = useParams();
- const navigate = useNavigate();
+ export default function TripDetails() {
+  const { formatMoney, t } = useSettings();
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
 
- const [bookingState, setBookingState] = useState({ id: null, booking: null, loading: true, error: '' });
- const { booking, loading, error } = bookingState.id === id
-   ? bookingState
-   : { booking: null, loading: true, error: '' };
- const [cancelLoading, setCancelLoading] = useState(false);
+  const [bookingState, setBookingState] = useState({ id: null, booking: null, loading: true, error: '' });
+  const { booking, loading, error } = bookingState.id === id
+    ? bookingState
+    : { booking: null, loading: true, error: '' };
+  const [cancelLoading, setCancelLoading] = useState(false);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+  const autoDownloadedRef = useRef(false);
 
  useEffect(() => {
    let isCurrent = true;
@@ -78,18 +83,46 @@ export default function TripDetails() {
    }
  };
 
- if (loading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div>;
- if (error || !booking) return <div className="text-center py-12 text-red-600">{error}</div>;
+  const handleDownloadTicket = async () => {
+    if (!booking || downloadingPdf) return;
+    try {
+      setDownloadingPdf(true);
+      setDownloadError('');
+      await triggerBookingTicketDownload(booking);
+    } catch (err) {
+      setDownloadError(err?.response?.data?.message || err?.message || 'Unable to download e-ticket PDF.');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
- const flight = booking.flightBooking;
- const hotel = booking.hotelBooking;
- const pkg = booking.packageBooking;
- const passengers = booking.passengers || [];
- const payment = booking.payments?.[0];
- const cancellation = booking.cancellations?.[0];
- const hotelNights = hotel ? Math.max(0, Math.ceil((new Date(hotel.checkOut) - new Date(hotel.checkIn)) / (1000 * 3600 * 24))) : 0;
- const flightAddOns = Number(flight?.addOnsTotal || 0);
- const flightBaseFare = flight ? Number(booking.totalAmount) - 45 - flightAddOns : 0;
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('download') === 'ticket' && booking?.id && !autoDownloadedRef.current) {
+      autoDownloadedRef.current = true;
+      handleDownloadTicket();
+    }
+  }, [booking, location.search]);
+
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-blue-600" /></div>;
+  if (error || !booking) return <div className="text-center py-12 text-red-600">{error}</div>;
+
+  const flight = booking.flightBooking;
+  const hotel = booking.hotelBooking;
+  const pkg = booking.packageBooking;
+  const passengers = booking.passengers || [];
+  const payment = booking.payments?.[0];
+  const cancellation = booking.cancellations?.[0];
+  const hotelNights = hotel ? Math.max(0, Math.ceil((new Date(hotel.checkOut) - new Date(hotel.checkIn)) / (1000 * 3600 * 24))) : 0;
+  const flightAddOns = Number(flight?.addOnsTotal || 0);
+  const flightBaseFare = flight ? Number(booking.totalAmount) - 45 - flightAddOns : 0;
+  const assignedSeatList = String(flight?.seat || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const isSimulatedBooking = Boolean(
+    !payment?.razorpayPaymentId &&
+    (payment?.paymentProvider === 'SIMULATED_DEMO' ||
+      payment?.transactionId?.startsWith('dev_mock_') ||
+      flight?.provider === 'DATABASE')
+  );
 
   return (
     <div className="booking-document max-w-4xl mx-auto py-8 px-4 sm:px-6 print:py-0 print:px-0">
@@ -99,39 +132,34 @@ export default function TripDetails() {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <BrandLogo size="sm" variant="icon-only" to={null} />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-muted">{t('common.appName')}</span>
+            <div className="mb-1.5">
+              <BrandLogo size="sm" to={null} />
             </div>
             <h1 className="text-2xl font-black font-heading text-primary uppercase tracking-tight">{flight ? t('tripDetails.flightVoucher') : hotel ? t('tripDetails.hotelVoucher') : t('tripDetails.packageVoucher')}</h1>
             <p className="text-sm font-bold text-secondary mt-1">{t('tripDetails.bookingRef')} <span className="font-mono text-primary">{booking.bookingReference}</span></p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {(hotel?.provider === 'DATABASE' || payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_') || flight?.smartTripTicketId?.startsWith('ST-DEMO')) && (
-            <span className="text-[11px] font-semibold text-secondary bg-elevated border border-theme-border px-2.5 py-1 rounded">
-              Demo Booking
-            </span>
-          )}
           <Badge variant={booking.status === 'CONFIRMED' ? 'green' : booking.status === 'PENDING' ? 'yellow' : booking.status === 'CANCELLED' ? 'red' : 'gray'} className="text-sm px-3 py-1">
             {booking.status}
           </Badge>
         </div>
       </div>
       <div className="print:hidden flex flex-wrap gap-3 mb-6">
+        <Button onClick={handleDownloadTicket} isLoading={downloadingPdf} className="inline-flex items-center gap-2 font-bold">
+          <Download className="h-4 w-4" />
+          <span>Download Ticket (PDF)</span>
+        </Button>
         <Button variant="outline" onClick={() => window.print()}>{flight ? t('tripDetails.printConfirm') : t('tripDetails.printVoucher')}</Button>
         <Button variant="outline" onClick={() => navigate('/my-trips')}>{t('tripDetails.backToMyTrips')}</Button>
       </div>
+      {downloadError && (
+        <div className="mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs font-semibold text-red-700 dark:text-red-300">
+          {downloadError}
+        </div>
+      )}
 
       <div className="space-y-6 print:space-y-4">
-        {flight && !flight.smartTripTicketId && (
-          <div className="bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 rounded-xl p-4 text-xs font-medium text-blue-900 dark:text-blue-300 flex items-start gap-3 print:hidden">
-            <Plane className="w-4 h-4 shrink-0 text-blue-600 mt-0.5" />
-            <div>
-              <span className="font-bold">Pre-Production Reservation:</span> SmartTrip application booking is confirmed. Live airline ticket issuance is not supported by the Travelport pre-production GDS account.
-            </div>
-          </div>
-        )}
         {flight && (
           <Card className="shadow-sm border-theme-border print:shadow-none print:border-gray-300">
             <CardHeader title={t('tripDetails.flightItinerary')} className="mb-4 pb-4 border-b border-theme-border print:border-gray-300" />
@@ -153,6 +181,7 @@ export default function TripDetails() {
                 <div className="text-center">
                   <p className="text-xl font-black text-primary">{new Date(flight.departureTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
                   <p className="font-bold text-primary mt-1">{flight.departureAirport}</p>
+                  {flight.departureAirportName && <p className="text-[10px] text-muted max-w-[130px] truncate">{flight.departureAirportName}</p>}
                   <p className="text-xs text-secondary">{new Date(flight.departureTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
                 </div>
                 
@@ -164,14 +193,15 @@ export default function TripDetails() {
                       <Plane className="h-4 w-4" />
                     </div>
                   </div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600 mt-2">
-                    {flight.stops === 0 ? 'Non-stop' : flight.stops > 0 ? `${flight.stops} stop${flight.stops === 1 ? '' : 's'}` : 'Non-stop'}
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mt-2">
+                    {flight.stops === 0 ? 'Non-stop' : flight.stopoverAirport ? `1 stop via ${flight.stopoverAirport}` : `${flight.stops} stop${flight.stops === 1 ? '' : 's'}`}
                   </p>
                 </div>
                 
                 <div className="text-center">
                   <p className="text-xl font-black text-primary">{new Date(flight.arrivalTime).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
                   <p className="font-bold text-primary mt-1">{flight.arrivalAirport}</p>
+                  {flight.arrivalAirportName && <p className="text-[10px] text-muted max-w-[130px] truncate">{flight.arrivalAirportName}</p>}
                   <p className="text-xs text-secondary">{new Date(flight.arrivalTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
                 </div>
               </div>
@@ -201,15 +231,22 @@ export default function TripDetails() {
             
             <div className="mt-6 pt-4 bg-elevated border-t border-theme-border print:border-gray-200 print:bg-transparent rounded-lg p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
               <div>
-                <p className="text-xs font-semibold text-muted mb-1">SmartTrip Ticket ID</p>
-                <p className="font-mono font-bold text-primary text-base">{flight.smartTripTicketId || 'Not issued — pre-production flow'}</p>
+                <p className="text-xs font-semibold text-muted mb-1">
+                  {isSimulatedBooking ? 'SmartTrip Sandbox Reference' : 'SmartTrip Ticket ID'}
+                </p>
+                <p className="font-mono font-bold text-primary text-base">{flight.smartTripTicketId || booking.bookingReference}</p>
               </div>
-              {flight.providerPnr && (
+              {flight.providerPnr ? (
                 <div className="text-left sm:text-right">
-                  <p className="text-xs font-semibold text-emerald-600 mb-1">Airline PNR / Record Locator</p>
-                  <p className="font-mono font-black text-emerald-700 text-lg tracking-widest">{flight.providerPnr}</p>
+                  <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Airline PNR / Record Locator</p>
+                  <p className="font-mono font-black text-emerald-700 dark:text-emerald-300 text-lg tracking-widest">{flight.providerPnr}</p>
                 </div>
-              )}
+              ) : isSimulatedBooking ? (
+                <div className="text-left sm:text-right">
+                  <p className="text-xs font-semibold text-amber-700 dark:text-amber-400 mb-0.5">Airline Ticket Status</p>
+                  <p className="text-xs font-medium text-secondary">Sandbox itinerary — no live airline PNR issued</p>
+                </div>
+              ) : null}
             </div>
           </Card>
         )}
@@ -356,7 +393,7 @@ export default function TripDetails() {
                       {p.dateOfBirth && <div><span className="text-xs font-semibold uppercase text-muted block">DOB</span><span className="font-medium text-secondary">{new Date(p.dateOfBirth).toLocaleDateString('en-GB')}</span></div>}
                       {p.gender && <div><span className="text-xs font-semibold uppercase text-muted block">Gender</span><span className="font-medium text-secondary">{p.gender}</span></div>}
                       {p.nationality && <div><span className="text-xs font-semibold uppercase text-muted block">Nationality</span><span className="font-medium text-secondary">{p.nationality}</span></div>}
-                      {flight && <div><span className="text-xs font-semibold uppercase text-muted block">Seat</span><span className="font-medium text-secondary">{flight.seat || 'Not assigned'}</span></div>}
+                      {flight && <div><span className="text-xs font-semibold uppercase text-muted block">Seat</span><span className="font-medium text-secondary">{assignedSeatList[idx] || (assignedSeatList.length === 1 && passengers.length === 1 ? assignedSeatList[0] : 'Not assigned')}</span></div>}
                       {flight && isIntl && p.passportNumber && (
                         <div className="col-span-2 pt-2"><span className="text-xs font-semibold uppercase text-muted block">Passport Number</span><span className="font-medium text-secondary">{p.passportNumber}</span></div>
                       )}
@@ -405,12 +442,12 @@ export default function TripDetails() {
                 <span className="font-black text-brand-600 text-xl">{formatMoney(parseFloat(booking.totalAmount), booking.currency)}</span>
               </div>
               
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 print:border-gray-300 bg-slate-50 dark:bg-slate-900/50 print:bg-transparent rounded p-3 flex justify-between items-center">
+              <div className="mt-6 pt-4 border-t border-theme-border print:border-gray-300 bg-elevated/60 print:bg-transparent rounded-lg p-3 flex justify-between items-center">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted block">Payment Status</span>
                   {(payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_') || !payment?.razorpayPaymentId) && (
                     <span className="text-[10px] text-muted font-medium">
-                      Simulated demo transaction
+                      Sandbox checkout · No real charge
                       {payment?.transactionId?.startsWith('dev_mock_') && (() => {
                         const parts = payment.transactionId.split('_');
                         const method = parts[2] && !/^\d+$/.test(parts[2]) ? parts[2].toUpperCase() : null;
@@ -420,7 +457,7 @@ export default function TripDetails() {
                   )}
                 </div>
                 <Badge variant={payment?.status === 'SUCCESS' || payment?.status === 'COMPLETED' ? 'green' : payment?.status === 'PENDING' ? 'yellow' : payment?.status === 'REFUNDED' ? 'blue' : 'gray'} className="text-xs">
-                  {(payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_')) ? 'SIMULATED' : (payment?.status || 'PENDING')}
+                  {payment?.status || 'PENDING'}
                 </Badge>
               </div>
 
@@ -448,7 +485,7 @@ export default function TripDetails() {
                     <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 print:border-gray-300 flex flex-col gap-1">
                       <span className="text-xs font-semibold text-muted uppercase tracking-wider">Refund Reference</span>
                       <span className="text-xs font-mono bg-elevated px-2 py-1.5 rounded text-primary break-all">
-                        {payment.razorpayRefundId.includes('dev_mock') ? 'Development/Mock' : payment.razorpayRefundId}
+                        {payment.razorpayRefundId.includes('dev_mock') ? 'Sandbox Refund Processed' : payment.razorpayRefundId}
                       </span>
                     </div>
                   )}

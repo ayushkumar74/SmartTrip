@@ -462,26 +462,26 @@ export default function Hotels() {
                   <Loader2 className="w-12 h-12 animate-spin text-blue-600" />
                 </div>
               ) : !submittedSearch ? (
-                <div className="bg-amber-50 text-amber-800 p-6 rounded-xl text-center border border-amber-200">
+                <div className="bg-amber-50 dark:bg-amber-950/35 text-amber-800 dark:text-amber-300 p-6 rounded-xl text-center border border-amber-200 dark:border-amber-800/50">
                   <Search className="w-8 h-8 mx-auto mb-2" />
                   <h3 className="font-bold text-lg mb-1">Search for your stay</h3>
                   <p className="text-sm">Select a destination, check-in, and check-out dates, then click Search.</p>
                 </div>
               ) : !isDateOnly(checkIn) || !isDateOnly(checkOut) ? (
-                <div className="bg-amber-50 text-amber-800 p-6 rounded-xl text-center border border-amber-200">
+                <div className="bg-amber-50 dark:bg-amber-950/35 text-amber-800 dark:text-amber-300 p-6 rounded-xl text-center border border-amber-200 dark:border-amber-800/50">
                   <Calendar className="w-8 h-8 mx-auto mb-2" />
                   <h3 className="font-bold text-lg mb-1">Choose your stay dates</h3>
                   <p className="text-sm">Check-in and check-out dates are required to search hotels.</p>
                 </div>
               ) : error ? (
-                <div className="bg-red-50 text-red-700 p-6 rounded-xl text-center border border-red-200">
+                <div className="bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 p-6 rounded-xl text-center border border-red-200 dark:border-red-800/60">
                   <AlertTriangle className="w-8 h-8 mx-auto mb-2" />
                   <h3 className="font-bold text-lg mb-1">Search Error</h3>
                   <p className="text-sm">{error}</p>
                 </div>
               ) : filteredHotels.length === 0 ? (
                 <div data-testid="hotel-empty-state" className="bg-surface rounded-2xl border border-theme-border p-8 md:p-12 text-center shadow-sm max-w-2xl mx-auto">
-                  <div className="w-14 h-14 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
                     <Hotel className="w-7 h-7" />
                   </div>
                   <h3 className="text-xl font-black text-primary mb-2">
@@ -550,13 +550,8 @@ export default function Hotels() {
                             <Star key={i} className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
                           ))}
                         </div>
-                        {(hotel.isDemo || hotel.provider === 'DATABASE' || hotel.id?.startsWith('db_')) && (
-                          <span className="text-[10px] font-semibold text-secondary bg-elevated border border-theme-border px-2 py-0.5 rounded tracking-wide">
-                            Demo inventory
-                          </span>
-                        )}
                         {hotel.highlight && (
-                          <span className="bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded">
+                          <span className="bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded">
                             {hotel.highlight}
                           </span>
                         )}
