@@ -4,6 +4,15 @@ import { dataScienceService } from './dataScience.service.js';
 const handleError = (res, error) => sendError(res, error.statusCode || 400, error.message);
 
 export const dataScienceController = {
+  async getRecommendationHealth(_req, res) {
+    try {
+      const health = await dataScienceService.getRecommendationHealth();
+      return sendSuccess(res, 200, 'Recommendation service health inspected', health);
+    } catch (error) {
+      return handleError(res, error);
+    }
+  },
+
   async getRecommendations(req, res) {
     try {
       const recommendations = await dataScienceService.getRecommendations(req.user.id, req.body);

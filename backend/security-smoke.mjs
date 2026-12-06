@@ -24,11 +24,13 @@ async function createUser(email, name) {
 
 async function main() {
   let bookingId;
+  let flightId;
   try {
     const owner = await createUser(emails[0], `Security A ${runId}`);
     const other = await createUser(emails[1], `Security B ${runId}`);
-    const flight = await prisma.flightOffer.findFirst({ where: { active: true, priceINR: { gte: 1000 } }, select: { id: true } });
+    const flight = await prisma.flightOffer.findFirst({ where: { active: true, priceINR: { gte: 1000 }, availableSeats: { gte: 1 } }, select: { id: true } });
     assert(flight, 'seeded flight missing');
+    flightId = flight.id;
     const missingFare = await request('/bookings', { method: 'POST', body: JSON.stringify({ flightId: `db_${flight.id}`, passengerData: [{ firstName: 'Security', lastName: 'Tester', dateOfBirth: '1990-01-01', gender: 'OTHER', nationality: 'Indian' }] }) }, owner.cookie);
     assert(missingFare.response.status === 400, `booking without fareId returned ${missingFare.response.status}`);
     const created = await request('/bookings', { method: 'POST', body: JSON.stringify({ flightId: `db_${flight.id}`, fareId: 'saver', passengerData: [{ firstName: 'Security', lastName: 'Tester', dateOfBirth: '1990-01-01', gender: 'OTHER', nationality: 'Indian' }] }) }, owner.cookie);
@@ -45,7 +47,12 @@ async function main() {
     console.log('BOOKING OWNERSHIP: PASS');
     console.log('ADMIN AUTHORIZATION: PASS');
   } finally {
-    if (bookingId) await prisma.booking.deleteMany({ where: { id: bookingId } });
+    if (bookingId) {
+      await prisma.booking.deleteMany({ where: { id: bookingId } });
+      if (flightId) {
+        await prisma.flightOffer.update({ where: { id: flightId }, data: { availableSeats: { increment: 1 } } }).catch(() => {});
+      }
+    }
     await prisma.user.deleteMany({ where: { email: { in: emails } } });
     assert(await prisma.user.count({ where: { email: { in: emails } } }) === 0, 'security smoke users remain after cleanup');
     console.log('SECURITY CLEANUP: PASS');

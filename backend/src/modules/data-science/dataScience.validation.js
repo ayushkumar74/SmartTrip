@@ -11,6 +11,11 @@ export const recommendationSchema = z.object({
   startDate: date.optional(),
   endDate: date.optional(),
   searchContext: object,
+  budget: z.union([z.number(), z.string()]).optional(),
+  interest: z.string().optional(),
+  duration: z.union([z.number(), z.string()]).optional(),
+  travelType: z.string().optional(),
+  travel_type: z.string().optional(),
 }).strict();
 
 export const priceIntelligenceSchema = z.object({

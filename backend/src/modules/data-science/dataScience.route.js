@@ -12,6 +12,7 @@ import {
 const router = express.Router();
 router.use(authenticate);
 
+router.get('/recommend/health', dataScienceController.getRecommendationHealth);
 router.post('/recommend', validateRequest(recommendationSchema), dataScienceController.getRecommendations);
 router.post('/price-intelligence', validateRequest(priceIntelligenceSchema), dataScienceController.getPriceIntelligence);
 router.post('/trip-plan', validateRequest(tripPlannerSchema), dataScienceController.generateTripPlan);

@@ -88,6 +88,7 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
   const [showHotelGuests, setShowHotelGuests] = useState(false);
 
   const [planDestination, setPlanDestination] = useState('');
+  const [exploreQuery, setExploreQuery] = useState('');
 
   const fromTimer = useRef(null);
   const toTimer = useRef(null);
@@ -1284,13 +1285,20 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
             <div className={`flex flex-col md:flex-row rounded-xl border border-theme-border bg-surface relative items-center w-full`}>
               <div className={`flex-1 w-full hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group rounded-xl p-4 md:p-6`}>
                 <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3 h-3"/> Discover new destinations</label>
-                <input type="text" placeholder="Anywhere in the world" className={`w-full font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 dark:placeholder-slate-700 outline-none bg-transparent text-2xl`} />
+                <input
+                  type="text"
+                  value={exploreQuery}
+                  onChange={(e) => setExploreQuery(e.target.value)}
+                  placeholder="Anywhere in the world"
+                  className={`w-full font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 dark:placeholder-slate-700 outline-none bg-transparent text-2xl`}
+                />
               </div>
             </div>
             <div className="flex flex-col md:flex-row md:items-center justify-end gap-4 mt-4">
               <div className="shrink-0 w-full md:w-auto">
                 <Button onClick={() => {
-                  navigate('/explore');
+                  const q = exploreQuery.trim();
+                  navigate(q ? `/explore?search=${encodeURIComponent(q)}` : '/explore');
                 }} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                   <div className="flex items-center justify-center gap-2">
                     {t('dashboard.explore.button')}

@@ -36,22 +36,31 @@ for column in text_columns:
 
 
 @app.route("/")
+@app.route("/health")
 def home():
     return jsonify({
-        "message": "SmartTrip Recommendation API is running!"
+        "message": "SmartTrip Recommendation API is running!",
+        "status": "ok",
+        "dataset_rows": int(len(df))
     })
 
 
 @app.route("/recommend", methods=["POST"])
 def recommend():
     try:
-        # Get user input from React
-        data = request.get_json()
+        # Get user input safely
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict):
+            return jsonify({"error": "Invalid JSON request body"}), 400
 
-        user_budget = float(data.get("budget", 0))
-        interest = str(data.get("interest", "")).strip()
-        user_duration = int(data.get("duration", 0))
-        travel_type = str(data.get("travel_type", "")).strip()
+        try:
+            user_budget = float(data.get("budget", 0))
+            user_duration = int(float(data.get("duration", 0)))
+        except (TypeError, ValueError):
+            return jsonify({"error": "Budget and duration must be valid numbers"}), 400
+
+        interest = str(data.get("interest") or "").strip()
+        travel_type = str(data.get("travel_type") or "").strip()
 
         # Validate inputs
         if user_budget <= 0:
@@ -429,6 +438,6 @@ def destination_details():
 
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("RECOMMENDATION_PORT") or os.environ.get("PORT", 5001))
     debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
     app.run(host="0.0.0.0", port=port, debug=debug, use_reloader=False)
