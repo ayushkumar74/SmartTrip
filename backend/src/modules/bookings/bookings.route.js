@@ -12,6 +12,7 @@ router.post('/hotel', bookingController.createHotelBooking);
 router.post('/package', bookingController.createPackageBooking);
 router.get('/', bookingController.getUserBookings);
 router.patch('/:id/cancel', bookingController.cancelBooking);
+router.get('/:id/ticket', bookingController.downloadBookingTicket);
 router.get('/:id', bookingController.getBookingDetails);
 
 export default router;

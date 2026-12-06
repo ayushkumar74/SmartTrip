@@ -9,11 +9,13 @@ export const registerUser = async (req, res) => {
     const user = await authService.createUser(req.body);
 
     // Send email verification OTP
-    await otpService.requestOtp(user.email, 'REGISTRATION');
+    const otpResult = await otpService.requestOtp(user.email, 'REGISTRATION');
 
     sendSuccess(res, 201, 'Verification code sent to your email. Please verify to activate your account.', {
       email: user.email,
       requiresVerification: true,
+      isDemo: Boolean(otpResult?.isDemo),
+      testOtp: otpResult?.testOtp,
     });
   } catch (error) {
     if (error.message === 'Email is already registered' || error.statusCode === 409) {
@@ -58,12 +60,14 @@ export const googleAuth = async (req, res) => {
     // Find or create user securely
     const user = await authService.findOrCreateGoogleUser(payload);
 
-    // Enforce email OTP verification - Google login must not bypass required OTP
-    await otpService.requestOtp(user.email, 'LOGIN');
+    // Google has cryptographically verified identity and email_verified; issue session cookie
+    authService.generateCookieToken(res, user.id);
 
-    sendSuccess(res, 200, 'One-time verification code sent to your email.', {
-      email: user.email,
-      requiresOtp: true,
+    const profileIncomplete = !user.name || user.name === 'Traveler' || user.name.includes('@');
+
+    sendSuccess(res, 200, 'Google sign-in successful', {
+      user: authService.sanitizeUser(user),
+      profileIncomplete,
     });
   } catch (error) {
     if (error.message && error.message.includes('not configured')) {

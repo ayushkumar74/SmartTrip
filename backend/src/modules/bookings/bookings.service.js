@@ -32,34 +32,41 @@ const bookingLock = async (tx, bookingId) => {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`smarttrip:booking:${bookingId}`}, 0))`;
 };
 
-const enrichBookingDetails = async (booking) => {
+export const enrichBookingDetails = async (booking) => {
   if (!booking) return booking;
 
   const enriched = addCancellationCurrency({ ...booking });
   if (booking.flightBooking?.externalBookingId) {
     try {
       let flight = null;
-      if (booking.flightBooking.externalBookingId.startsWith('db_')) {
+      if (booking.flightBooking.externalBookingId.startsWith('db_') && !booking.flightBooking.externalBookingId.startsWith('db_sched_')) {
         const offer = await prisma.flightOffer.findUnique({
           where: { id: booking.flightBooking.externalBookingId.replace('db_', '') },
           include: { airline: true },
         });
         const airports = offer ? await prisma.airport.findMany({
           where: { iataCode: { in: [offer.departureIata, offer.arrivalIata] } },
-          select: { iataCode: true, city: true, countryCode: true },
+          select: { iataCode: true, name: true, city: true, countryCode: true },
         }) : [];
         const airportsByCode = new Map(airports.map((airport) => [airport.iataCode, airport]));
+        const isVistaraLegacy = offer?.airline?.iataCode === 'UK';
         flight = offer && {
-          airline: offer.airline.name,
-          airlineCode: offer.airline.iataCode,
-          airlineIcaoCode: offer.airline.icaoCode,
-          airlineLogoUrl: offer.airline.logoUrl,
+          airline: isVistaraLegacy ? 'Air India' : offer.airline.name,
+          airlineCode: isVistaraLegacy ? 'AI' : offer.airline.iataCode,
+          airlineIcaoCode: isVistaraLegacy ? 'AIC' : offer.airline.icaoCode,
+          airlineLogoUrl: isVistaraLegacy ? '/images/airlines/AI.png' : offer.airline.logoUrl,
           departureAirport: offer.departureIata,
+          departureAirportName: airportsByCode.get(offer.departureIata)?.name || null,
           arrivalAirport: offer.arrivalIata,
+          arrivalAirportName: airportsByCode.get(offer.arrivalIata)?.name || null,
           departureCity: airportsByCode.get(offer.departureIata)?.city || offer.departureIata,
           arrivalCity: airportsByCode.get(offer.arrivalIata)?.city || offer.arrivalIata,
           departureCountryCode: airportsByCode.get(offer.departureIata)?.countryCode,
           arrivalCountryCode: airportsByCode.get(offer.arrivalIata)?.countryCode,
+          cabinClass: offer.cabinClass || booking.flightBooking.fareClass || 'ECONOMY',
+          cabinBaggageKg: offer.cabinBaggageKg ?? 7,
+          checkInBaggageKg: offer.checkInBaggageKg ?? 15,
+          baggage: offer.baggageAllowance || `${offer.cabinBaggageKg ?? 7}kg Cabin, ${offer.checkInBaggageKg ?? 15}kg Check-in`,
           currency: booking.currency,
           stops: offer.stops,
         };
@@ -71,17 +78,19 @@ const enrichBookingDetails = async (booking) => {
         }
       }
 
-      // Fetch airport master data for departure & arrival locations to ensure complete display
+      // Fetch airport master data for departure, arrival, and any stopover airport
       const depIata = flight?.departureAirport || booking.flightBooking.departureLocation;
       const arrIata = flight?.arrivalAirport || booking.flightBooking.arrivalLocation;
+      const stopIata = flight?.stopoverAirport || null;
       const airportRecords = await prisma.airport.findMany({
-        where: { iataCode: { in: [depIata, arrIata].filter(Boolean) } },
+        where: { iataCode: { in: [depIata, arrIata, stopIata].filter(Boolean) } },
         select: { iataCode: true, city: true, countryCode: true, name: true }
       });
       const airportsMap = new Map(airportRecords.map(a => [a.iataCode, a]));
 
       // Infer airline from flight number prefix if flight metadata is not available
-      const carrierPrefix = booking.flightBooking.flightNumber?.match(/^[A-Za-z0-9]{2}/)?.[0]?.toUpperCase() || null;
+      const rawPrefix = booking.flightBooking.flightNumber?.match(/^[A-Za-z0-9]{2}/)?.[0]?.toUpperCase() || null;
+      const carrierPrefix = rawPrefix === 'UK' ? 'AI' : rawPrefix;
       const airlineRecord = carrierPrefix ? await prisma.airline.findUnique({ where: { iataCode: carrierPrefix } }) : null;
 
       enriched.flightBooking = {
@@ -91,12 +100,26 @@ const enrichBookingDetails = async (booking) => {
         airlineIcaoCode: flight?.airlineIcaoCode || airlineRecord?.icaoCode || null,
         airlineLogoUrl: flight?.airlineLogoUrl || airlineRecord?.logoUrl || null,
         departureAirport: depIata,
+        departureAirportName: flight?.departureAirportName || airportsMap.get(depIata)?.name || null,
         arrivalAirport: arrIata,
+        arrivalAirportName: flight?.arrivalAirportName || airportsMap.get(arrIata)?.name || null,
         departureCity: flight?.departureCity || airportsMap.get(depIata)?.city || depIata,
         arrivalCity: flight?.arrivalCity || airportsMap.get(arrIata)?.city || arrIata,
         departureCountryCode: flight?.departureCountryCode || airportsMap.get(depIata)?.countryCode || null,
         arrivalCountryCode: flight?.arrivalCountryCode || airportsMap.get(arrIata)?.countryCode || null,
+        departureTerminal: flight?.departureTerminal || null,
+        arrivalTerminal: flight?.arrivalTerminal || null,
+        stopoverAirport: stopIata,
+        stopoverAirportName: stopIata ? (airportsMap.get(stopIata)?.name || null) : null,
+        stopoverCity: stopIata ? (airportsMap.get(stopIata)?.city || stopIata) : null,
         cabinClass: flight?.cabinClass || booking.flightBooking.fareClass || 'ECONOMY',
+        cabinBaggageKg: flight?.cabinBaggageKg ?? null,
+        checkInBaggageKg: flight?.checkInBaggageKg ?? null,
+        baggage: flight?.baggage || null,
+        fareConditions: flight?.fareConditions || null,
+        segments: Array.isArray(flight?.segments) ? flight.segments : null,
+        providerPnr: booking.flightBooking.provider !== 'DATABASE' ? (flight?.providerPnr || null) : null,
+        airlineTicketNumber: booking.flightBooking.provider !== 'DATABASE' ? (flight?.airlineTicketNumber || null) : null,
         duration: flight?.duration || null,
         currency: booking.currency,
         stops: flight?.stops ?? 0,
@@ -183,10 +206,11 @@ export const bookingService = {
     const bookingReference = genRef('ST-FLT');
     const isDuffel = flightId.startsWith('duffel');
     const isTravelport = flightId.startsWith('tp_');
+    const isCuratedSchedule = flightId.startsWith('db_sched_');
 
-    // 3. Atomic transaction: decrement DB inventory (if demo) + Booking + FlightBooking + Passengers + Payment
+    // 3. Atomic transaction: decrement DB inventory (if persistent offer) + Booking + FlightBooking + Passengers + Payment
     const booking = await prisma.$transaction(async (tx) => {
-      if (flightId.startsWith('db_')) {
+      if (flightId.startsWith('db_') && !isCuratedSchedule) {
         const offerId = flightId.replace('db_', '');
         const decremented = await tx.flightOffer.updateMany({
           where: {
@@ -221,7 +245,7 @@ export const bookingService = {
           bookingId:         newBooking.id,
           provider:          isDuffel ? 'DUFFEL' : isTravelport ? 'TRAVELPORT' : 'DATABASE',
           externalBookingId: flightId,
-          flightOfferId:     flightId.startsWith('db_') ? flightId.replace('db_', '') : null,
+          flightOfferId:     (flightId.startsWith('db_') && !isCuratedSchedule) ? flightId.replace('db_', '') : null,
           fareClass:         fare.id,
           flightNumber:      flight.flightNumber,
           departureLocation: flight.departureAirport,
@@ -533,6 +557,29 @@ export const bookingService = {
 
     if (!booking) throw new Error('Booking not found or access denied');
     return enrichBookingDetails(booking);
+  },
+
+  /** Internal helper to hydrate full authoritative booking details for email/PDF generation. */
+  async getEnrichedBookingBySystemId(bookingId) {
+    const booking = await prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: {
+        flightBooking: true,
+        hotelBooking: true,
+        packageBooking: true,
+        passengers: true,
+        payments: {
+          select: {
+            id: true, status: true, amount: true, currency: true,
+            paymentProvider: true, transactionId: true, razorpayPaymentId: true,
+            createdAt: true, refundStatus: true, razorpayRefundId: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+        cancellations: { select: { id: true, status: true, reason: true, refundAmount: true, createdAt: true } },
+      },
+    });
+    return booking ? enrichBookingDetails(booking) : null;
   },
 
   // ── Cancellation ───────────────────────────────────────────────────────────

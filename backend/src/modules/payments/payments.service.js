@@ -233,12 +233,22 @@ export const paymentService = {
         message: `Payment completed for booking ${result.booking.bookingReference}.`,
       });
 
-      // Deliver booking confirmation to account owner
+      // Hydrate complete authoritative booking record so confirmation email + PDF attachment match DB 1:1
+      let enrichedBooking = null;
+      try {
+        const { bookingService } = await import('../bookings/bookings.service.js');
+        enrichedBooking = await bookingService.getEnrichedBookingBySystemId(bookingId);
+      } catch (hydrateErr) {
+        console.warn('[Email Confirmation Hydration Warning]:', hydrateErr.message);
+      }
+
+      // Deliver booking confirmation + PDF e-ticket to account owner
       const accountOwner = await prisma.user.findUnique({ where: { id: userId } });
       if (accountOwner?.email) {
         sendBookingConfirmationEmail({
           to: accountOwner.email,
           recipientName: accountOwner.name,
+          booking: enrichedBooking,
           bookingReference: result.booking.bookingReference,
           bookingType: result.booking.type,
           totalAmount: result.booking.totalAmount,
@@ -246,7 +256,7 @@ export const paymentService = {
         }).catch((err) => console.warn('[Email Confirmation Owner Error]:', err.message));
       }
 
-      // If flight passenger has a separate email, send ticket confirmation to passenger
+      // If flight passenger has a separate email, send ticket confirmation + PDF e-ticket to passenger
       const firstPassenger = await prisma.passenger.findFirst({
         where: { bookingId },
         orderBy: { id: 'asc' },
@@ -259,6 +269,7 @@ export const paymentService = {
         sendBookingConfirmationEmail({
           to: firstPassenger.email,
           recipientName: `${firstPassenger.firstName} ${firstPassenger.lastName}`,
+          booking: enrichedBooking,
           bookingReference: result.booking.bookingReference,
           bookingType: result.booking.type,
           totalAmount: result.booking.totalAmount,

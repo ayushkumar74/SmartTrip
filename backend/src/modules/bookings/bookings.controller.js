@@ -1,6 +1,8 @@
 import { bookingService } from './bookings.service.js';
 import { sendSuccess, sendError } from '../../utils/apiResponse.js';
 import { isDateOnly, validateFlightPassengers, validateHotelGuests } from '../../utils/requestValidation.js';
+import { generateBookingTicketPdf } from '../../services/ticketPdf.service.js';
+import { getTicketFilename } from '../../utils/bookingDocumentData.js';
 
 export const bookingController = {
   async createBooking(req, res) {
@@ -81,6 +83,25 @@ export const bookingController = {
     } catch (error) {
       console.error('[Get Booking Details Error]:', error);
       return sendError(res, error.message.includes('not found') ? 404 : 500, error.message);
+    }
+  },
+
+  async downloadBookingTicket(req, res) {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+
+      const booking = await bookingService.getBookingById(userId, id);
+      const pdfBuffer = await generateBookingTicketPdf(booking);
+      const filename = getTicketFilename(booking);
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.setHeader('Content-Length', String(pdfBuffer.length));
+      return res.status(200).send(pdfBuffer);
+    } catch (error) {
+      console.error('[Download Booking Ticket Error]:', error);
+      return sendError(res, error.message?.includes('not found') ? 404 : 500, error.message);
     }
   },
 

@@ -1,18 +1,28 @@
 import FlightProvider from './FlightProvider.js';
 import prisma from '../../../config/prisma.js';
 import { formatFlightIsoTimestamp } from '../../../utils/flightTimezone.js';
+import {
+  generateCuratedOffers,
+  normalizeLegacyCarrier,
+  resolveCuratedOfferById,
+} from '../data/curatedFlightCatalog.js';
 
 export default class DatabaseFlightProvider extends FlightProvider {
   /**
    * Normalizes DB FlightOffer to SmartTrip standard format
    */
   _normalize(offer) {
+    const normalizedCarrier = normalizeLegacyCarrier(
+      offer.airline?.iataCode,
+      offer.airline?.name,
+      offer.flightNumber
+    );
     const depIso = formatFlightIsoTimestamp(offer.departureTime, undefined, offer.departureIata, offer.departureAirport?.countryCode);
     const arrIso = formatFlightIsoTimestamp(offer.arrivalTime, undefined, offer.arrivalIata, offer.arrivalAirport?.countryCode);
     const baseFare = parseFloat(offer.priceINR);
     const taxes = 45;
     const totalPrice = parseFloat((baseFare + taxes).toFixed(2));
-    const isFullService = ['AI', 'UK', 'EK', 'SQ', 'BA', 'LH', 'QR', 'AF', 'TG'].includes(offer.airline.iataCode);
+    const isFullService = ['AI', 'EK', 'SQ', 'BA', 'LH', 'QR', 'AF', 'TG'].includes(normalizedCarrier.airlineCode);
     const isRefundable = isFullService || offer.cabinClass !== 'ECONOMY';
 
     return {
@@ -21,8 +31,8 @@ export default class DatabaseFlightProvider extends FlightProvider {
       providerSource: 'database',
       inventoryType: 'DEMO',
       isLive: false,
-      airline: offer.airline.name,
-      flightNumber: offer.flightNumber,
+      airline: normalizedCarrier.airlineName,
+      flightNumber: normalizedCarrier.flightNumber,
       departureAirport: offer.departureIata,
       departureCity: offer.departureAirport?.city || offer.departureIata,
       departureCountryCode: offer.departureAirport?.countryCode,
@@ -61,19 +71,25 @@ export default class DatabaseFlightProvider extends FlightProvider {
       cabinBaggagePieces: offer.cabinBaggagePieces,
       checkInBaggageKg: offer.checkInBaggageKg,
       checkInBaggagePieces: offer.checkInBaggagePieces,
-      airlineCode: offer.airline.iataCode,
-      airlineIcaoCode: offer.airline.icaoCode,
-      airlineLogoUrl: offer.airline.logoUrl
+      airlineCode: normalizedCarrier.airlineCode,
+      airlineIcaoCode: normalizedCarrier.airlineIcaoCode || offer.airline?.icaoCode,
+      airlineLogoUrl: normalizedCarrier.airlineLogoUrl || offer.airline?.logoUrl
     };
+  }
+
+  async _loadAirportMap(codes = []) {
+    const cleanCodes = [...new Set(codes.map((c) => String(c || '').trim().toUpperCase()).filter(Boolean))];
+    if (cleanCodes.length === 0) return new Map();
+    const airports = await prisma.airport.findMany({
+      where: { iataCode: { in: cleanCodes } },
+      select: { iataCode: true, city: true, countryCode: true },
+    });
+    return new Map(airports.map((airport) => [airport.iataCode, airport]));
   }
 
   async _withAirportNames(offers) {
     const codes = [...new Set(offers.flatMap((offer) => [offer.departureIata, offer.arrivalIata]))];
-    const airports = await prisma.airport.findMany({
-      where: { iataCode: { in: codes } },
-      select: { iataCode: true, city: true, countryCode: true },
-    });
-    const byCode = new Map(airports.map((airport) => [airport.iataCode, airport]));
+    const byCode = await this._loadAirportMap(codes);
     return offers.map((offer) => ({
       ...offer,
       departureAirport: byCode.get(offer.departureIata),
@@ -82,7 +98,7 @@ export default class DatabaseFlightProvider extends FlightProvider {
   }
 
   async searchFlights(criteria = {}) {
-    let whereClause = { active: true };
+    let whereClause = { active: true, priceINR: { gte: 1000 } };
 
     if (criteria.from) {
       whereClause.departureIata = { equals: criteria.from.trim(), mode: 'insensitive' };
@@ -97,9 +113,10 @@ export default class DatabaseFlightProvider extends FlightProvider {
     const passengerCount = Math.max(1, Number(criteria.passengers || criteria.adults) || 1);
     whereClause.availableSeats = { gte: passengerCount };
 
+    const dateStr = typeof criteria.date === 'string' ? criteria.date.split('T')[0] : '';
+
     // Robust UTC date match (covers entire calendar day regardless of local time)
     if (criteria.date) {
-      const dateStr = typeof criteria.date === 'string' ? criteria.date.split('T')[0] : '';
       if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
         const [year, month, day] = dateStr.split('-').map(Number);
         const startOfDay = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
@@ -126,14 +143,47 @@ export default class DatabaseFlightProvider extends FlightProvider {
     });
 
     const enrichedOffers = await this._withAirportNames(offers);
-    return enrichedOffers.map(offer => {
+    const dbNormalized = enrichedOffers.map(offer => {
       const normalized = this._normalize(offer);
       normalized.fareOptions = this._generateFareOptions(normalized.price);
       return normalized;
     });
+
+    // Augment with structured curated multi-airline route inventory when from/to/date specified
+    let combined = dbNormalized;
+    if (criteria.from && criteria.to && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      const airportMap = await this._loadAirportMap([criteria.from, criteria.to]);
+      const curated = generateCuratedOffers(
+        {
+          from: criteria.from,
+          to: criteria.to,
+          date: dateStr,
+          cabinClass: criteria.cabinClass || 'ECONOMY',
+          passengers: passengerCount,
+        },
+        airportMap
+      );
+      if (curated.length > 0) {
+        const seenFlightNums = new Set(dbNormalized.map((f) => `${f.airlineCode}:${f.flightNumber}`));
+        const uniqueCurated = curated.filter((f) => !seenFlightNums.has(`${f.airlineCode}:${f.flightNumber}`));
+        combined = [...dbNormalized, ...uniqueCurated];
+      }
+    }
+
+    return combined;
   }
 
   async getFlightById(id) {
+    if (String(id || '').startsWith('db_sched_')) {
+      const parts = String(id).slice('db_sched_'.length).split('_');
+      const airportMap = parts.length >= 2 ? await this._loadAirportMap([parts[0], parts[1]]) : new Map();
+      const curated = resolveCuratedOfferById(id, airportMap);
+      if (!curated) {
+        throw new Error('Flight offer not found');
+      }
+      return curated;
+    }
+
     // ID will come as db_UUID
     const realId = id.replace('db_', '');
     
@@ -213,6 +263,7 @@ export default class DatabaseFlightProvider extends FlightProvider {
 
     const whereClause = {
       active: true,
+      priceINR: { gte: 1000 },
       departureIata: { equals: criteria.from, mode: 'insensitive' },
       arrivalIata: { equals: criteria.to, mode: 'insensitive' },
       departureTime: {
@@ -225,23 +276,45 @@ export default class DatabaseFlightProvider extends FlightProvider {
       whereClause.cabinClass = { equals: criteria.cabinClass, mode: 'insensitive' };
     }
 
-    const offers = await prisma.flightOffer.findMany({
-      where: whereClause,
-      select: {
-        departureTime: true,
-        priceINR: true
-      },
-      orderBy: {
-        priceINR: 'asc'
-      }
-    });
+    const [offers, airportMap] = await Promise.all([
+      prisma.flightOffer.findMany({
+        where: whereClause,
+        select: {
+          departureTime: true,
+          priceINR: true
+        },
+        orderBy: {
+          priceINR: 'asc'
+        }
+      }),
+      this._loadAirportMap([criteria.from, criteria.to]),
+    ]);
 
+    const passengerCount = Math.max(1, Number(criteria.passengers || criteria.adults) || 1);
     const minPriceByDate = new Map();
     for (const offer of offers) {
       const dateStr = offer.departureTime.toISOString().split('T')[0];
       const price = parseFloat(offer.priceINR);
       if (!minPriceByDate.has(dateStr) || price < minPriceByDate.get(dateStr)) {
         minPriceByDate.set(dateStr, price);
+      }
+    }
+
+    for (const dateStr of dates) {
+      const curated = generateCuratedOffers(
+        {
+          from: criteria.from,
+          to: criteria.to,
+          date: dateStr,
+          cabinClass: criteria.cabinClass || 'ECONOMY',
+          passengers: passengerCount,
+        },
+        airportMap
+      );
+      for (const item of curated) {
+        if (!minPriceByDate.has(dateStr) || item.price < minPriceByDate.get(dateStr)) {
+          minPriceByDate.set(dateStr, item.price);
+        }
       }
     }
 

@@ -6,9 +6,11 @@ import { formatFlightIsoTimestamp } from '../../../utils/flightTimezone.js';
 const AIRLINE_NAMES = {
   'AI': 'Air India',
   '6E': 'IndiGo',
+  'IX': 'Air India Express',
   'SG': 'SpiceJet',
-  'UK': 'Vistara',
+  'UK': 'Air India',
   'QP': 'Akasa Air',
+  '9I': 'Alliance Air',
   'EK': 'Emirates',
   'BA': 'British Airways',
   'SQ': 'Singapore Airlines',

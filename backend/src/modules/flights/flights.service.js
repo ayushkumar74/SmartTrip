@@ -2,6 +2,7 @@ import DatabaseFlightProvider from './providers/DatabaseFlightProvider.js';
 import DuffelProvider from './providers/DuffelProvider.js';
 import TravelportProvider from './providers/TravelportProvider.js';
 import { shouldFallbackToDatabase } from '../../utils/providerFallback.js';
+import { isIndianAirportCode, normalizeLegacyCarrier } from './data/curatedFlightCatalog.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -93,19 +94,35 @@ export const flightService = {
       }
 
       if (results !== undefined) {
-        const liveFlights = (Array.isArray(results) ? results : []).map(f => ({
-          ...f,
-          source: 'Live',
-          providerSource: activeProviderSource,
-          isLive: true
-        }));
+        const liveFlights = (Array.isArray(results) ? results : []).map(f => {
+          const normalized = normalizeLegacyCarrier(f.airlineCode, f.airline, f.flightNumber);
+          return {
+            ...f,
+            airline: normalized.airlineName,
+            airlineCode: normalized.airlineCode,
+            flightNumber: normalized.flightNumber,
+            airlineLogoUrl: normalized.airlineLogoUrl || f.airlineLogoUrl,
+            source: 'Live',
+            providerSource: activeProviderSource,
+            isLive: true
+          };
+        });
 
-        sortFlightList(liveFlights);
-        liveFlights.isLive = true;
-        liveFlights.providerSource = activeProviderSource;
-        liveFlights.liveFlights = liveFlights;
-        liveFlights.demoFlights = [];
-        return liveFlights;
+        const uniqueLiveCarriers = new Set(liveFlights.map(f => f.airlineCode).filter(Boolean));
+        const isDomesticIndia = isIndianAirportCode(criteria.from) && isIndianAirportCode(criteria.to);
+        const isSingleCarrierIndiaResponse = isDomesticIndia && liveFlights.length > 0 && uniqueLiveCarriers.size === 1;
+        const isTravelportEmptyDomesticRoute = activeProviderSource === 'travelport' && isDomesticIndia && liveFlights.length === 0;
+        const needsDiverseDatabaseFallback = isSingleCarrierIndiaResponse || isTravelportEmptyDomesticRoute;
+
+        if (!needsDiverseDatabaseFallback) {
+          sortFlightList(liveFlights);
+          liveFlights.isLive = true;
+          liveFlights.providerSource = activeProviderSource;
+          liveFlights.liveFlights = liveFlights;
+          liveFlights.demoFlights = [];
+          return liveFlights;
+        }
+        console.warn(`[Flight Provider Diversity] ${activeProviderSource} returned ${liveFlights.length} flight(s) across ${uniqueLiveCarriers.size} airline(s) for ${criteria.from}->${criteria.to}; falling back to curated multi-airline catalog.`);
       }
     }
 

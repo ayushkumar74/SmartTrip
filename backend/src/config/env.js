@@ -25,6 +25,7 @@ export const envSchema = z.object({
   PORT: emptyToUndefined(z.string().regex(/^\d+$/, 'PORT must be a numeric string').default('5000')),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required').url('DATABASE_URL must be a valid URL'),
   CORS_ORIGIN: emptyToUndefined(z.string().optional()),
+  TUNNEL_ORIGIN: emptyToUndefined(z.string().optional()),
   TRUST_PROXY: emptyToUndefined(z.string().optional()),
   SHUTDOWN_TIMEOUT_MS: emptyToUndefined(
     z.string()
@@ -161,7 +162,7 @@ export const envSchema = z.object({
     });
   }
 
-  // 6. CORS origin validation
+  // 6. CORS & tunnel origin validation
   if (data.CORS_ORIGIN) {
     try {
       parseAllowedOrigins(data.CORS_ORIGIN, data.NODE_ENV);
@@ -170,6 +171,18 @@ export const envSchema = z.object({
         code: z.ZodIssueCode.custom,
         path: ['CORS_ORIGIN'],
         message: corsErr.message,
+      });
+    }
+  }
+
+  if (data.TUNNEL_ORIGIN) {
+    try {
+      parseTunnelOrigins(data.TUNNEL_ORIGIN);
+    } catch (tunnelErr) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['TUNNEL_ORIGIN'],
+        message: tunnelErr.message,
       });
     }
   }
@@ -251,6 +264,28 @@ export function parseAllowedOrigins(corsOriginStr, nodeEnv = 'development') {
   for (const token of tokens) {
     const normalized = normalizeOrigin(token);
     if (normalized) {
+      origins.push(normalized);
+    }
+  }
+  return origins;
+}
+
+/**
+ * Parses explicit HTTPS tunnel origins (e.g. Cloudflare Quick Tunnel URLs).
+ * Rejects wildcards, paths, query strings, and non-HTTPS schemes.
+ */
+export function parseTunnelOrigins(tunnelOriginStr) {
+  if (!tunnelOriginStr || typeof tunnelOriginStr !== 'string' || tunnelOriginStr.trim() === '') {
+    return [];
+  }
+  const tokens = tunnelOriginStr.split(',').map((t) => t.trim()).filter(Boolean);
+  const origins = [];
+  for (const token of tokens) {
+    const normalized = normalizeOrigin(token);
+    if (normalized) {
+      if (!normalized.startsWith('https://')) {
+        throw new Error(`Invalid origin in TUNNEL_ORIGIN: "${token}". Tunnel origins must use https://.`);
+      }
       origins.push(normalized);
     }
   }

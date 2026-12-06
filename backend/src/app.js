@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import cookieParser from 'cookie-parser';
 
-import { parseAllowedOrigins, parseTrustProxy } from './config/env.js';
+import { parseAllowedOrigins, parseTunnelOrigins, parseTrustProxy } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import healthRoutes from './modules/health/health.route.js';
 import authRoutes from './modules/auth/auth.route.js';
@@ -25,8 +25,15 @@ import weatherRoutes from './modules/weather/weather.route.js';
 
 export function createApp(options = {}) {
   const nodeEnv = options.nodeEnv ?? process.env.NODE_ENV ?? 'development';
-  const rawCorsOrigin = options.corsOrigin ?? process.env.CORS_ORIGIN;
-  const rawTrustProxy = options.trustProxy ?? process.env.TRUST_PROXY;
+  const rawCorsOrigin = Object.prototype.hasOwnProperty.call(options, 'corsOrigin')
+    ? options.corsOrigin
+    : process.env.CORS_ORIGIN;
+  const rawTunnelOrigin = Object.prototype.hasOwnProperty.call(options, 'tunnelOrigin')
+    ? options.tunnelOrigin
+    : process.env.TUNNEL_ORIGIN;
+  const rawTrustProxy = Object.prototype.hasOwnProperty.call(options, 'trustProxy')
+    ? options.trustProxy
+    : process.env.TRUST_PROXY;
 
   const app = express();
 
@@ -41,7 +48,8 @@ export function createApp(options = {}) {
 
   // CORS config (allow frontend to access API with credentials)
   const allowedOrigins = parseAllowedOrigins(rawCorsOrigin, nodeEnv);
-  const allowedOriginSet = new Set(allowedOrigins);
+  const tunnelOrigins = parseTunnelOrigins(rawTunnelOrigin);
+  const allowedOriginSet = new Set([...allowedOrigins, ...tunnelOrigins]);
 
   app.use(cors({
     origin: (origin, callback) => {
