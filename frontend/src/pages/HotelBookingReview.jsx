@@ -76,8 +76,15 @@ export default function HotelBookingReview() {
         return;
       }
 
-      const modeRes = await bookingService.getPaymentMode().catch(() => ({ data: { mode: 'MOCK' } }));
-      if (modeRes?.data?.mode === 'MOCK') {
+      const modeRes = await bookingService.getPaymentMode();
+      const modeData = modeRes?.data || {};
+      if (modeData.mode === 'UNAVAILABLE') {
+        const missingList = Array.isArray(modeData.missingConfig) && modeData.missingConfig.length > 0
+          ? ` Missing configuration: ${modeData.missingConfig.join(', ')}.`
+          : '';
+        throw new Error(`Payment gateway is unavailable.${missingList}`);
+      }
+      if (modeData.mode === 'MOCK') {
         setCheckoutOpen(true);
         return;
       }
@@ -111,7 +118,16 @@ export default function HotelBookingReview() {
       pendingBookingId.current = bookingId;
     }
 
-    await bookingService.payBooking(bookingId, demoDetails);
+    const primaryHotelGuest = guestData?.[0];
+    await bookingService.payBooking(bookingId, {
+      ...demoDetails,
+      description: `SmartTrip Hotel · ${hotel.name} (${room?.name || 'Room'})`,
+      prefill: {
+        name: [primaryHotelGuest?.firstName, primaryHotelGuest?.lastName].filter(Boolean).join(' ').trim(),
+        email: primaryHotelGuest?.email || undefined,
+        contact: primaryHotelGuest?.mobile || undefined,
+      },
+    });
     const confirmed = await bookingService.getBookingDetails(bookingId);
     const confirmedBooking = confirmed.data.booking;
     if (confirmedBooking.status && confirmedBooking.status !== 'CONFIRMED') {
@@ -347,8 +363,8 @@ export default function HotelBookingReview() {
               {t('hotels.confirmBooking')}
             </Button>
             
-            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-medium text-muted">
-              <ShieldCheck className="h-4 w-4 text-emerald-500" /> Sandbox Checkout · No Real Charge
+            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-medium text-muted text-center">
+              <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" /> Review stay dates and cancellation rules before payment.
             </div>
           </Card>
         </div>
@@ -361,7 +377,19 @@ export default function HotelBookingReview() {
         bookingType="HOTEL"
         summaryTitle={hotel.name}
         summarySubtitle={`${room?.name || 'Room'} · ${nights} night${nights === 1 ? '' : 's'}`}
+        priceBreakdown={[
+          { label: `${room?.name || 'Room'} (${nights} night${nights === 1 ? '' : 's'})`, amount: roomPrice * nights },
+          { label: 'Taxes & Service Fees', amount: 45 },
+          ...(room?.discount > 0 ? [{ label: 'Property Discount', amount: -room.discount }] : []),
+        ]}
         onConfirmPayment={(paymentMeta) => executeHotelBookingAndPay(paymentMeta)}
+        onReconcilePayment={async () => {
+          if (!pendingBookingId.current) return null;
+          const res = await bookingService.getBookingDetails(pendingBookingId.current);
+          const b = res?.data?.booking;
+          const latest = Array.isArray(b?.payments) ? b.payments[0] : null;
+          return b ? { bookingId: b.id, bookingReference: b.bookingReference, bookingStatus: b.status, paymentStatus: latest?.status || 'PENDING', transactionId: latest?.transactionId || null } : null;
+        }}
         onComplete={handleCheckoutComplete}
         onCancel={() => {
           setCheckoutOpen(false);

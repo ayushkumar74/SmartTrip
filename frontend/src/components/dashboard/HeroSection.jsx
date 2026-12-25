@@ -36,10 +36,29 @@ export default function HeroSection() {
   const [isSticky, setIsSticky] = useState(false);
   const [isSearchingTransition, setIsSearchingTransition] = useState(false);
   const navRef = useRef(null);
+  const searchTimerRef = useRef(null);
+
+  const clearSearchTransition = () => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    setIsSearchingTransition(false);
+  };
 
   useEffect(() => {
     setActiveTab(getInitialTab(location));
-  }, [location.hash, location.state]);
+    clearSearchTransition();
+  }, [location.hash, location.state, location.pathname]);
+
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current);
+        searchTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -74,12 +93,18 @@ export default function HeroSection() {
     };
   }, []);
 
-  const handleSearch = (url) => {
-    // Initiate transition
+  const handleTabSelect = (tabId) => {
+    clearSearchTransition();
+    setActiveTab(tabId);
+  };
+
+  const handleSearch = (url, navOptions) => {
+    clearSearchTransition();
     setIsSearchingTransition(true);
-    // Wait for the animation to complete before navigating
-    setTimeout(() => {
-      navigate(url);
+    searchTimerRef.current = setTimeout(() => {
+      searchTimerRef.current = null;
+      setIsSearchingTransition(false);
+      navigate(url, navOptions);
     }, 280);
   };
 
@@ -130,7 +155,7 @@ export default function HeroSection() {
         style={{ zIndex: 90, marginTop: '-16px' }}
       >
         <div ref={navRef} className="relative z-20">
-          <TravelCategoryNav isSticky={isSticky || isSearchingTransition} activeTab={activeTab} onTabSelect={setActiveTab} />
+          <TravelCategoryNav isSticky={isSticky || isSearchingTransition} activeTab={activeTab} onTabSelect={handleTabSelect} />
         </div>
         
         {/* Search card */}

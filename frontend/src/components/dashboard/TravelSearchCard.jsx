@@ -88,8 +88,11 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
   const [showHotelGuests, setShowHotelGuests] = useState(false);
 
   const [planDestination, setPlanDestination] = useState('');
+  const [packageDestination, setPackageDestination] = useState('');
   const [exploreQuery, setExploreQuery] = useState('');
 
+  const navTimerRef = useRef(null);
+  const isMountedRef = useRef(true);
   const fromTimer = useRef(null);
   const toTimer = useRef(null);
   const fromAbortRef = useRef(null);
@@ -221,8 +224,23 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
     };
   }, [hotelDestShow, hotelDest, updateHotelDestDropdownPosition]);
 
+  const resetSearchTransition = useCallback(() => {
+    if (navTimerRef.current) {
+      clearTimeout(navTimerRef.current);
+      navTimerRef.current = null;
+    }
+    setIsSearching(false);
+    setSearchType('');
+  }, []);
+
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
+      if (navTimerRef.current) {
+        clearTimeout(navTimerRef.current);
+        navTimerRef.current = null;
+      }
       if (fromTimer.current) clearTimeout(fromTimer.current);
       if (toTimer.current) clearTimeout(toTimer.current);
       if (fromAbortRef.current) fromAbortRef.current.abort();
@@ -230,6 +248,11 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
       if (hotelDestTimer.current) clearTimeout(hotelDestTimer.current);
     };
   }, []);
+
+  useEffect(() => {
+    resetSearchTransition();
+    setSearchFeedback('');
+  }, [activeTab, location.pathname, location.hash, resetSearchTransition]);
 
   const airportLookup = async (query, side, hasLocalMatches = false) => {
     const q = String(query || '').trim();
@@ -611,15 +634,19 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
     query += `&adults=${adults}&children=${children}&infants=${infants}&class=${encodeURIComponent(cabinClass)}&fare=${encodeURIComponent(specialFare)}`;
     if (children > 0) query += `&childAges=${flightChildAges.join(',')}`;
     
+    resetSearchTransition();
     setIsSearching(true);
     setSearchType('flights');
-    setTimeout(() => {
+    navTimerRef.current = setTimeout(() => {
+      navTimerRef.current = null;
+      if (!isMountedRef.current) return;
+      setIsSearching(false);
+      setSearchType('');
       if (onSearch) {
         onSearch(query);
       } else {
         navigate(query);
       }
-      setIsSearching(false);
     }, 100);
   };
 
@@ -647,15 +674,19 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
     query += `&adults=${hotelAdults}&children=${hotelChildren}&rooms=${hotelRooms}`;
     if (hotelChildren > 0) query += `&childAges=${hotelChildAges.join(',')}`;
     
+    resetSearchTransition();
     setIsSearching(true);
     setSearchType('hotels');
-    setTimeout(() => {
+    navTimerRef.current = setTimeout(() => {
+      navTimerRef.current = null;
+      if (!isMountedRef.current) return;
+      setIsSearching(false);
+      setSearchType('');
       if (onSearch) {
         onSearch(query);
       } else {
         navigate(query);
       }
-      setIsSearching(false);
     }, 100);
   };
 
@@ -1258,18 +1289,15 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
             <div className={`flex flex-col md:flex-row rounded-xl border border-theme-border bg-surface relative items-center w-full`}>
               <div className={`flex-1 w-full hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer group rounded-xl p-4 md:p-6`}>
                 <label className="text-[10px] font-bold uppercase tracking-widest text-muted group-hover:text-primary mb-1 flex items-center gap-1"><MapPin className="w-3 h-3"/> Where do you want to holiday?</label>
-                <input type="text" id="packageDestination" placeholder="e.g. Maldives, Swiss Alps, Dubai" className={`w-full font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 dark:placeholder-slate-700 outline-none bg-transparent text-2xl`} />
+                <input type="text" id="packageDestination" value={packageDestination} onChange={(e) => setPackageDestination(e.target.value)} placeholder="e.g. Maldives, Swiss Alps, Dubai" className={`w-full font-black text-primary border-none p-0 focus:ring-0 placeholder:text-slate-300 dark:placeholder-slate-700 outline-none bg-transparent text-2xl`} />
               </div>
             </div>
             <div className="flex flex-col md:flex-row md:items-center justify-end gap-4 mt-4">
               <div className="shrink-0 w-full md:w-auto">
                 <Button onClick={() => {
-                  setIsSearching(true);
-                  setSearchType('packages');
-                  setTimeout(() => {
-                    navigate('/packages');
-                    setIsSearching(false);
-                  }, 1200);
+                  resetSearchTransition();
+                  const q = packageDestination.trim();
+                  navigate(q ? `/packages?search=${encodeURIComponent(q)}` : '/packages');
                 }} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                   <div className="flex items-center justify-center gap-2">
                     {t('dashboard.packages.button')}
@@ -1320,12 +1348,8 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
               {isCompact && (
                 <div className="p-1.5 shrink-0 h-full flex items-center">
                   <Button onClick={() => {
-                    setIsSearching(true);
-                    setSearchType('packages');
-                    setTimeout(() => {
-                      navigate('/plan', { state: { destination: planDestination } });
-                      setIsSearching(false);
-                    }, 1200);
+                    resetSearchTransition();
+                    navigate('/plan', { state: { destination: planDestination.trim() } });
                   }} className="h-full px-5 py-0 rounded-lg shadow text-sm font-bold uppercase tracking-widest bg-brand-600 hover:bg-brand-700 text-white flex items-center">
                     Start Planning
                   </Button>
@@ -1337,12 +1361,8 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
               <div className="flex flex-col md:flex-row md:items-center justify-end gap-4 mt-4">
                 <div className="shrink-0 w-full md:w-auto">
                   <Button onClick={() => {
-                    setIsSearching(true);
-                    setSearchType('packages');
-                    setTimeout(() => {
-                      navigate('/plan', { state: { destination: planDestination } });
-                      setIsSearching(false);
-                    }, 1200);
+                    resetSearchTransition();
+                    navigate('/plan', { state: { destination: planDestination.trim() } });
                   }} className="w-full md:w-auto font-black text-base px-10 py-3 rounded-xl shadow uppercase tracking-widest hover:-translate-y-0.5 transition-all bg-brand-600 hover:bg-brand-700 text-white">
                     <div className="flex items-center justify-center gap-2">
                       <MapPin className="w-4 h-4" /> {t('dashboard.plan.button')}
@@ -1355,13 +1375,18 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
         )}
       </div>
 
-      {/* Loading Overlay */}
-      {isSearching && (
-        <div className="fixed inset-0 z-[999] bg-page/80 backdrop-blur-sm flex flex-col items-center justify-center">
+      {/* Loading Overlay (portaled to document.body so ancestor transforms never clip/trap it over booking tabs) */}
+      {isSearching && (searchType === 'flights' || searchType === 'hotels') && activeTab === searchType && typeof document !== 'undefined' && createPortal(
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="search-transition-overlay"
+          className="fixed inset-0 z-[999] bg-page/80 backdrop-blur-sm flex flex-col items-center justify-center"
+        >
           <div className="bg-surface p-8 rounded-2xl shadow-2xl border border-theme-border flex flex-col items-center text-center max-w-sm w-full mx-4 animate-fade-in">
             {searchType === 'flights' && (
               <>
-                <div className="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mb-4 text-brand-600">
+                <div className="w-16 h-16 bg-brand-50 dark:bg-brand-950/60 rounded-full flex items-center justify-center mb-4 text-brand-600 dark:text-brand-400">
                   <Plane className="w-8 h-8 motion-safe:animate-bounce" />
                 </div>
                 <h3 className="text-xl font-black text-primary mb-2">Hold on, we're fetching flights for you</h3>
@@ -1370,27 +1395,19 @@ export default function TravelSearchCard({ activeTab = 'flights', onSearch }) {
             )}
             {searchType === 'hotels' && (
               <>
-                <div className="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mb-4 text-brand-600">
+                <div className="w-16 h-16 bg-brand-50 dark:bg-brand-950/60 rounded-full flex items-center justify-center mb-4 text-brand-600 dark:text-brand-400">
                   <Hotel className="w-8 h-8 motion-safe:animate-bounce" />
                 </div>
                 <h3 className="text-xl font-black text-primary mb-2">Hold on, we're fetching hotels for you</h3>
                 <p className="text-sm font-semibold text-secondary">Finding the best rooms at great prices...</p>
               </>
             )}
-            {searchType === 'packages' && (
-              <>
-                <div className="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center mb-4 text-brand-600">
-                  <MapPin className="w-8 h-8 motion-safe:animate-bounce" />
-                </div>
-                <h3 className="text-xl font-black text-primary mb-2">Preparing your trip planner</h3>
-                <p className="text-sm font-semibold text-secondary">Getting recommendations ready...</p>
-              </>
-            )}
             <div className="w-full max-w-xs h-1.5 overflow-hidden rounded-full bg-elevated mt-6">
-              <div className="h-full w-1/2 rounded-full bg-brand-500 motion-safe:animate-pulse" />
+              <div className="h-full w-full rounded-full bg-brand-500/70 motion-safe:animate-pulse" />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

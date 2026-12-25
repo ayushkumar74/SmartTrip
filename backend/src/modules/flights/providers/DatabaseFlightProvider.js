@@ -82,7 +82,7 @@ export default class DatabaseFlightProvider extends FlightProvider {
     if (cleanCodes.length === 0) return new Map();
     const airports = await prisma.airport.findMany({
       where: { iataCode: { in: cleanCodes } },
-      select: { iataCode: true, city: true, countryCode: true },
+      select: { iataCode: true, name: true, city: true, countryCode: true },
     });
     return new Map(airports.map((airport) => [airport.iataCode, airport]));
   }
@@ -145,14 +145,18 @@ export default class DatabaseFlightProvider extends FlightProvider {
     const enrichedOffers = await this._withAirportNames(offers);
     const dbNormalized = enrichedOffers.map(offer => {
       const normalized = this._normalize(offer);
-      normalized.fareOptions = this._generateFareOptions(normalized.price);
+      normalized.fareOptions = this._generateFareOptions(normalized.price, {
+        isFullService: ['AI', 'EK', 'SQ', 'BA', 'LH', 'QR', 'AF', 'TG'].includes(normalized.airlineCode),
+        checkInKg: normalized.checkInBaggageKg || 15,
+        cabinKg: normalized.cabinBaggageKg || 7,
+      });
       return normalized;
     });
 
     // Augment with structured curated multi-airline route inventory when from/to/date specified
     let combined = dbNormalized;
     if (criteria.from && criteria.to && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-      const airportMap = await this._loadAirportMap([criteria.from, criteria.to]);
+      const airportMap = await this._loadAirportMap([criteria.from, criteria.to, 'DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU']);
       const curated = generateCuratedOffers(
         {
           from: criteria.from,
@@ -176,7 +180,7 @@ export default class DatabaseFlightProvider extends FlightProvider {
   async getFlightById(id) {
     if (String(id || '').startsWith('db_sched_')) {
       const parts = String(id).slice('db_sched_'.length).split('_');
-      const airportMap = parts.length >= 2 ? await this._loadAirportMap([parts[0], parts[1]]) : new Map();
+      const airportMap = parts.length >= 2 ? await this._loadAirportMap([parts[0], parts[1], 'DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU']) : new Map();
       const curated = resolveCuratedOfferById(id, airportMap);
       if (!curated) {
         throw new Error('Flight offer not found');
@@ -198,24 +202,31 @@ export default class DatabaseFlightProvider extends FlightProvider {
 
     const [enrichedOffer] = await this._withAirportNames([offer]);
     const normalized = this._normalize(enrichedOffer);
-    normalized.fareOptions = this._generateFareOptions(normalized.price);
+    normalized.fareOptions = this._generateFareOptions(normalized.price, {
+      isFullService: ['AI', 'EK', 'SQ', 'BA', 'LH', 'QR', 'AF', 'TG'].includes(normalized.airlineCode),
+      checkInKg: normalized.checkInBaggageKg || 15,
+      cabinKg: normalized.cabinBaggageKg || 7,
+    });
     return normalized;
   }
 
-  _generateFareOptions(basePrice) {
+  _generateFareOptions(basePrice, { isFullService = false, checkInKg = 15, cabinKg = 7 } = {}) {
     if (typeof basePrice !== 'number' || isNaN(basePrice) || basePrice < 1000) {
       return [];
     }
+    const flexCheckInKg = Math.max(25, Number(checkInKg) || 15);
     return [
       {
         id: 'saver',
         name: 'Saver',
         price: basePrice,
         currency: 'INR',
-        cabinBaggage: '7kg',
-        checkInBaggage: '15kg',
-        cancellationFee: 'Non-refundable',
+        cabinBaggage: `${cabinKg}kg`,
+        checkInBaggage: `${checkInKg}kg`,
+        cancellationFee: isFullService ? '₹2,500' : 'Non-refundable',
         dateChangeFee: '₹3,000',
+        seatSelection: 'Optional paid add-on',
+        meal: 'Optional paid add-on',
         source: 'Demo',
         isLive: false
       },
@@ -224,10 +235,12 @@ export default class DatabaseFlightProvider extends FlightProvider {
         name: 'Standard',
         price: basePrice + 1200,
         currency: 'INR',
-        cabinBaggage: '7kg',
-        checkInBaggage: '15kg',
+        cabinBaggage: `${cabinKg}kg`,
+        checkInBaggage: `${checkInKg}kg`,
         cancellationFee: '₹2,500',
         dateChangeFee: '₹1,500',
+        seatSelection: 'Optional paid add-on',
+        meal: 'Optional paid add-on',
         source: 'Demo',
         isLive: false
       },
@@ -236,10 +249,12 @@ export default class DatabaseFlightProvider extends FlightProvider {
         name: 'Flex',
         price: basePrice + 3500,
         currency: 'INR',
-        cabinBaggage: '7kg',
-        checkInBaggage: '25kg',
+        cabinBaggage: `${cabinKg}kg`,
+        checkInBaggage: `${flexCheckInKg}kg`,
         cancellationFee: 'Free',
         dateChangeFee: 'Free',
+        seatSelection: 'Free standard seat option',
+        meal: 'Complimentary snack/meal',
         source: 'Demo',
         isLive: false
       }

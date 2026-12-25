@@ -118,10 +118,9 @@ import { triggerBookingTicketDownload } from '../utils/ticketDownload';
   const flightBaseFare = flight ? Number(booking.totalAmount) - 45 - flightAddOns : 0;
   const assignedSeatList = String(flight?.seat || '').split(',').map((s) => s.trim()).filter(Boolean);
   const isSimulatedBooking = Boolean(
-    !payment?.razorpayPaymentId &&
-    (payment?.paymentProvider === 'SIMULATED_DEMO' ||
+    payment?.paymentProvider === 'SIMULATED_DEMO' ||
       payment?.transactionId?.startsWith('dev_mock_') ||
-      flight?.provider === 'DATABASE')
+      (payment?.paymentProvider !== 'RAZORPAY' && flight?.provider === 'DATABASE')
   );
 
   return (
@@ -146,9 +145,11 @@ import { triggerBookingTicketDownload } from '../utils/ticketDownload';
         </div>
       </div>
       <div className="print:hidden flex flex-wrap gap-3 mb-6">
-        <Button onClick={handleDownloadTicket} isLoading={downloadingPdf} className="inline-flex items-center gap-2 font-bold">
-          <Download className="h-4 w-4" />
-          <span>Download Ticket (PDF)</span>
+        <Button onClick={handleDownloadTicket} isLoading={downloadingPdf} className="font-bold">
+          <span className="inline-flex items-center gap-2">
+            <Download className="h-4 w-4 shrink-0" />
+            <span>Download Ticket (PDF)</span>
+          </span>
         </Button>
         <Button variant="outline" onClick={() => window.print()}>{flight ? t('tripDetails.printConfirm') : t('tripDetails.printVoucher')}</Button>
         <Button variant="outline" onClick={() => navigate('/my-trips')}>{t('tripDetails.backToMyTrips')}</Button>
@@ -194,7 +195,11 @@ import { triggerBookingTicketDownload } from '../utils/ticketDownload';
                     </div>
                   </div>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mt-2">
-                    {flight.stops === 0 ? 'Non-stop' : flight.stopoverAirport ? `1 stop via ${flight.stopoverAirport}` : `${flight.stops} stop${flight.stops === 1 ? '' : 's'}`}
+                    {flight.stops === 0
+                      ? 'Non-stop'
+                      : flight.stopoverAirport
+                        ? `${flight.stops} stop${flight.stops === 1 ? '' : 's'} via ${flight.stopoverCity ? `${flight.stopoverCity} (${flight.stopoverAirport})` : flight.stopoverAirport}${flight.layoverDuration ? ` (${flight.layoverDuration})` : ''}`
+                        : `${flight.stops} stop${flight.stops === 1 ? '' : 's'}`}
                   </p>
                 </div>
                 
@@ -206,6 +211,29 @@ import { triggerBookingTicketDownload } from '../utils/ticketDownload';
                 </div>
               </div>
             </div>
+
+            {flight.stops > 0 && (Array.isArray(flight.segments) && flight.segments.length > 1 || flight.stopoverAirportName || flight.layoverNote) && (
+              <div className="mt-4 pb-4 border-b border-theme-border print:border-gray-300 space-y-2 text-xs text-secondary">
+                {(flight.stopoverAirportName || flight.layoverNote) && (
+                  <p className="font-medium text-primary">
+                    {flight.stopoverAirportName ? `Connection: ${flight.stopoverAirportName}` : ''}
+                    {flight.layoverNote ? ` · ${flight.layoverNote}` : ''}
+                  </p>
+                )}
+                {Array.isArray(flight.segments) && flight.segments.length > 1 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {flight.segments.map((seg, idx) => (
+                      <div key={`${seg.flightNumber || idx}-${idx}`} className="bg-elevated rounded-lg px-3 py-2 border border-theme-border flex items-center justify-between gap-2 print:bg-transparent">
+                        <span className="font-semibold text-primary">
+                          Leg {idx + 1}: {seg.flightNumber || flight.flightNumber} ({seg.departureAirport} → {seg.arrivalAirport})
+                        </span>
+                        {seg.duration && <span className="text-muted shrink-0">{seg.duration}</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             
             <div className="mt-5 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
@@ -228,6 +256,27 @@ import { triggerBookingTicketDownload } from '../utils/ticketDownload';
                 <p className="font-bold text-primary">Meal: <span className="font-medium text-secondary">{flight.meal && flight.meal !== 'NONE' ? flight.meal.replace('_', ' ') : 'No meal'}</span></p>
               </div>
             </div>
+
+            {flight.fareConditions && (
+              <div className="mt-4 pt-4 border-t border-theme-border grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <span className="text-muted font-bold uppercase tracking-wider block">Cancellation</span>
+                  <span className="font-bold text-primary">{flight.fareConditions.cancellationFee || 'As per airline rules'}</span>
+                </div>
+                <div>
+                  <span className="text-muted font-bold uppercase tracking-wider block">Date Change</span>
+                  <span className="font-bold text-primary">{flight.fareConditions.dateChangeFee || 'As per airline rules'}</span>
+                </div>
+                <div>
+                  <span className="text-muted font-bold uppercase tracking-wider block">Seat Policy</span>
+                  <span className="font-bold text-primary">{flight.fareConditions.seatSelection || 'As selected'}</span>
+                </div>
+                <div>
+                  <span className="text-muted font-bold uppercase tracking-wider block">Meal Policy</span>
+                  <span className="font-bold text-primary">{flight.fareConditions.meal || 'As selected'}</span>
+                </div>
+              </div>
+            )}
             
             <div className="mt-6 pt-4 bg-elevated border-t border-theme-border print:border-gray-200 print:bg-transparent rounded-lg p-4 flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
               <div>
@@ -445,16 +494,20 @@ import { triggerBookingTicketDownload } from '../utils/ticketDownload';
               <div className="mt-6 pt-4 border-t border-theme-border print:border-gray-300 bg-elevated/60 print:bg-transparent rounded-lg p-3 flex justify-between items-center">
                 <div>
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted block">Payment Status</span>
-                  {(payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_') || !payment?.razorpayPaymentId) && (
+                  {payment?.paymentProvider === 'RAZORPAY' ? (
                     <span className="text-[10px] text-muted font-medium">
-                      Sandbox checkout · No real charge
+                      Razorpay{payment?.transactionId ? ` · ${payment.transactionId}` : ''}
+                    </span>
+                  ) : (payment?.paymentProvider === 'SIMULATED_DEMO' || payment?.transactionId?.startsWith('dev_mock_')) ? (
+                    <span className="text-[10px] text-muted font-medium">
+                      SmartTrip Checkout
                       {payment?.transactionId?.startsWith('dev_mock_') && (() => {
                         const parts = payment.transactionId.split('_');
                         const method = parts[2] && !/^\d+$/.test(parts[2]) ? parts[2].toUpperCase() : null;
                         return method ? ` · ${method}` : '';
                       })()}
                     </span>
-                  )}
+                  ) : null}
                 </div>
                 <Badge variant={payment?.status === 'SUCCESS' || payment?.status === 'COMPLETED' ? 'green' : payment?.status === 'PENDING' ? 'yellow' : payment?.status === 'REFUNDED' ? 'blue' : 'gray'} className="text-xs">
                   {payment?.status || 'PENDING'}

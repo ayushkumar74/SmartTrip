@@ -173,6 +173,12 @@ export default function FlightDetails() {
                   <div className="text-[10px] uppercase text-muted mt-1 font-semibold tracking-wider">
                     {flight.stops === 0 ? 'Non-stop' : `${flight.stops} Stop${flight.stops > 1 ? 's' : ''}`}
                   </div>
+                  {flight.stops > 0 && flight.stopoverAirport && (
+                    <div className="text-[11px] font-medium text-secondary mt-1 text-center">
+                      via {flight.stopoverCity ? `${flight.stopoverCity} (${flight.stopoverAirport})` : flight.stopoverAirport}
+                      {flight.layoverDuration ? ` · ${flight.layoverDuration} layover` : ''}
+                    </div>
+                  )}
                 </div>
 
                 {/* Arrival */}
@@ -182,6 +188,29 @@ export default function FlightDetails() {
                   <div className="text-xs text-secondary">{flight.arrivalCity}</div>
                 </div>
               </div>
+
+              {flight.stops > 0 && (Array.isArray(flight.segments) && flight.segments.length > 1 || flight.stopoverAirportName || flight.layoverNote) && (
+                <div className="mt-5 pt-4 border-t border-theme-border space-y-2 text-xs text-secondary">
+                  {(flight.stopoverAirportName || flight.layoverNote) && (
+                    <div className="font-medium text-primary">
+                      {flight.stopoverAirportName ? `Connection: ${flight.stopoverAirportName}` : ''}
+                      {flight.layoverNote ? ` · ${flight.layoverNote}` : ''}
+                    </div>
+                  )}
+                  {Array.isArray(flight.segments) && flight.segments.length > 1 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {flight.segments.map((seg, idx) => (
+                        <div key={`${seg.flightNumber || idx}-${idx}`} className="bg-elevated rounded-lg px-3 py-2 border border-theme-border flex items-center justify-between gap-2">
+                          <span className="font-semibold text-primary">
+                            Leg {idx + 1}: {seg.flightNumber || flight.flightNumber} ({seg.departureAirport} → {seg.arrivalAirport})
+                          </span>
+                          {seg.duration && <span className="text-muted shrink-0">{seg.duration}</span>}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </Card>
 
@@ -255,15 +284,18 @@ export default function FlightDetails() {
             <h3 className="font-bold text-lg text-primary mb-4">{t('flights.priceSummary')}</h3>
             <div className="space-y-3 text-sm text-secondary border-b border-theme-border pb-4 mb-4">
               <div className="flex justify-between items-center mb-2">
-                <span>Base Fare (1 Adult)</span>
-                <span>{formatMoney(selectedFare.price, selectedFare.currency)}</span>
+                <span>Base Fare (1 Adult · {selectedFare.name})</span>
+                <span className="font-semibold text-primary">{formatMoney(selectedFare.price, selectedFare.currency)}</span>
               </div>
               <div className="flex justify-between items-center pb-4 border-b border-theme-border">
-                <span>Taxes & Fees</span>
-                <span>{formatMoney(45, selectedFare.currency)}</span>
+                <span>Taxes &amp; Regulatory Fees</span>
+                <span className="font-semibold text-primary">{formatMoney(45, selectedFare.currency)}</span>
               </div>
               <div className="flex justify-between items-center mt-2">
-                <span className="font-bold text-primary">Total Price</span>
+                <div>
+                  <span className="font-bold text-primary block">Total Before Add-ons</span>
+                  <span className="text-[11px] text-muted">Optional seats, extra bags &amp; meals added next</span>
+                </div>
                 <span className="text-2xl font-bold text-primary">
                   {formatMoney(selectedFare.price + 45, selectedFare.currency)}
                 </span>

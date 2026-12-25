@@ -75,8 +75,15 @@ export default function PackageBookingReview() {
     setBookingError('');
 
     try {
-      const modeRes = await bookingService.getPaymentMode().catch(() => ({ data: { mode: 'MOCK' } }));
-      if (modeRes?.data?.mode === 'MOCK') {
+      const modeRes = await bookingService.getPaymentMode();
+      const modeData = modeRes?.data || {};
+      if (modeData.mode === 'UNAVAILABLE') {
+        const missingList = Array.isArray(modeData.missingConfig) && modeData.missingConfig.length > 0
+          ? ` Missing configuration: ${modeData.missingConfig.join(', ')}.`
+          : '';
+        throw new Error(`Payment gateway is unavailable.${missingList}`);
+      }
+      if (modeData.mode === 'MOCK') {
         setCheckoutOpen(true);
         return;
       }
@@ -107,7 +114,15 @@ export default function PackageBookingReview() {
       pendingBookingId.current = bookingId;
     }
 
-    await bookingService.payBooking(bookingId, demoDetails);
+    await bookingService.payBooking(bookingId, {
+      ...demoDetails,
+      description: `SmartTrip Package · ${pkg.name} (${pkg.destination})`,
+      prefill: {
+        name: [traveler?.firstName, traveler?.lastName].filter(Boolean).join(' ').trim(),
+        email: traveler?.email || undefined,
+        contact: traveler?.mobile || undefined,
+      },
+    });
     const confirmed = await bookingService.getBookingDetails(bookingId);
     const confirmedBooking = confirmed.data.booking;
     if (confirmedBooking.status && confirmedBooking.status !== 'CONFIRMED') {
@@ -274,8 +289,8 @@ export default function PackageBookingReview() {
               {t('packages.confirmBooking')}
             </Button>
             
-            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-widest text-emerald-600">
-              <CheckCircle className="h-4 w-4" /> Secure Demo Checkout
+            <div className="mt-5 flex items-center justify-center gap-1.5 text-xs font-medium text-muted text-center">
+              <CheckCircle className="h-4 w-4 text-emerald-500 shrink-0" /> Review package itinerary and pricing before payment.
             </div>
           </Card>
         </div>
@@ -288,7 +303,18 @@ export default function PackageBookingReview() {
         bookingType="PACKAGE"
         summaryTitle={pkg.name}
         summarySubtitle={`${pkg.destination} · ${pkg.durationDays} Days`}
+        priceBreakdown={[
+          { label: `${pkg.name} Package`, amount: price },
+          { label: 'Taxes & Regulatory Fees', amount: 45 },
+        ]}
         onConfirmPayment={(paymentMeta) => executePackageBookingAndPay(paymentMeta)}
+        onReconcilePayment={async () => {
+          if (!pendingBookingId.current) return null;
+          const res = await bookingService.getBookingDetails(pendingBookingId.current);
+          const b = res?.data?.booking;
+          const latest = Array.isArray(b?.payments) ? b.payments[0] : null;
+          return b ? { bookingId: b.id, bookingReference: b.bookingReference, bookingStatus: b.status, paymentStatus: latest?.status || 'PENDING', transactionId: latest?.transactionId || null } : null;
+        }}
         onComplete={handleCheckoutComplete}
         onCancel={() => {
           setCheckoutOpen(false);

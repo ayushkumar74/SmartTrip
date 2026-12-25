@@ -582,12 +582,61 @@ export default class TravelportProvider extends FlightProvider {
         const depDateKey = departureDateTime ? departureDateTime.split('T')[0].replace(/-/g, '') : '';
         const flightId = `tp_${depLoc}_${arrLoc}_${depDateKey}_${offering.id}_${optIdx}`;
 
-        let duration = firstFlight.duration || '2h 15m';
-        if (duration.startsWith('PT')) {
-          const h = duration.match(/(\d+)H/)?.[1] || '0';
-          const m = duration.match(/(\d+)M/)?.[1] || '0';
-          duration = `${h}h ${m}m`;
-        }
+        const parseTpDuration = (durStr) => {
+          if (!durStr) return null;
+          if (durStr.startsWith('PT')) {
+            const h = durStr.match(/(\d+)H/)?.[1] || '0';
+            const m = durStr.match(/(\d+)M/)?.[1] || '0';
+            return `${h}h ${m}m`;
+          }
+          return durStr;
+        };
+
+        const segments = flightRefs.map((ref, sIdx) => {
+          const seg = flightMap.get(ref);
+          if (!seg) return null;
+          const segCarrier = seg.carrier || carrierCode;
+          const segDep = seg.Departure?.date && seg.Departure?.time
+            ? formatFlightIsoTimestamp(seg.Departure.date, seg.Departure.time, seg.Departure.location || depLoc)
+            : departureDateTime;
+          const segArr = seg.Arrival?.date && seg.Arrival?.time
+            ? formatFlightIsoTimestamp(seg.Arrival.date, seg.Arrival.time, seg.Arrival.location || arrLoc)
+            : arrivalDateTime;
+          let layoverNote = sIdx === flightRefs.length - 1 ? (flightRefs.length > 1 ? 'Final leg' : 'Non-stop') : null;
+          if (sIdx < flightRefs.length - 1) {
+            const nextSeg = flightMap.get(flightRefs[sIdx + 1]);
+            const nextDepIso = nextSeg?.Departure?.date && nextSeg?.Departure?.time
+              ? formatFlightIsoTimestamp(nextSeg.Departure.date, nextSeg.Departure.time, nextSeg.Departure.location || seg.Arrival?.location)
+              : null;
+            if (nextDepIso && segArr) {
+              const layMins = Math.max(0, Math.round((new Date(nextDepIso) - new Date(segArr)) / 60000));
+              if (layMins > 0) {
+                const lh = Math.floor(layMins / 60);
+                const lm = layMins % 60;
+                layoverNote = `${lh}h ${lm}m layover at ${seg.Arrival?.location || ''}`.trim();
+              }
+            }
+          }
+          return {
+            index: sIdx + 1,
+            airline: AIRLINE_NAMES[segCarrier] || segCarrier,
+            airlineCode: segCarrier,
+            flightNumber: `${segCarrier} ${seg.number || ''}`.trim(),
+            departureAirport: seg.Departure?.location || depLoc,
+            departureTime: segDep,
+            arrivalAirport: seg.Arrival?.location || arrLoc,
+            arrivalTime: segArr,
+            duration: parseTpDuration(seg.duration) || '--',
+            layoverNote,
+          };
+        }).filter(Boolean);
+
+        const totalMinutes = Math.round((new Date(arrivalDateTime) - new Date(departureDateTime)) / 60000);
+        const duration = Number.isFinite(totalMinutes) && totalMinutes > 0
+          ? `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`
+          : (parseTpDuration(firstFlight.duration) || '2h 15m');
+
+        const stopoverAirport = flightRefs.length > 1 ? (firstFlight.Arrival?.location || null) : null;
 
         const flightObj = {
           id: flightId,
@@ -597,12 +646,16 @@ export default class TravelportProvider extends FlightProvider {
           isLive: true,
           airline: carrierName,
           airlineCode: carrierCode,
-          airlineLogoUrl: null, // Neutral, authentic fallback
+          airlineLogoUrl: null, // Neutral, authentic fallback resolved by AirlineLogo
           flightNumber,
           departureAirport: depLoc,
           departureCity: depLoc,
           arrivalAirport: arrLoc,
           arrivalCity: arrLoc,
+          stopoverAirport,
+          stopoverCity: stopoverAirport,
+          stopoverAirportName: null,
+          segments,
           departureTime: departureDateTime,
           arrivalTime: arrivalDateTime,
           duration,
@@ -630,7 +683,12 @@ export default class TravelportProvider extends FlightProvider {
     // Enrich city names from Airport master data
     if (normalizedFlights.length > 0) {
       try {
-        const codes = [...new Set(normalizedFlights.flatMap(f => [f.departureAirport, f.arrivalAirport]))];
+        const codes = [...new Set(normalizedFlights.flatMap(f => [
+          f.departureAirport,
+          f.arrivalAirport,
+          f.stopoverAirport,
+          ...(f.segments || []).flatMap(s => [s.departureAirport, s.arrivalAirport]),
+        ]).filter(Boolean))];
         const airports = await prisma.airport.findMany({
           where: { iataCode: { in: codes } },
           select: { iataCode: true, city: true, name: true, countryCode: true }
@@ -639,8 +697,18 @@ export default class TravelportProvider extends FlightProvider {
         for (const f of normalizedFlights) {
           const dep = byCode.get(f.departureAirport);
           const arr = byCode.get(f.arrivalAirport);
-          if (dep) f.departureCity = dep.city || dep.name;
-          if (arr) f.arrivalCity = arr.city || arr.name;
+          const stop = f.stopoverAirport ? byCode.get(f.stopoverAirport) : null;
+          if (dep) { f.departureCity = dep.city || dep.name; f.departureAirportName = dep.name; }
+          if (arr) { f.arrivalCity = arr.city || arr.name; f.arrivalAirportName = arr.name; }
+          if (stop) { f.stopoverCity = stop.city || f.stopoverAirport; f.stopoverAirportName = stop.name; }
+          if (Array.isArray(f.segments)) {
+            for (const seg of f.segments) {
+              const sDep = byCode.get(seg.departureAirport);
+              const sArr = byCode.get(seg.arrivalAirport);
+              if (sDep) { seg.departureCity = sDep.city || seg.departureAirport; seg.departureAirportName = sDep.name; }
+              if (sArr) { seg.arrivalCity = sArr.city || seg.arrivalAirport; seg.arrivalAirportName = sArr.name; }
+            }
+          }
         }
       } catch (err) {
         // Non-blocking enrichment failure

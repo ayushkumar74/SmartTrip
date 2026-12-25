@@ -4,6 +4,7 @@ import { bookingService } from '../services/booking.service';
 import { tripService } from '../services/trip.service';
 import { Loader2, Plane, Calendar, MapPin, Search, Sparkles, Building2, ChevronRight, CheckCircle2, Package, Download } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
+import AirlineLogo from '../components/flights/AirlineLogo';
 import { triggerBookingTicketDownload } from '../utils/ticketDownload';
 
 function StatusBadge({ status }) {
@@ -218,14 +219,26 @@ export default function MyTrips() {
 
                 {/* Icon */}
                 <div className="px-4 py-4 shrink-0">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center ${isHotel ? 'bg-indigo-50 dark:bg-indigo-950/50' : isPackage ? 'bg-emerald-50 dark:bg-emerald-950/50' : 'bg-blue-50 dark:bg-blue-950/50'}`}>
-                    {isHotel
-                      ? <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-                      : isPackage
-                        ? <Package className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                        : <Plane className="w-5 h-5 text-brand-600 dark:text-brand-400" />
-                    }
-                  </div>
+                  {isHotel ? (
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-indigo-50 dark:bg-indigo-950/50">
+                      <Building2 className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                    </div>
+                  ) : isPackage ? (
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/50">
+                      <Package className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                  ) : flight ? (
+                    <AirlineLogo
+                      logoUrl={flight.airlineLogoUrl}
+                      airlineCode={flight.airlineCode}
+                      airlineName={flight.airline}
+                      className="w-10 h-10"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-50 dark:bg-blue-950/50">
+                      <Plane className="w-5 h-5 text-brand-600 dark:text-brand-400" />
+                    </div>
+                  )}
                 </div>
 
                 {/* Main info */}

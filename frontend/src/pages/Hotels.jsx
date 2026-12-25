@@ -82,8 +82,9 @@ export default function Hotels() {
       : null
   );
   
-  const [maxPrice, setMaxPrice] = useState(50000);
+  const [maxPrice, setMaxPrice] = useState(100000);
   const [minStars, setMinStars] = useState(0);
+  const [sortBy, setSortBy] = useState('top');
 
   const [hotels, setHotels] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -228,13 +229,19 @@ export default function Hotels() {
     return hotel.rooms?.[0]?.price || hotel.priceINR || 0;
   };
 
-  const filteredHotels = hotels.filter(hotel => {
-    const p = getHotelPrice(hotel);
-    return p <= maxPrice && hotel.rating >= minStars;
-  });
+  const filteredHotels = hotels
+    .filter((hotel) => {
+      const p = getHotelPrice(hotel);
+      return p <= maxPrice && hotel.rating >= minStars;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price_asc') return getHotelPrice(a) - getHotelPrice(b);
+      if (sortBy === 'rating_desc') return (b.reviewScore || b.rating || 0) - (a.reviewScore || a.rating || 0);
+      return 0;
+    });
 
   const clearFilters = () => {
-    setMaxPrice(50000); // Or highestPriceInResults, effectively unbounded
+    setMaxPrice(100000); // Unbounded ceiling for luxury international suites
     setMinStars(0);
   };
 
@@ -412,10 +419,10 @@ export default function Hotels() {
                     <h4 className="text-xs font-bold text-primary uppercase tracking-widest">Price Range (Night)</h4>
                   </div>
                   <div className="text-sm font-bold text-primary mb-2">Max: {formatCurrency(maxPrice, 'INR')}</div>
-                  <input type="range" aria-label="Maximum price per night" min="500" max="50000" step="100" value={maxPrice} onChange={(e) => setMaxPrice(parseInt(e.target.value))} className="w-full accent-blue-600" />
+                  <input type="range" aria-label="Maximum price per night" min="500" max="100000" step="500" value={maxPrice} onChange={(e) => setMaxPrice(parseInt(e.target.value))} className="w-full accent-blue-600" />
                   <div className="flex justify-between text-xs font-semibold text-muted mt-2">
                     <span>{formatCurrency(500, 'INR')}</span>
-                    <span>{formatCurrency(50000, 'INR')}</span>
+                    <span>{formatCurrency(100000, 'INR')}</span>
                   </div>
                 </div>
                 <div className="border-t border-theme-border pt-4">
@@ -449,10 +456,15 @@ export default function Hotels() {
                   )}
                 </div>
               </div>
-              <select aria-label="Sort hotels by" className="text-xs font-bold uppercase tracking-widest bg-elevated border border-theme-border rounded px-3 py-2 cursor-pointer text-primary">
-                <option>Our Top Picks</option>
-                <option>Price (Low to High)</option>
-                <option>Rating (Highest)</option>
+              <select
+                aria-label="Sort hotels by"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="text-xs font-bold uppercase tracking-widest bg-elevated border border-theme-border rounded px-3 py-2 cursor-pointer text-primary"
+              >
+                <option value="top">Our Top Picks</option>
+                <option value="price_asc">Price (Low to High)</option>
+                <option value="rating_desc">Rating (Highest)</option>
               </select>
             </div>
 
@@ -462,10 +474,28 @@ export default function Hotels() {
                   <Loader2 className="w-12 h-12 animate-spin text-blue-600" />
                 </div>
               ) : !submittedSearch ? (
-                <div className="bg-amber-50 dark:bg-amber-950/35 text-amber-800 dark:text-amber-300 p-6 rounded-xl text-center border border-amber-200 dark:border-amber-800/50">
-                  <Search className="w-8 h-8 mx-auto mb-2" />
-                  <h3 className="font-bold text-lg mb-1">Search for your stay</h3>
-                  <p className="text-sm">Select a destination, check-in, and check-out dates, then click Search.</p>
+                <div className="bg-surface border border-theme-border p-6 sm:p-8 rounded-2xl text-center shadow-sm">
+                  <Search className="w-8 h-8 mx-auto mb-2 text-accent" />
+                  <h3 className="font-black text-lg text-primary mb-1">Search for your stay</h3>
+                  <p className="text-sm text-secondary mb-5">Select a destination, check-in, and check-out dates, then click Search — or explore a curated destination below:</p>
+                  <div className="flex flex-wrap justify-center gap-2 max-w-2xl mx-auto">
+                    {['New Delhi', 'Mumbai', 'Goa', 'Jaipur', 'Manali', 'Shimla', 'Bengaluru', 'Chennai', 'Hyderabad', 'Rishikesh'].map((city) => (
+                      <button
+                        key={`welcome_${city}`}
+                        type="button"
+                        onClick={() => {
+                          setDest(city);
+                          setSelectedDestination({ name: city, id: null });
+                          setSearchQuery(city);
+                          setSubmittedSearch({ destination: city, checkIn, checkOut, guests: hotelAdults });
+                          navigate(`/hotels?search=${encodeURIComponent(city)}&in=${encodeURIComponent(checkIn)}&out=${encodeURIComponent(checkOut)}&adults=${hotelAdults}&children=${hotelChildren}&rooms=${hotelRooms}`);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-elevated border border-theme-border hover:border-brand-500 text-xs font-bold text-primary hover:text-accent transition-colors cursor-pointer"
+                      >
+                        {city}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : !isDateOnly(checkIn) || !isDateOnly(checkOut) ? (
                 <div className="bg-amber-50 dark:bg-amber-950/35 text-amber-800 dark:text-amber-300 p-6 rounded-xl text-center border border-amber-200 dark:border-amber-800/50">
@@ -496,7 +526,7 @@ export default function Hotels() {
                       Featured Demo Catalog Destinations
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      {['New Delhi', 'Jaipur', 'Goa', 'Mumbai', 'Udaipur', 'Agra', 'Chennai'].map((city) => (
+                      {['New Delhi', 'Mumbai', 'Goa', 'Jaipur', 'Manali', 'Shimla', 'Bengaluru', 'Chennai', 'Hyderabad', 'Rishikesh'].map((city) => (
                         <button
                           key={city}
                           type="button"
