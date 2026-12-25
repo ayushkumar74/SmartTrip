@@ -4,13 +4,14 @@ import api from './api';
  * Payment Instruments Configuration
  * Supported instruments are configuration-driven so UI availability reflects active
  * merchant gateway capabilities without claiming unactivated instruments are live.
+ * Note: UPI Collect VPAs are never pre-populated with fabricated identities.
  */
 export const PAYMENT_INSTRUMENTS_CONFIG = {
   upiApps: [
-    { id: 'Google Pay', code: 'GPAY', defaultVpa: 'traveler@okaxis', supported: true },
-    { id: 'PhonePe', code: 'PHONEPE', defaultVpa: 'traveler@ybl', supported: true },
-    { id: 'Paytm', code: 'PAYTM', defaultVpa: 'traveler@paytm', supported: true },
-    { id: 'BHIM', code: 'BHIM', defaultVpa: 'traveler@upi', supported: true },
+    { id: 'Google Pay', code: 'GPAY', samplePlaceholder: 'name@okaxis', supported: true },
+    { id: 'PhonePe', code: 'PHONEPE', samplePlaceholder: 'name@ybl', supported: true },
+    { id: 'Paytm', code: 'PAYTM', samplePlaceholder: 'name@paytm', supported: true },
+    { id: 'BHIM', code: 'BHIM', samplePlaceholder: 'name@upi', supported: true },
   ],
   banks: [
     { id: 'HDFC', name: 'HDFC Bank', code: 'HDFC', popular: true, supported: true },
@@ -27,23 +28,29 @@ export const PAYMENT_INSTRUMENTS_CONFIG = {
     { id: 'YESB', name: 'Yes Bank', code: 'YES', popular: false, supported: true },
   ],
   wallets: [
-    { id: 'Amazon Pay', code: 'AMAZONPAY', description: 'Fast 1-click checkout via Amazon balance', supported: true },
-    { id: 'Paytm Wallet', code: 'PAYTM_WALLET', description: 'Pay seamlessly using Paytm Wallet balance', supported: true },
-    { id: 'PhonePe Wallet', code: 'PHONEPE_WALLET', description: 'Instant authorization via PhonePe Wallet', supported: true },
-    { id: 'MobiKwik', code: 'MOBIKWIK', description: 'Quick balance pay and SuperCash', supported: true },
-    { id: 'Freecharge', code: 'FREECHARGE', description: 'Axis-backed digital wallet payment', supported: true },
-    { id: 'Airtel Money', code: 'AIRTELMONEY', description: 'Airtel Payments Bank & wallet pay', supported: true },
+    { id: 'Amazon Pay', code: 'AMAZONPAY', description: 'Pay with Amazon Pay balance', supported: true },
+    { id: 'Paytm Wallet', code: 'PAYTM_WALLET', description: 'Pay via Paytm Wallet', supported: true },
+    { id: 'PhonePe Wallet', code: 'PHONEPE_WALLET', description: 'Pay via PhonePe Wallet', supported: true },
+    { id: 'MobiKwik', code: 'MOBIKWIK', description: 'MobiKwik Wallet balance', supported: true },
+    { id: 'Freecharge', code: 'FREECHARGE', description: 'Freecharge digital wallet', supported: true },
+    { id: 'Airtel Money', code: 'AIRTELMONEY', description: 'Airtel Payments Bank & wallet', supported: true },
+  ],
+  payLaterProviders: [
+    { id: 'Simpl', code: 'SIMPL', badgeText: 'Simpl', accent: '#00d09c', description: 'Pay in 15 days', supported: true },
+    { id: 'LazyPay', code: 'LAZYPAY', badgeText: 'LazyPay', accent: '#7c3aed', description: 'One-tap Pay Later', supported: true },
+    { id: 'Amazon Pay Later', code: 'AMAZON_BNPL', badgeText: 'Amazon Pay', assetKey: 'Amazon Pay', description: 'Instant BNPL limit', supported: true },
+    { id: 'ICICI PayLater', code: 'ICICI_BNPL', badgeText: 'ICICI', bankKey: 'ICICI', description: 'Bank-linked Pay Later', supported: true },
   ],
 };
 
 export function detectCardNetwork(rawDigits) {
   const digits = String(rawDigits || '').replace(/\D/g, '');
   if (!digits) return null;
-  if (digits.startsWith('4')) return { id: 'VISA', name: 'VISA' };
-  if (/^(5[1-5]|2[2-7])/.test(digits)) return { id: 'MASTERCARD', name: 'Mastercard' };
-  if (/^3[47]/.test(digits)) return { id: 'AMEX', name: 'Amex' };
-  if (/^(60|65|81|82)/.test(digits)) return { id: 'RUPAY', name: 'RuPay' };
-  return { id: 'CARD', name: 'Card' };
+  if (digits.startsWith('4')) return { id: 'VISA', name: 'Visa', cvvLength: 3 };
+  if (/^(5[1-5]|2[2-7])/.test(digits)) return { id: 'MASTERCARD', name: 'Mastercard', cvvLength: 3 };
+  if (/^3[47]/.test(digits)) return { id: 'AMEX', name: 'American Express', cvvLength: 4 };
+  if (/^(60|65|81|82|508)/.test(digits)) return { id: 'RUPAY', name: 'RuPay', cvvLength: 3 };
+  return { id: 'CARD', name: 'Card', cvvLength: 3 };
 }
 
 export function passesLuhnCheck(rawDigits) {
@@ -93,7 +100,7 @@ export const paymentAdapter = {
     return response.data;
   },
 
-  openRazorpayStandardCheckout: async (bookingId, paymentInitData) => {
+  openRazorpayStandardCheckout: async (bookingId, paymentInitData, checkoutMeta = {}) => {
     if (!window.Razorpay) {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
@@ -105,12 +112,34 @@ export const paymentAdapter = {
     }
 
     return new Promise((resolve, reject) => {
+      let settled = false;
+      const finishResolve = (val) => {
+        if (settled) return;
+        settled = true;
+        resolve(val);
+      };
+      const finishReject = (err) => {
+        if (settled) return;
+        settled = true;
+        reject(err);
+      };
+
+      const prefill = {};
+      if (checkoutMeta?.prefill?.name) prefill.name = checkoutMeta.prefill.name;
+      if (checkoutMeta?.prefill?.email) prefill.email = checkoutMeta.prefill.email;
+      if (checkoutMeta?.prefill?.contact) prefill.contact = checkoutMeta.prefill.contact;
+
       const checkout = new window.Razorpay({
         key: paymentInitData.razorpayKeyId,
         amount: paymentInitData.amount,
         currency: paymentInitData.currency,
         order_id: paymentInitData.razorpayOrderId,
         name: 'SmartTrip',
+        description: checkoutMeta?.description || 'SmartTrip Booking Payment',
+        prefill,
+        notes: {
+          bookingId: String(bookingId),
+        },
         handler: async (response) => {
           try {
             const verified = await paymentAdapter.verifyPayment(bookingId, {
@@ -118,21 +147,22 @@ export const paymentAdapter = {
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
             });
-            resolve(verified);
+            finishResolve(verified);
           } catch (error) {
-            reject(error);
+            finishReject(error);
           }
         },
         modal: {
-          ondismiss: () => reject(new Error('Payment checkout was cancelled')),
+          ondismiss: () => finishReject(new Error('Payment checkout was cancelled')),
         },
       });
 
-      checkout.on('payment.failed', async () => {
+      checkout.on('payment.failed', async (failEvent) => {
         try {
           await paymentAdapter.recordPaymentFailure(bookingId);
         } finally {
-          reject(new Error('Payment failed. You can retry from this booking.'));
+          const reason = failEvent?.error?.description || 'Payment failed. You can retry from this booking.';
+          finishReject(new Error(reason));
         }
       });
 
@@ -156,9 +186,9 @@ export const paymentAdapter = {
       !paymentData?.razorpayOrderId ||
       !paymentData?.razorpayKeyId
     ) {
-      throw new Error('Payment checkout is unavailable');
+      throw new Error(paymentData?.message || 'Razorpay payment checkout is not configured or unavailable');
     }
 
-    return paymentAdapter.openRazorpayStandardCheckout(bookingId, paymentData);
+    return paymentAdapter.openRazorpayStandardCheckout(bookingId, paymentData, instrumentMeta);
   },
 };

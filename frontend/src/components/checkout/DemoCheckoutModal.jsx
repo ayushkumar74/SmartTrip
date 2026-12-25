@@ -4,21 +4,26 @@ import {
   CreditCard,
   Landmark,
   Wallet,
-  ShieldCheck,
+  CalendarClock,
   ArrowLeft,
   X,
   CheckCircle2,
   AlertTriangle,
   Loader2,
   Lock,
-  QrCode,
   Check,
   Search,
   Sparkles,
   RefreshCw,
+  Clock,
+  Ban,
+  ShieldAlert,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import Button from '../ui/Button';
-import { BrandSymbol } from '../ui/BrandLogo';
+import BrandLogo from '../ui/BrandLogo';
+import AirlineLogo from '../flights/AirlineLogo';
 import { useSettings } from '../../context/SettingsContext';
 import {
   PAYMENT_INSTRUMENTS_CONFIG,
@@ -28,31 +33,30 @@ import {
 import {
   UpiMarkSvg,
   UpiAppLogo,
+  WalletBrandLogo,
   CardNetworkLogo,
   BankBrandLogo,
+  PayLaterBrandLogo,
 } from './ProviderLogos';
 
-function SimulatedUpiQrBox() {
-  return (
-    <div className="w-28 h-28 rounded-xl bg-white border border-slate-200 p-2 flex flex-col items-center justify-between shrink-0 shadow-xs relative overflow-hidden">
-      <div className="w-full flex items-center justify-between px-0.5">
-        <UpiMarkSvg className="w-4 h-4" />
-        <span className="text-[7px] font-black tracking-wider uppercase text-slate-500">
-          SANDBOX
-        </span>
-      </div>
-      <div className="w-14 h-14 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-0.5">
-        <QrCode className="w-6 h-6 text-slate-500" strokeWidth={1.75} />
-        <span className="text-[7px] font-bold uppercase tracking-tight text-slate-500">
-          Simulated
-        </span>
-      </div>
-      <span className="text-[7px] font-bold text-slate-400 tracking-tight">
-        Do not scan live
-      </span>
-    </div>
-  );
-}
+export const PAYMENT_STATES = {
+  METHOD_SELECTED: 'METHOD_SELECTED',
+  PAYMENT_INITIATED: 'PAYMENT_INITIATED',
+  PAYMENT_PENDING: 'PAYMENT_PENDING',
+  PROCESSING: 'PROCESSING',
+  PAYMENT_SUCCESS: 'PAYMENT_SUCCESS',
+  PAYMENT_FAILED: 'PAYMENT_FAILED',
+  PAYMENT_CANCELLED: 'PAYMENT_CANCELLED',
+  PAYMENT_TIMEOUT: 'PAYMENT_TIMEOUT',
+  PAYMENT_VERIFICATION_REQUIRED: 'PAYMENT_VERIFICATION_REQUIRED',
+};
+
+const ACTIVE_LOCKED_STATES = new Set([
+  PAYMENT_STATES.PAYMENT_INITIATED,
+  PAYMENT_STATES.PAYMENT_PENDING,
+  PAYMENT_STATES.PROCESSING,
+  PAYMENT_STATES.PAYMENT_SUCCESS,
+]);
 
 export default function DemoCheckoutModal(props) {
   if (!props.isOpen) return null;
@@ -61,9 +65,9 @@ export default function DemoCheckoutModal(props) {
 
 /**
  * Razorpay-Inspired Checkout Modal
- * Explicit Payment State Machine:
- *   SELECT_METHOD -> PAYMENT_PENDING -> PROCESSING -> SUCCESS | FAILURE
- * Backend order verification stays authoritative via onConfirmPayment.
+ * Full 9-State Payment Architecture:
+ *   METHOD_SELECTED -> PAYMENT_INITIATED -> PAYMENT_PENDING -> PROCESSING ->
+ *   PAYMENT_SUCCESS | PAYMENT_FAILED | PAYMENT_CANCELLED | PAYMENT_TIMEOUT | PAYMENT_VERIFICATION_REQUIRED
  */
 function DemoCheckoutModalInner({
   isOpen,
@@ -72,37 +76,42 @@ function DemoCheckoutModalInner({
   bookingType = 'FLIGHT',
   summaryTitle = 'SmartTrip Reservation',
   summarySubtitle = '',
+  airlineMeta = null,
+  priceBreakdown = null,
+  merchantRef = '',
   onConfirmPayment,
+  onReconcilePayment,
   onComplete,
   onCancel,
 }) {
   const { formatMoney, t } = useSettings();
   const [activeMethod, setActiveMethod] = useState('UPI');
-  const [step, setStep] = useState('SELECT_METHOD'); // SELECT_METHOD | PAYMENT_PENDING | PROCESSING | SUCCESS | FAILURE
+  const [paymentState, setPaymentState] = useState(PAYMENT_STATES.METHOD_SELECTED);
   const [errorMessage, setErrorMessage] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
-  const [pendingStatusText, setPendingStatusText] = useState('Preparing secure authorization...');
-  const [processingMessage, setProcessingMessage] = useState('Verifying payment with SmartTrip backend...');
+  const [statusMessage, setStatusMessage] = useState('Preparing payment session...');
   const [completedMeta, setCompletedMeta] = useState(null);
+  const [lastMethodMeta, setLastMethodMeta] = useState(null);
+  const [reconciling, setReconciling] = useState(false);
+  const [showSummaryMobile, setShowSummaryMobile] = useState(false);
 
-  const supportedUpiApps = useMemo(
-    () => PAYMENT_INSTRUMENTS_CONFIG.upiApps.filter((a) => a.supported),
-    []
-  );
-  const supportedBanks = useMemo(
-    () => PAYMENT_INSTRUMENTS_CONFIG.banks.filter((b) => b.supported),
-    []
-  );
-  const supportedWallets = useMemo(
-    () => PAYMENT_INSTRUMENTS_CONFIG.wallets.filter((w) => w.supported),
-    []
+  const [sessionRef] = useState(
+    () => merchantRef || `ST-PAY-${Date.now().toString(36).toUpperCase().slice(-6)}`
   );
 
-  // UPI state
+  const allUpiApps = useMemo(() => PAYMENT_INSTRUMENTS_CONFIG.upiApps, []);
+  const supportedUpiApps = useMemo(() => allUpiApps.filter((a) => a.supported), [allUpiApps]);
+  const allBanks = useMemo(() => PAYMENT_INSTRUMENTS_CONFIG.banks, []);
+  const supportedBanks = useMemo(() => allBanks.filter((b) => b.supported), [allBanks]);
+  const allWallets = useMemo(() => PAYMENT_INSTRUMENTS_CONFIG.wallets, []);
+  const allPayLater = useMemo(() => PAYMENT_INSTRUMENTS_CONFIG.payLaterProviders || [], []);
+
+  // UPI state (no fabricated default user VPA!)
   const [upiApp, setUpiApp] = useState(supportedUpiApps[0]?.id || 'Google Pay');
-  const [upiId, setUpiId] = useState(supportedUpiApps[0]?.defaultVpa || 'traveler@okaxis');
+  const [showCollectVpa, setShowCollectVpa] = useState(false);
+  const [upiId, setUpiId] = useState('');
 
-  // Card state (strictly ephemeral in UI memory; wiped immediately before backend submission)
+  // Card state (ephemeral in memory; cleared before submission)
   const [cardNumber, setCardNumber] = useState('');
   const [cardExpiry, setCardExpiry] = useState('');
   const [cardCvv, setCardCvv] = useState('');
@@ -113,9 +122,18 @@ function DemoCheckoutModalInner({
   const [bankFilter, setBankFilter] = useState('');
 
   // Wallet state
-  const [selectedWallet, setSelectedWallet] = useState(supportedWallets[0]?.id || 'Amazon Pay');
+  const [selectedWallet, setSelectedWallet] = useState(
+    allWallets.find((w) => w.supported)?.id || 'Amazon Pay'
+  );
+
+  // Pay Later state (direct mobile simulation — no OTP challenge)
+  const [selectedPayLater, setSelectedPayLater] = useState(
+    allPayLater.find((p) => p.supported)?.id || 'Simpl'
+  );
+  const [payLaterMobile, setPayLaterMobile] = useState('');
 
   const isBusyRef = useRef(false);
+  const cancelledByUserRef = useRef(false);
   const timersRef = useRef([]);
 
   const clearTimers = () => {
@@ -128,43 +146,52 @@ function DemoCheckoutModalInner({
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape' && step !== 'PAYMENT_PENDING' && step !== 'PROCESSING' && step !== 'SUCCESS') {
+      if (e.key === 'Escape' && !ACTIVE_LOCKED_STATES.has(paymentState)) {
         onCancel?.();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, step, onCancel]);
+  }, [isOpen, paymentState, onCancel]);
 
-  const popularBanks = useMemo(
-    () => supportedBanks.filter((b) => b.popular),
-    [supportedBanks]
-  );
+  const popularBanks = useMemo(() => allBanks.filter((b) => b.popular), [allBanks]);
 
   const filteredBanks = useMemo(() => {
     const q = bankFilter.trim().toLowerCase();
-    if (!q) return supportedBanks;
-    return supportedBanks.filter(
-      (b) => b.name.toLowerCase().includes(q) || b.code.toLowerCase().includes(q)
+    if (!q) return allBanks;
+    return allBanks.filter(
+      (b) =>
+        b.name.toLowerCase().includes(q) ||
+        b.code.toLowerCase().includes(q) ||
+        b.id.toLowerCase().includes(q)
     );
-  }, [bankFilter, supportedBanks]);
+  }, [bankFilter, allBanks]);
 
   if (!isOpen) return null;
 
   const paymentMethods = [
-    { id: 'UPI', label: t('checkout.method.upi'), subtitle: 'GPay, PhonePe, Paytm, BHIM', badge: 'Fastest', icon: Smartphone },
-    { id: 'CARD', label: t('checkout.method.card'), subtitle: 'Visa, Mastercard, RuPay', badge: null, icon: CreditCard },
-    { id: 'NETBANKING', label: t('checkout.method.netbanking'), subtitle: 'Supported Indian Banks', badge: null, icon: Landmark },
-    { id: 'WALLET', label: t('checkout.method.wallet'), subtitle: 'Amazon Pay, Paytm & more', badge: null, icon: Wallet },
+    { id: 'UPI', label: t('checkout.method.upi'), subtitle: 'GPay, PhonePe, Paytm, BHIM', badge: 'Preferred', icon: Smartphone },
+    { id: 'CARD', label: t('checkout.method.card'), subtitle: 'Visa, Mastercard, RuPay, Amex', badge: null, icon: CreditCard },
+    { id: 'NETBANKING', label: t('checkout.method.netbanking'), subtitle: `${supportedBanks.length} Indian Banks`, badge: null, icon: Landmark },
+    { id: 'WALLET', label: t('checkout.method.wallet'), subtitle: 'Amazon Pay, PhonePe & more', badge: null, icon: Wallet },
+    { id: 'PAYLATER', label: t('checkout.method.paylater'), subtitle: 'Simpl, LazyPay, BNPL', badge: null, icon: CalendarClock },
   ];
 
   const cardDigits = cardNumber.replace(/\D/g, '');
   const detectedNetwork = detectCardNetwork(cardDigits);
-  const selectedBankObj = supportedBanks.find((b) => b.code === selectedBankCode) || supportedBanks[0];
+  const selectedBankObj = allBanks.find((b) => b.code === selectedBankCode) || supportedBanks[0];
+  const selectedWalletObj = allWallets.find((w) => w.id === selectedWallet) || allWallets[0];
+  const selectedPayLaterObj = allPayLater.find((p) => p.id === selectedPayLater) || allPayLater[0];
 
   const formatCardInput = (raw) => {
-    const digits = raw.replace(/\D/g, '').slice(0, 16);
-    return digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+    const digits = raw.replace(/\D/g, '').slice(0, 19);
+    if (/^3[47]/.test(digits)) {
+      const p1 = digits.slice(0, 4);
+      const p2 = digits.slice(4, 10);
+      const p3 = digits.slice(10, 15);
+      return [p1, p2, p3].filter(Boolean).join(' ');
+    }
+    return digits.slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ').trim();
   };
 
   const formatExpiryInput = (raw) => {
@@ -177,7 +204,7 @@ function DemoCheckoutModalInner({
     setCardNumber('4242 0000 0000 4242');
     setCardExpiry('12/28');
     setCardCvv('123');
-    setCardHolder('Aarav Sharma');
+    setCardHolder('Test Traveler');
     setFieldErrors({});
     setErrorMessage('');
   };
@@ -185,19 +212,26 @@ function DemoCheckoutModalInner({
   const validateSelectedMethod = () => {
     const errs = {};
     if (activeMethod === 'UPI') {
-      const cleanUpi = upiId.trim();
-      if (!/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,32}$/.test(cleanUpi)) {
-        errs.upiId = 'Enter a valid UPI ID (e.g. traveler@okaxis).';
-        return { message: errs.upiId, errs };
+      const chosenApp = allUpiApps.find((a) => a.id === upiApp);
+      if (!chosenApp || !chosenApp.supported) {
+        return { message: 'Select a supported UPI application to continue.', errs };
+      }
+      if (showCollectVpa || upiId.trim().length > 0) {
+        const cleanUpi = upiId.trim();
+        if (!/^[a-zA-Z0-9._-]{2,64}@[a-zA-Z0-9.-]{2,32}$/.test(cleanUpi)) {
+          errs.upiId = 'Enter a valid UPI ID (example: name@bankhandle).';
+          return { message: errs.upiId, errs };
+        }
       }
       return { message: null, errs };
     }
     if (activeMethod === 'CARD') {
-      if (!/^\d{13,16}$/.test(cardDigits) || !passesLuhnCheck(cardDigits)) {
-        errs.cardNumber = 'Enter a valid 16-digit card number.';
+      const expectedMin = detectedNetwork?.id === 'AMEX' ? 15 : 13;
+      if (cardDigits.length < expectedMin || cardDigits.length > 19 || !passesLuhnCheck(cardDigits)) {
+        errs.cardNumber = 'Enter a valid card number.';
       }
       if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(cardExpiry.trim())) {
-        errs.cardExpiry = 'Use valid MM/YY format.';
+        errs.cardExpiry = 'Use MM/YY format.';
       } else {
         const [mmStr, yyStr] = cardExpiry.trim().split('/');
         const expYear = 2000 + Number(yyStr);
@@ -207,9 +241,10 @@ function DemoCheckoutModalInner({
           errs.cardExpiry = 'Card expiry date is in the past.';
         }
       }
-      const expectedCvvLen = detectedNetwork?.id === 'AMEX' ? /^\d{4}$/ : /^\d{3,4}$/;
-      if (!expectedCvvLen.test(cardCvv.trim())) {
-        errs.cardCvv = detectedNetwork?.id === 'AMEX' ? 'Enter 4-digit CVV.' : 'Enter 3 or 4 digits.';
+      const isAmex = detectedNetwork?.id === 'AMEX';
+      const cvvRegex = isAmex ? /^\d{4}$/ : /^\d{3}$/;
+      if (!cvvRegex.test(cardCvv.trim())) {
+        errs.cardCvv = isAmex ? 'Enter 4-digit CID/CVV.' : 'Enter 3-digit CVV.';
       }
       if (cardHolder.trim().length < 2) {
         errs.cardHolder = 'Enter the cardholder name.';
@@ -217,21 +252,38 @@ function DemoCheckoutModalInner({
       const firstMsg = Object.values(errs)[0] || null;
       return { message: firstMsg, errs };
     }
-    if (activeMethod === 'NETBANKING' && !selectedBankObj) {
-      return { message: 'Select a supported bank to continue.', errs };
+    if (activeMethod === 'NETBANKING') {
+      if (!selectedBankObj || !selectedBankObj.supported) {
+        return { message: 'Selected bank is currently unavailable. Choose a supported bank.', errs };
+      }
     }
-    if (activeMethod === 'WALLET' && !selectedWallet) {
-      return { message: 'Select an active wallet to continue.', errs };
+    if (activeMethod === 'WALLET') {
+      if (!selectedWalletObj || !selectedWalletObj.supported) {
+        return { message: 'Selected wallet is currently unavailable.', errs };
+      }
+    }
+    if (activeMethod === 'PAYLATER') {
+      if (!selectedPayLaterObj || !selectedPayLaterObj.supported) {
+        return { message: 'Selected Pay Later provider is unavailable.', errs };
+      }
+      const cleanDigits = payLaterMobile.replace(/\D/g, '');
+      if (!/^[6-9]\d{9}$/.test(cleanDigits)) {
+        errs.payLaterMobile = 'Enter a valid 10-digit Indian mobile number.';
+        return { message: errs.payLaterMobile, errs };
+      }
     }
     return { message: null, errs };
   };
 
   const buildMethodSummary = () => {
     if (activeMethod === 'UPI') {
+      const cleanVpa = upiId.trim();
       return {
         method: 'UPI',
-        label: `${upiApp} (${upiId.trim()})`,
-        pendingText: `Awaiting simulated UPI authorization on ${upiApp} (${upiId.trim()})...`,
+        label: cleanVpa ? `${upiApp} (${cleanVpa})` : `${upiApp} · UPI App`,
+        pendingText: cleanVpa
+          ? `Verifying UPI collect request for ${cleanVpa} via ${upiApp}...`
+          : `Processing ${upiApp} payment...`,
       };
     }
     if (activeMethod === 'CARD') {
@@ -239,21 +291,62 @@ function DemoCheckoutModalInner({
       return {
         method: 'CARD',
         label: `${detectedNetwork?.name || 'Card'} •••• ${last4}`,
-        pendingText: `Connecting to ${detectedNetwork?.name || 'Card'} 3D Secure authorization...`,
+        pendingText: `Processing ${detectedNetwork?.name || 'Card'} payment...`,
       };
     }
     if (activeMethod === 'NETBANKING') {
       return {
         method: 'NETBANKING',
         label: selectedBankObj?.name || selectedBankCode,
-        pendingText: `Simulating ${selectedBankObj?.name || 'Bank'} Net Banking authorization...`,
+        pendingText: `Connecting to ${selectedBankObj?.name || 'Bank'} Net Banking...`,
+      };
+    }
+    if (activeMethod === 'PAYLATER') {
+      const cleanDigits = payLaterMobile.replace(/\D/g, '');
+      return {
+        method: 'PAYLATER',
+        label: `${selectedPayLaterObj?.id || selectedPayLater} (+91 ${cleanDigits.slice(0, 2)}••••${cleanDigits.slice(-4)})`,
+        pendingText: `Processing ${selectedPayLaterObj?.id || 'Pay Later'} authorization...`,
       };
     }
     return {
       method: 'WALLET',
-      label: selectedWallet,
-      pendingText: `Authorizing ${selectedWallet} payment request...`,
+      label: selectedWalletObj?.id || selectedWallet,
+      pendingText: `Processing ${selectedWalletObj?.id || selectedWallet} payment...`,
     };
+  };
+
+  const waitMs = (ms) =>
+    new Promise((resolve) => {
+      const tId = setTimeout(resolve, ms);
+      timersRef.current.push(tId);
+    });
+
+  const runReconciliationCheck = async () => {
+    if (!onReconcilePayment) return null;
+    try {
+      setReconciling(true);
+      const statusResult = await onReconcilePayment();
+      if (statusResult?.paymentStatus === 'COMPLETED' || statusResult?.bookingStatus === 'CONFIRMED') {
+        setCompletedMeta({
+          method: lastMethodMeta?.method || activeMethod,
+          label: lastMethodMeta?.label || activeMethod,
+          bookingReference: statusResult.bookingReference || null,
+          bookingId: statusResult.bookingId || null,
+          transactionId: statusResult.transactionId || null,
+          paymentStatus: 'COMPLETED',
+        });
+        setPaymentState(PAYMENT_STATES.PAYMENT_SUCCESS);
+        return true;
+      }
+      setPaymentState(PAYMENT_STATES.PAYMENT_VERIFICATION_REQUIRED);
+      return false;
+    } catch {
+      setPaymentState(PAYMENT_STATES.PAYMENT_VERIFICATION_REQUIRED);
+      return false;
+    } finally {
+      setReconciling(false);
+    }
   };
 
   const handlePayNow = async () => {
@@ -266,125 +359,167 @@ function DemoCheckoutModalInner({
     }
 
     isBusyRef.current = true;
+    cancelledByUserRef.current = false;
     setErrorMessage('');
     const meta = buildMethodSummary();
+    setLastMethodMeta(meta);
 
-    // Immediately scrub sensitive card fields from React state prior to gateway call
+    // Wipe ephemeral sensitive card fields from state before initiating gateway flow
     setCardNumber('');
     setCardExpiry('');
     setCardCvv('');
     setCardHolder('');
 
-    // State 2: PAYMENT_PENDING
-    setStep('PAYMENT_PENDING');
-    setPendingStatusText(meta.pendingText);
+    // State 2: PAYMENT_INITIATED
+    setPaymentState(PAYMENT_STATES.PAYMENT_INITIATED);
+    setStatusMessage(`Creating payment intent (${sessionRef})...`);
+    await waitMs(240);
+    if (cancelledByUserRef.current) return;
+
+    // State 3: PAYMENT_PENDING
+    setPaymentState(PAYMENT_STATES.PAYMENT_PENDING);
+    setStatusMessage(meta.pendingText);
+    await waitMs(380);
+    if (cancelledByUserRef.current) return;
+
+    // State 4: PROCESSING (authoritative backend confirmation)
+    setPaymentState(PAYMENT_STATES.PROCESSING);
+    setStatusMessage('Confirming booking & payment status with SmartTrip backend...');
 
     try {
-      await new Promise((resolve) => {
-        const tId = setTimeout(resolve, 480);
-        timersRef.current.push(tId);
-      });
+      const confirmationResult = await Promise.race([
+        onConfirmPayment({
+          method: meta.method,
+          instrumentLabel: meta.label,
+          sessionRef,
+        }),
+        new Promise((_, reject) => {
+          const timeoutId = setTimeout(() => {
+            const timeoutErr = new Error('Gateway response timed out before confirmation was received.');
+            timeoutErr.isTimeout = true;
+            reject(timeoutErr);
+          }, 25000);
+          timersRef.current.push(timeoutId);
+        }),
+      ]);
 
-      // State 3: PROCESSING (backend authoritative verification)
-      setStep('PROCESSING');
-      setProcessingMessage('Confirming payment authorization with SmartTrip backend...');
-
-      const confirmationResult = await onConfirmPayment({
-        method: meta.method,
-        instrumentLabel: meta.label,
-      });
-
-      setCompletedMeta({
+      const resolvedMeta = {
         method: meta.method,
         label: meta.label,
         bookingReference: confirmationResult?.bookingReference || null,
         bookingId: confirmationResult?.bookingId || null,
         transactionId: confirmationResult?.transactionId || null,
         paymentStatus: confirmationResult?.paymentStatus || 'COMPLETED',
-      });
+      };
+      setCompletedMeta(resolvedMeta);
 
-      // State 4: SUCCESS
-      setStep('SUCCESS');
+      // State 5: PAYMENT_SUCCESS (only after authoritative backend confirmation)
+      setPaymentState(PAYMENT_STATES.PAYMENT_SUCCESS);
 
       const completeTimer = setTimeout(() => {
         onComplete?.(confirmationResult);
       }, 650);
       timersRef.current.push(completeTimer);
     } catch (err) {
+      const isTimeoutLike = Boolean(
+        err?.isTimeout ||
+        err?.code === 'ECONNABORTED' ||
+        /timeout|network error/i.test(err?.message || '')
+      );
+      if (isTimeoutLike) {
+        // State 8/9: Do NOT blindly mark timeout as failed — reconcile first!
+        setPaymentState(PAYMENT_STATES.PAYMENT_TIMEOUT);
+        setErrorMessage(
+          err?.message || 'Payment verification timed out. Checking your existing transaction status before allowing another attempt.'
+        );
+        await runReconciliationCheck();
+        isBusyRef.current = false;
+        return;
+      }
+
       setErrorMessage(
         err?.response?.data?.message || err?.message || 'Payment could not be completed. No charge was made.'
       );
-      setStep('FAILURE');
+      setPaymentState(PAYMENT_STATES.PAYMENT_FAILED);
       isBusyRef.current = false;
     }
   };
 
-  const handleSimulateFailure = async () => {
-    if (isBusyRef.current) return;
-    isBusyRef.current = true;
-    setErrorMessage('');
-    setStep('PAYMENT_PENDING');
-    setPendingStatusText('Connecting to bank authorization endpoint...');
-    await new Promise((resolve) => {
-      const tId = setTimeout(resolve, 300);
-      timersRef.current.push(tId);
-    });
-    setStep('PROCESSING');
-    setProcessingMessage('Verifying transaction response...');
-    await new Promise((resolve) => {
-      const tId = setTimeout(resolve, 350);
-      timersRef.current.push(tId);
-    });
-    setErrorMessage('Payment authorization declined by bank. No amount was charged.');
-    setStep('FAILURE');
+  const handleCancelDuringPending = () => {
+    if (paymentState !== PAYMENT_STATES.PAYMENT_PENDING && paymentState !== PAYMENT_STATES.PAYMENT_INITIATED) {
+      return;
+    }
+    cancelledByUserRef.current = true;
+    clearTimers();
     isBusyRef.current = false;
+    setErrorMessage('Payment attempt was cancelled before completion. No charge was made.');
+    setPaymentState(PAYMENT_STATES.PAYMENT_CANCELLED);
   };
 
-  const handleRetry = () => {
+  const handleReturnToMethods = () => {
     if (isBusyRef.current) return;
     setErrorMessage('');
     setFieldErrors({});
-    setStep('SELECT_METHOD');
+    setPaymentState(PAYMENT_STATES.METHOD_SELECTED);
   };
 
   const handleClose = () => {
-    if (step === 'PAYMENT_PENDING' || step === 'PROCESSING' || step === 'SUCCESS') return;
+    if (ACTIVE_LOCKED_STATES.has(paymentState)) return;
     onCancel?.();
   };
 
   const formattedTotal = formatMoney(amount, currency);
+  const hasBreakdown = Array.isArray(priceBreakdown) && priceBreakdown.length > 0;
+  const activeStepNumber =
+    paymentState === PAYMENT_STATES.PAYMENT_INITIATED
+      ? 1
+      : paymentState === PAYMENT_STATES.PAYMENT_PENDING
+        ? 2
+        : paymentState === PAYMENT_STATES.PROCESSING
+          ? 3
+          : paymentState === PAYMENT_STATES.PAYMENT_SUCCESS
+            ? 4
+            : 0;
 
   return (
     <div
-      className="fixed inset-0 z-[320] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[320] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="smarttrip-demo-checkout-title"
+      data-payment-state={paymentState}
     >
-      <div className="w-full max-w-[850px] rounded-2xl bg-surface text-primary border border-theme-border shadow-[0_28px_90px_rgba(2,6,23,0.55)] overflow-hidden my-auto">
+      <div className="w-full max-w-[880px] rounded-2xl bg-surface text-primary border border-theme-border shadow-[0_28px_90px_rgba(2,6,23,0.55)] overflow-hidden my-auto">
 
         {/* Commercial Razorpay-Inspired Merchant Header */}
-        <div className="bg-gradient-to-r from-[#091938] via-[#132f6c] to-[#1d4ed8] text-white px-5 py-4 sm:px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 shadow-inner">
-              <BrandSymbol className="w-8 h-8" isWhite />
+        <div className="bg-gradient-to-r from-[#0b1f4d] via-[#13357a] to-[#1d4ed8] text-white px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="shrink-0 flex items-center">
+              <BrandLogo variant="checkout" size="sm" to={null} />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 id="smarttrip-demo-checkout-title" className="font-black text-base sm:text-lg tracking-tight leading-none">
-                  {t('checkout.merchantTitle')}
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 id="smarttrip-demo-checkout-title" className="font-black text-sm sm:text-base tracking-tight leading-none text-white/95">
+                  <span className="sr-only">SmartTrip </span>Checkout
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                  <ShieldCheck className="w-3 h-3" /> Verified
-                </span>
               </div>
-              <p className="text-xs text-sky-100/85 truncate mt-1">
-                {bookingType} · {summaryTitle}{summarySubtitle ? ` · ${summarySubtitle}` : ''}
-              </p>
+              <div className="flex items-center gap-2 mt-1 min-w-0">
+                {airlineMeta && (
+                  <AirlineLogo
+                    logoUrl={airlineMeta.airlineLogoUrl}
+                    airlineCode={airlineMeta.airlineCode}
+                    airlineName={airlineMeta.airlineName}
+                    className="w-5 h-5 rounded-md p-0.5 shrink-0"
+                  />
+                )}
+                <p className="text-xs text-sky-100/90 truncate">
+                  {bookingType} · {summaryTitle}{summarySubtitle ? ` · ${summarySubtitle}` : ''}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3.5 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
             <div className="text-right hidden sm:block bg-white/10 border border-white/15 rounded-xl px-3.5 py-1.5">
               <span className="text-[10px] uppercase tracking-wider font-bold text-sky-200/85 block">
                 {t('checkout.totalPayable')}
@@ -394,7 +529,7 @@ function DemoCheckoutModalInner({
             <button
               type="button"
               onClick={handleClose}
-              disabled={step === 'PAYMENT_PENDING' || step === 'PROCESSING' || step === 'SUCCESS'}
+              disabled={ACTIVE_LOCKED_STATES.has(paymentState)}
               aria-label={t('common.close')}
               className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/15 disabled:opacity-30 transition-colors cursor-pointer"
             >
@@ -403,52 +538,142 @@ function DemoCheckoutModalInner({
           </div>
         </div>
 
-        {/* Security Strip */}
-        <div className="px-5 py-2.5 sm:px-6 bg-elevated border-b border-theme-border flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-400">
-            <Lock className="w-3.5 h-3.5 shrink-0" />
-            <span>{t('checkout.trustedBadge')}</span>
+        {/* Session Summary Bar */}
+        <div className="px-4 py-2 sm:px-6 bg-elevated border-b border-theme-border flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 font-semibold text-secondary">
+            <span>{t('checkout.paymentMethods')}</span>
           </div>
-          <div className="sm:hidden font-black text-accent">
-            {t('checkout.totalPayable')}: {formattedTotal}
-          </div>
-          <div className="hidden sm:flex items-center gap-2 text-[11px] font-medium text-muted">
-            <span>UPI · Cards · Net Banking · Wallets</span>
+          <div className="flex items-center gap-2">
+            <span className="sm:hidden font-black text-accent">
+              {t('checkout.totalPayable')}: {formattedTotal}
+            </span>
+            <span className="text-[11px] font-mono text-muted">Ref: {sessionRef}</span>
           </div>
         </div>
 
-        {/* State: PAYMENT_PENDING */}
-        {step === 'PAYMENT_PENDING' && (
-          <div className="p-10 sm:p-16 text-center space-y-4">
-            <div className="w-16 h-16 mx-auto rounded-full bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center border border-amber-200 dark:border-amber-800/60">
-              <RefreshCw className="w-7 h-7 text-amber-600 dark:text-amber-400 animate-spin" />
-            </div>
-            <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-              Payment Pending
-            </span>
-            <h3 className="text-lg font-black text-primary">Awaiting Authorization</h3>
-            <p className="text-sm text-secondary max-w-sm mx-auto">{pendingStatusText}</p>
-            <p className="text-xs font-bold text-primary">Payable: {formattedTotal}</p>
+        {/* Mobile Expandable Order & Fare Summary */}
+        {paymentState === PAYMENT_STATES.METHOD_SELECTED && (
+          <div className="md:hidden border-b border-theme-border bg-page px-4 py-2.5">
+            <button
+              type="button"
+              onClick={() => setShowSummaryMobile((v) => !v)}
+              className="w-full flex items-center justify-between text-xs font-bold text-primary cursor-pointer"
+            >
+              <span>Order &amp; Fare Summary · {formattedTotal}</span>
+              {showSummaryMobile ? <ChevronUp className="w-4 h-4 text-muted" /> : <ChevronDown className="w-4 h-4 text-muted" />}
+            </button>
+            {showSummaryMobile && (
+              <div className="mt-2.5 pt-2.5 border-t border-theme-border space-y-1.5 text-xs">
+                <div className="font-bold text-primary">{summaryTitle}</div>
+                {summarySubtitle && <div className="text-secondary">{summarySubtitle}</div>}
+                {hasBreakdown && (
+                  <div className="space-y-1 pt-1.5">
+                    {priceBreakdown.map((item, idx) => (
+                      <div key={`mob_bk_${idx}`} className="flex justify-between text-[11px] text-secondary">
+                        <span>{item.label}</span>
+                        <span className="font-semibold text-primary">{formatMoney(item.amount, currency)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 
-        {/* State: PROCESSING */}
-        {step === 'PROCESSING' && (
-          <div className="p-10 sm:p-16 text-center space-y-4">
-            <div className="w-16 h-16 mx-auto rounded-full bg-brand-50 dark:bg-brand-950/60 flex items-center justify-center border border-brand-200 dark:border-brand-800">
-              <Loader2 className="w-8 h-8 text-accent animate-spin" />
+        {/* States 2-4: PAYMENT_INITIATED | PAYMENT_PENDING | PROCESSING */}
+        {(paymentState === PAYMENT_STATES.PAYMENT_INITIATED ||
+          paymentState === PAYMENT_STATES.PAYMENT_PENDING ||
+          paymentState === PAYMENT_STATES.PROCESSING) && (
+          <div className="p-8 sm:p-14 text-center space-y-5" data-testid="checkout-processing-view">
+            <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-4 border-brand-100 dark:border-brand-950" />
+              <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-brand-600 dark:border-t-brand-400 animate-spin" />
+              <div className="w-12 h-12 rounded-full bg-brand-50 dark:bg-brand-950/70 flex items-center justify-center text-accent">
+                {paymentState === PAYMENT_STATES.PROCESSING ? (
+                  <Loader2 className="w-6 h-6 animate-spin" />
+                ) : (
+                  <RefreshCw className="w-6 h-6 animate-spin" />
+                )}
+              </div>
             </div>
-            <h3 className="text-lg font-black text-primary">{t('checkout.processingTitle')}</h3>
-            <p className="text-sm text-secondary max-w-sm mx-auto">{processingMessage}</p>
+
+            <div>
+              <span className="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-50 dark:bg-brand-950/60 text-accent border border-brand-200 dark:border-brand-800">
+                {paymentState === PAYMENT_STATES.PAYMENT_INITIATED
+                  ? 'Payment Initiated'
+                  : paymentState === PAYMENT_STATES.PAYMENT_PENDING
+                    ? 'Awaiting Authorization'
+                    : 'Processing Confirmation'}
+              </span>
+              <h3 className="text-lg sm:text-xl font-black text-primary mt-2">
+                {paymentState === PAYMENT_STATES.PROCESSING
+                  ? t('checkout.processingTitle')
+                  : 'Confirming Payment'}
+              </h3>
+              <p className="text-sm text-secondary max-w-md mx-auto mt-1">{statusMessage}</p>
+            </div>
+
+            {/* 3-Step Live Progress Indicator */}
+            <div className="max-w-md mx-auto grid grid-cols-3 gap-2 text-[11px] pt-1">
+              {[
+                { step: 1, label: 'Initiated' },
+                { step: 2, label: 'Pending Auth' },
+                { step: 3, label: 'Verifying' },
+              ].map((item) => {
+                const reached = activeStepNumber >= item.step;
+                const current = activeStepNumber === item.step;
+                return (
+                  <div
+                    key={item.step}
+                    className={`px-2 py-2 rounded-xl border font-bold transition-colors ${
+                      current
+                        ? 'bg-brand-50 dark:bg-brand-950/60 border-brand-500 text-accent'
+                        : reached
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-elevated border-theme-border text-muted'
+                    }`}
+                  >
+                    {item.label}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-xl bg-elevated border border-theme-border text-xs">
+              <span className="font-bold text-primary">Payable: {formattedTotal}</span>
+              {lastMethodMeta?.label && (
+                <>
+                  <span className="text-muted">·</span>
+                  <span className="text-secondary font-medium">{lastMethodMeta.label}</span>
+                </>
+              )}
+              <span className="text-muted">·</span>
+              <span className="font-mono text-muted">{sessionRef}</span>
+            </div>
+
             <p className="text-[11px] text-muted uppercase tracking-wider font-semibold">
               {t('checkout.processingNote')}
             </p>
+
+            {(paymentState === PAYMENT_STATES.PAYMENT_INITIATED ||
+              paymentState === PAYMENT_STATES.PAYMENT_PENDING) && (
+              <div>
+                <button
+                  type="button"
+                  onClick={handleCancelDuringPending}
+                  className="text-xs font-semibold text-secondary hover:text-primary underline cursor-pointer"
+                >
+                  Cancel Payment Attempt
+                </button>
+              </div>
+            )}
           </div>
         )}
 
-        {/* State: SUCCESS */}
-        {step === 'SUCCESS' && (
-          <div className="p-8 sm:p-14 text-center space-y-4">
+        {/* State 5: PAYMENT_SUCCESS */}
+        {paymentState === PAYMENT_STATES.PAYMENT_SUCCESS && (
+          <div className="p-8 sm:p-14 text-center space-y-4" data-testid="checkout-success-view">
             <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center border border-emerald-200 dark:border-emerald-800 animate-fade-in">
               <CheckCircle2 className="w-9 h-9 text-emerald-600 dark:text-emerald-400" />
             </div>
@@ -485,9 +710,9 @@ function DemoCheckoutModalInner({
           </div>
         )}
 
-        {/* State: FAILURE */}
-        {step === 'FAILURE' && (
-          <div className="p-8 sm:p-14 text-center space-y-5">
+        {/* State 6: PAYMENT_FAILED */}
+        {paymentState === PAYMENT_STATES.PAYMENT_FAILED && (
+          <div className="p-8 sm:p-14 text-center space-y-5" data-testid="checkout-failed-view">
             <div className="w-16 h-16 mx-auto rounded-full bg-red-100 dark:bg-red-950/50 flex items-center justify-center border border-red-200 dark:border-red-800">
               <AlertTriangle className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
@@ -504,18 +729,92 @@ function DemoCheckoutModalInner({
               <Button type="button" variant="outline" onClick={handleClose}>
                 <ArrowLeft className="w-4 h-4 mr-1.5" /> {t('checkout.backReview')}
               </Button>
-              <Button type="button" variant="outline" onClick={() => { setErrorMessage(''); setStep('SELECT_METHOD'); }}>
+              <Button type="button" variant="outline" onClick={handleReturnToMethods}>
                 Change Payment Method
               </Button>
-              <Button type="button" onClick={handleRetry} className="font-bold">
+              <Button type="button" onClick={handleReturnToMethods} className="font-bold">
                 {t('checkout.retryPayment')}
               </Button>
             </div>
           </div>
         )}
 
-        {/* State: SELECT_METHOD */}
-        {step === 'SELECT_METHOD' && (
+        {/* State 7: PAYMENT_CANCELLED */}
+        {paymentState === PAYMENT_STATES.PAYMENT_CANCELLED && (
+          <div className="p-8 sm:p-14 text-center space-y-5" data-testid="checkout-cancelled-view">
+            <div className="w-16 h-16 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-theme-border">
+              <Ban className="w-8 h-8 text-secondary" />
+            </div>
+            <div>
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-elevated text-secondary border border-theme-border mb-2">
+                PAYMENT CANCELLED
+              </span>
+              <h3 className="text-xl font-black text-primary">Payment Attempt Cancelled</h3>
+              <p className="text-sm text-secondary mt-1 max-w-md mx-auto">
+                {errorMessage || 'You cancelled the payment request before authorization completed.'}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <Button type="button" variant="outline" onClick={handleClose}>
+                <ArrowLeft className="w-4 h-4 mr-1.5" /> {t('checkout.backReview')}
+              </Button>
+              <Button type="button" onClick={handleReturnToMethods} className="font-bold">
+                Choose Payment Method
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* States 8 & 9: PAYMENT_TIMEOUT | PAYMENT_VERIFICATION_REQUIRED */}
+        {(paymentState === PAYMENT_STATES.PAYMENT_TIMEOUT ||
+          paymentState === PAYMENT_STATES.PAYMENT_VERIFICATION_REQUIRED) && (
+          <div className="p-8 sm:p-14 text-center space-y-5" data-testid="checkout-reconcile-view">
+            <div className="w-16 h-16 mx-auto rounded-full bg-amber-100 dark:bg-amber-950/60 flex items-center justify-center border border-amber-300 dark:border-amber-800">
+              {paymentState === PAYMENT_STATES.PAYMENT_TIMEOUT ? (
+                <Clock className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+              ) : (
+                <ShieldAlert className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+              )}
+            </div>
+            <div>
+              <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 mb-2">
+                {paymentState === PAYMENT_STATES.PAYMENT_TIMEOUT
+                  ? 'AUTHORIZATION DELAYED'
+                  : 'VERIFICATION REQUIRED'}
+              </span>
+              <h3 className="text-xl font-black text-primary">
+                {paymentState === PAYMENT_STATES.PAYMENT_TIMEOUT
+                  ? 'Confirming Payment Status'
+                  : 'Verify Existing Payment Before Retrying'}
+              </h3>
+              <p className="text-sm text-secondary mt-1 max-w-md mx-auto">
+                {errorMessage ||
+                  'A delayed response does not mean your payment failed. Check the existing payment status first to avoid duplicate charges.'}
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              {onReconcilePayment && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  isLoading={reconciling}
+                  onClick={runReconciliationCheck}
+                >
+                  Check Payment Status
+                </Button>
+              )}
+              <Button type="button" onClick={handleReturnToMethods} className="font-bold">
+                Try Payment Again (Existing Booking)
+              </Button>
+              <Button type="button" variant="outline" onClick={handleClose}>
+                {t('checkout.backReview')}
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* State 1: METHOD_SELECTED */}
+        {paymentState === PAYMENT_STATES.METHOD_SELECTED && (
           <div className="grid grid-cols-1 md:grid-cols-12">
 
             {/* Left Method Rail */}
@@ -559,7 +858,7 @@ function DemoCheckoutModalInner({
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-xs sm:text-sm font-bold leading-tight truncate">{pm.label}</span>
                             {pm.badge && (
-                              <span className="hidden lg:inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">
+                              <span className="hidden lg:inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/60 text-accent">
                                 {pm.badge}
                               </span>
                             )}
@@ -572,24 +871,34 @@ function DemoCheckoutModalInner({
                 </div>
               </div>
 
-              {/* Order Summary Card */}
+              {/* Order & Fare Breakdown Summary Card (Desktop) */}
               <div className="hidden md:block p-3.5 rounded-xl bg-surface border border-theme-border text-xs space-y-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">
-                  Order Summary
+                  Order &amp; Fare Summary
                 </span>
                 <div className="font-bold text-primary leading-snug">{summaryTitle}</div>
                 {summarySubtitle && (
                   <div className="text-[11px] text-secondary truncate">{summarySubtitle}</div>
                 )}
+                {hasBreakdown && (
+                  <div className="pt-2 border-t border-theme-border space-y-1">
+                    {priceBreakdown.map((row, idx) => (
+                      <div key={`brk_${idx}`} className="flex items-center justify-between gap-2 text-[11px] text-secondary">
+                        <span className="truncate">{row.label}</span>
+                        <span className="font-semibold text-primary shrink-0">{formatMoney(row.amount, currency)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="pt-2 border-t border-theme-border flex items-center justify-between">
-                  <span className="text-[11px] text-muted">Amount Payable</span>
+                  <span className="text-[11px] font-semibold text-muted">Amount Payable</span>
                   <span className="text-sm font-black text-accent">{formattedTotal}</span>
                 </div>
               </div>
             </div>
 
             {/* Right Payment Form Panel */}
-            <div className="md:col-span-8 p-5 sm:p-6 flex flex-col justify-between space-y-5 bg-surface">
+            <div className="md:col-span-8 p-4 sm:p-6 flex flex-col justify-between space-y-5 bg-surface">
               <div className="space-y-4">
                 {errorMessage && (
                   <div
@@ -601,91 +910,111 @@ function DemoCheckoutModalInner({
                   </div>
                 )}
 
-                {/* UPI / QR */}
+                {/* UPI */}
                 {activeMethod === 'UPI' && (
                   <div className="space-y-4">
-                    <div className="p-4 rounded-xl bg-page border border-theme-border flex flex-col sm:flex-row items-center sm:items-start gap-4">
-                      <SimulatedUpiQrBox />
-                      <div className="min-w-0 text-center sm:text-left">
-                        <div className="inline-flex items-center gap-1.5 text-xs font-black text-primary">
-                          <UpiMarkSvg className="w-4 h-4" />
+                    <div
+                      data-testid="upi-simulation-banner"
+                      className="p-3.5 rounded-xl bg-page border border-theme-border flex items-start gap-3"
+                    >
+                      <div className="w-9 h-9 rounded-lg bg-surface border border-theme-border flex items-center justify-center shrink-0">
+                        <UpiMarkSvg className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-black text-primary">
                           <span>{t('checkout.upi.scanQr')}</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-elevated border border-theme-border text-secondary">
+                            No OTP / QR scan needed
+                          </span>
                         </div>
                         <p className="text-[11px] text-secondary mt-1 leading-relaxed">
-                          Simulated UPI QR interface. Choose an app below or enter a VPA to authorize a test booking without real bank transfer.
+                          {t('checkout.upi.scanQrHint')}
                         </p>
-                        <ol className="mt-2 space-y-0.5 text-[11px] text-muted list-decimal list-inside text-left inline-block sm:block">
-                          <li>Select Google Pay, PhonePe, Paytm, or BHIM</li>
-                          <li>Verify VPA format and click Pay {formattedTotal}</li>
-                        </ol>
                       </div>
                     </div>
 
                     <div>
-                      <h4 className="font-bold text-primary text-xs uppercase tracking-wider mb-2">
-                        {t('checkout.upi.chooseApp')}
-                      </h4>
+                      <div className="flex items-center justify-between mb-2">
+                        <h4 className="font-bold text-primary text-xs uppercase tracking-wider">
+                          {t('checkout.upi.chooseApp')}
+                        </h4>
+                        <span className="text-[11px] text-muted font-medium">
+                          Selected: <strong className="text-primary">{upiApp}</strong>
+                        </span>
+                      </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {supportedUpiApps.map((app) => (
-                          <button
-                            key={app.id}
-                            type="button"
-                            onClick={() => {
-                              setUpiApp(app.id);
-                              setUpiId(app.defaultVpa);
-                              setErrorMessage('');
-                              setFieldErrors({});
-                            }}
-                            className={`px-2.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-                              upiApp === app.id
-                                ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 text-accent shadow-xs ring-1 ring-brand-500/20'
-                                : 'border-theme-border bg-surface text-secondary hover:border-strong hover:text-primary'
-                            }`}
-                          >
-                            <UpiAppLogo appId={app.id} className="w-6 h-6 shrink-0" />
-                            <span className="truncate">{app.id}</span>
-                          </button>
-                        ))}
+                        {allUpiApps.map((app) => {
+                          const selected = upiApp === app.id;
+                          return (
+                            <button
+                              key={app.id}
+                              type="button"
+                              disabled={!app.supported}
+                              onClick={() => {
+                                setUpiApp(app.id);
+                                setErrorMessage('');
+                                setFieldErrors({});
+                              }}
+                              className={`px-2.5 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer flex flex-row sm:flex-col items-center sm:justify-center gap-2 sm:gap-1.5 text-left sm:text-center disabled:opacity-50 disabled:cursor-not-allowed ${
+                                selected
+                                  ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 text-accent shadow-xs ring-1 ring-brand-500/20'
+                                  : 'border-theme-border bg-surface text-secondary hover:border-strong hover:text-primary'
+                              }`}
+                            >
+                              <UpiAppLogo appId={app.id} />
+                              <span className="whitespace-nowrap">{app.id}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="demoUpiId" className="block text-xs font-bold text-secondary mb-1.5">
-                        {t('checkout.upi.idLabel')}
-                      </label>
-                      <input
-                        id="demoUpiId"
-                        type="text"
-                        value={upiId}
-                        onChange={(e) => {
-                          setUpiId(e.target.value);
+                    {/* Optional Manual UPI Collect per NPCI Guidelines */}
+                    <div className="pt-1 border-t border-theme-border">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowCollectVpa((v) => !v);
                           setFieldErrors({});
                           setErrorMessage('');
                         }}
-                        placeholder="traveler@okaxis"
-                        className={`w-full px-3.5 py-2.5 rounded-xl border bg-input text-sm font-semibold text-primary placeholder:text-muted focus:outline-none focus:ring-2 ${
-                          fieldErrors.upiId
-                            ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
-                            : 'border-theme-border focus:border-brand-500 focus:ring-brand-500/20'
-                        }`}
-                      />
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
-                        <span>{t('checkout.upi.quickIds')}</span>
-                        {['traveler@okaxis', 'user@ybl', 'pay@paytm', 'smarttrip@upi'].map((sample) => (
-                          <button
-                            key={sample}
-                            type="button"
-                            onClick={() => {
-                              setUpiId(sample);
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-accent hover:underline cursor-pointer"
+                      >
+                        <span>{showCollectVpa ? 'Hide manual UPI ID (Collect)' : 'Or pay using UPI ID / Collect'}</span>
+                        {showCollectVpa ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </button>
+
+                      {showCollectVpa && (
+                        <div className="mt-2.5 space-y-1.5">
+                          <label htmlFor="demoUpiId" className="block text-xs font-bold text-secondary">
+                            {t('checkout.upi.idLabel')}
+                          </label>
+                          <input
+                            id="demoUpiId"
+                            type="text"
+                            value={upiId}
+                            onChange={(e) => {
+                              setUpiId(e.target.value);
                               setFieldErrors({});
                               setErrorMessage('');
                             }}
-                            className="px-2 py-0.5 rounded bg-elevated hover:bg-brand-50 dark:hover:bg-brand-950/50 text-secondary hover:text-accent font-mono text-[11px] cursor-pointer border border-theme-border"
-                          >
-                            {sample}
-                          </button>
-                        ))}
-                      </div>
+                            placeholder={allUpiApps.find((a) => a.id === upiApp)?.samplePlaceholder || 'yourname@bankhandle'}
+                            className={`w-full px-3.5 py-2.5 rounded-xl border bg-input text-sm font-semibold text-primary placeholder:text-muted focus:outline-none focus:ring-2 ${
+                              fieldErrors.upiId
+                                ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
+                                : 'border-theme-border focus:border-brand-500 focus:ring-brand-500/20'
+                            }`}
+                          />
+                          {fieldErrors.upiId && (
+                            <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
+                              {fieldErrors.upiId}
+                            </p>
+                          )}
+                          <p className="text-[11px] text-muted">
+                            Per NPCI retail guidelines, UPI QR / App Intent is preferred over manual VPA Collect requests.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -696,7 +1025,7 @@ function DemoCheckoutModalInner({
                     <div className="flex items-center justify-between gap-2 bg-elevated/80 border border-theme-border px-3 py-2 rounded-xl text-[11px] text-secondary font-medium">
                       <span className="flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />
-                        <span>Supports Visa, Mastercard, RuPay &amp; Amex (test data only).</span>
+                        <span>Visa, Mastercard, RuPay &amp; American Express</span>
                       </span>
                       <button
                         type="button"
@@ -712,14 +1041,15 @@ function DemoCheckoutModalInner({
                         <label htmlFor="demoCardNumber" className="text-xs font-bold text-secondary">
                           {t('checkout.card.number')}
                         </label>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1.5" data-testid="card-network-indicator">
                           {detectedNetwork && detectedNetwork.id !== 'CARD' ? (
-                            <CardNetworkLogo networkId={detectedNetwork.id} className="h-5 w-9" />
+                            <CardNetworkLogo networkId={detectedNetwork.id} />
                           ) : (
-                            <div className="flex items-center gap-1 opacity-75">
-                              <CardNetworkLogo networkId="VISA" className="h-4 w-7" />
-                              <CardNetworkLogo networkId="MASTERCARD" className="h-4 w-7" />
-                              <CardNetworkLogo networkId="RUPAY" className="h-4 w-7" />
+                            <div className="flex items-center gap-1">
+                              <CardNetworkLogo networkId="VISA" />
+                              <CardNetworkLogo networkId="MASTERCARD" />
+                              <CardNetworkLogo networkId="RUPAY" />
+                              <CardNetworkLogo networkId="AMEX" />
                             </div>
                           )}
                         </div>
@@ -742,6 +1072,11 @@ function DemoCheckoutModalInner({
                             : 'border-theme-border focus:border-brand-500 focus:ring-brand-500/20'
                         }`}
                       />
+                      {fieldErrors.cardNumber && (
+                        <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-1">
+                          {fieldErrors.cardNumber}
+                        </p>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -767,6 +1102,11 @@ function DemoCheckoutModalInner({
                               : 'border-theme-border focus:border-brand-500 focus:ring-brand-500/20'
                           }`}
                         />
+                        {fieldErrors.cardExpiry && (
+                          <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-1">
+                            {fieldErrors.cardExpiry}
+                          </p>
+                        )}
                       </div>
                       <div>
                         <label htmlFor="demoCardCvv" className="block text-xs font-bold text-secondary mb-1">
@@ -784,13 +1124,18 @@ function DemoCheckoutModalInner({
                             setFieldErrors((prev) => ({ ...prev, cardCvv: '' }));
                             setErrorMessage('');
                           }}
-                          placeholder="•••"
+                          placeholder={detectedNetwork?.id === 'AMEX' ? '4 digits' : '•••'}
                           className={`w-full px-3.5 py-2.5 rounded-xl border bg-input text-sm font-mono font-semibold text-primary placeholder:text-muted focus:outline-none focus:ring-2 ${
                             fieldErrors.cardCvv
                               ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
                               : 'border-theme-border focus:border-brand-500 focus:ring-brand-500/20'
                           }`}
                         />
+                        {fieldErrors.cardCvv && (
+                          <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-1">
+                            {fieldErrors.cardCvv}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -815,6 +1160,11 @@ function DemoCheckoutModalInner({
                             : 'border-theme-border focus:border-brand-500 focus:ring-brand-500/20'
                         }`}
                       />
+                      {fieldErrors.cardHolder && (
+                        <p className="text-[11px] font-semibold text-red-600 dark:text-red-400 mt-1">
+                          {fieldErrors.cardHolder}
+                        </p>
+                      )}
                     </div>
                   </div>
                 )}
@@ -825,33 +1175,39 @@ function DemoCheckoutModalInner({
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="font-bold text-primary text-sm">{t('checkout.netbanking.heading')}</h4>
                       <span className="text-[11px] font-medium text-muted">
-                        {supportedBanks.length} configured banks
+                        {supportedBanks.length} of {allBanks.length} banks active
                       </span>
                     </div>
 
                     {!bankFilter.trim() && (
-                      <div className="grid grid-cols-4 gap-2">
-                        {popularBanks.map((bank) => {
-                          const selected = selectedBankCode === bank.code;
-                          return (
-                            <button
-                              key={`pop_${bank.code}`}
-                              type="button"
-                              onClick={() => {
-                                setSelectedBankCode(bank.code);
-                                setErrorMessage('');
-                              }}
-                              className={`p-2 rounded-xl border flex flex-col items-center gap-1.5 text-center transition-all cursor-pointer ${
-                                selected
-                                  ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 text-accent ring-1 ring-brand-500/25'
-                                  : 'border-theme-border bg-surface text-primary hover:border-strong'
-                              }`}
-                            >
-                              <BankBrandLogo bankCode={bank.code} className="w-7 h-7" />
-                              <span className="text-[10px] font-bold truncate w-full">{bank.code}</span>
-                            </button>
-                          );
-                        })}
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-muted block mb-1.5">
+                          Popular Banks
+                        </span>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                          {popularBanks.map((bank) => {
+                            const selected = selectedBankCode === bank.code;
+                            return (
+                              <button
+                                key={`pop_${bank.code}`}
+                                type="button"
+                                disabled={!bank.supported}
+                                onClick={() => {
+                                  setSelectedBankCode(bank.code);
+                                  setErrorMessage('');
+                                }}
+                                className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 text-center transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                                  selected
+                                    ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 text-accent ring-1 ring-brand-500/25'
+                                    : 'border-theme-border bg-surface text-primary hover:border-strong'
+                                }`}
+                              >
+                                <BankBrandLogo bankCode={bank.code} bankName={bank.name} className="h-7 w-full max-w-[96px] px-1.5 py-1" />
+                                <span className="text-[10px] font-bold truncate w-full">{bank.name}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     )}
 
@@ -866,28 +1222,36 @@ function DemoCheckoutModalInner({
                       />
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[175px] overflow-y-auto pr-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[180px] overflow-y-auto pr-1">
                       {filteredBanks.map((bank) => {
                         const selected = selectedBankCode === bank.code;
                         return (
                           <button
                             key={bank.code}
                             type="button"
+                            disabled={!bank.supported}
                             onClick={() => {
                               setSelectedBankCode(bank.code);
                               setErrorMessage('');
                             }}
-                            className={`px-3 py-2.5 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                            className={`px-3 py-2 rounded-xl border text-left text-xs font-bold transition-all cursor-pointer flex items-center justify-between gap-2 disabled:opacity-45 disabled:cursor-not-allowed ${
                               selected
                                 ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 text-accent ring-1 ring-brand-500/20'
                                 : 'border-theme-border bg-surface text-primary hover:border-strong'
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <BankBrandLogo bankCode={bank.code} className="w-7 h-7 shrink-0" />
-                              <span className="truncate">{bank.name}</span>
+                              <BankBrandLogo bankCode={bank.code} bankName={bank.name} className="h-7 w-16 px-1.5 py-1 shrink-0" />
+                              <div className="min-w-0">
+                                <span className="truncate block">{bank.name}</span>
+                                {!bank.supported && (
+                                  <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                                    Unavailable
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                            {selected && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
+                            {selected && bank.supported && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
                           </button>
                         );
                       })}
@@ -898,7 +1262,7 @@ function DemoCheckoutModalInner({
                       )}
                     </div>
                     <p className="text-[11px] text-muted">
-                      Available banks reflect merchant gateway configuration; sandbox selection simulates bank authorization.
+                      Selected: <strong className="text-primary">{selectedBankObj?.name || 'None'}</strong> · Simulated bank authorization.
                     </p>
                   </div>
                 )}
@@ -909,35 +1273,124 @@ function DemoCheckoutModalInner({
                     <div className="flex items-center justify-between gap-2">
                       <h4 className="font-bold text-primary text-sm">{t('checkout.wallet.heading')}</h4>
                       <span className="text-[11px] font-medium text-muted">
-                        {supportedWallets.length} supported wallets
+                        {allWallets.filter((w) => w.supported).length} supported wallets
                       </span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {supportedWallets.map((w) => {
+                      {allWallets.map((w) => {
                         const selected = selectedWallet === w.id;
                         return (
                           <button
                             key={w.id}
                             type="button"
+                            disabled={!w.supported}
                             onClick={() => {
                               setSelectedWallet(w.id);
                               setErrorMessage('');
                             }}
-                            className={`px-3.5 py-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                            className={`px-3.5 py-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed ${
                               selected
                                 ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 text-accent ring-1 ring-brand-500/20'
                                 : 'border-theme-border bg-surface text-primary hover:border-strong'
                             }`}
                           >
-                            <UpiAppLogo appId={w.id} className="w-8 h-8 shrink-0" />
+                            <WalletBrandLogo walletId={w.id} />
                             <div className="min-w-0 flex-1">
-                              <div className="text-xs font-bold truncate">{w.id}</div>
-                              <div className="text-[11px] text-muted truncate">{w.description}</div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold truncate">{w.id}</span>
+                                <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded whitespace-nowrap shrink-0 ${
+                                  w.supported
+                                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300'
+                                    : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                                }`}>
+                                  {w.supported ? 'Available' : 'Unavailable'}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-muted truncate mt-0.5">{w.description}</div>
+                            </div>
+                            {selected && w.supported && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Pay Later (Direct Mobile Number -> Simulated Processing, NO OTP) */}
+                {activeMethod === 'PAYLATER' && (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-bold text-primary text-xs uppercase tracking-wider">
+                        Select Pay Later Provider
+                      </h4>
+                      <span className="text-[11px] text-muted font-medium">Instant eligibility check</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {allPayLater.map((pl) => {
+                        const selected = selectedPayLater === pl.id;
+                        return (
+                          <button
+                            key={pl.id}
+                            type="button"
+                            disabled={!pl.supported}
+                            onClick={() => {
+                              setSelectedPayLater(pl.id);
+                              setErrorMessage('');
+                            }}
+                            className={`px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                              selected
+                                ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-950/50 text-accent ring-1 ring-brand-500/20'
+                                : 'border-theme-border bg-surface text-primary hover:border-strong'
+                            }`}
+                          >
+                            <PayLaterBrandLogo provider={pl} />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-xs font-bold truncate">{pl.id}</div>
+                              <div className="text-[11px] text-muted truncate">{pl.description}</div>
                             </div>
                             {selected && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
                           </button>
                         );
                       })}
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-page border border-theme-border space-y-2">
+                      <label htmlFor="demoPayLaterMobile" className="block text-xs font-bold text-secondary">
+                        Registered Mobile Number
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <span className="px-3 py-2.5 rounded-xl border border-theme-border bg-elevated text-sm font-bold text-secondary shrink-0">
+                          +91
+                        </span>
+                        <input
+                          id="demoPayLaterMobile"
+                          type="tel"
+                          inputMode="numeric"
+                          maxLength={10}
+                          value={payLaterMobile}
+                          onChange={(e) => {
+                            const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                            setPayLaterMobile(digits);
+                            setFieldErrors({});
+                            setErrorMessage('');
+                          }}
+                          placeholder="Enter 10-digit mobile number"
+                          className={`w-full px-3.5 py-2.5 rounded-xl border bg-input text-sm font-mono font-semibold text-primary placeholder:text-muted focus:outline-none focus:ring-2 ${
+                            fieldErrors.payLaterMobile
+                              ? 'border-red-500 focus:border-red-500 focus:ring-red-500/20'
+                              : 'border-theme-border focus:border-brand-500 focus:ring-brand-500/20'
+                          }`}
+                        />
+                      </div>
+                      {fieldErrors.payLaterMobile && (
+                        <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
+                          {fieldErrors.payLaterMobile}
+                        </p>
+                      )}
+                      <p className="text-[11px] text-muted">
+                        Enter your registered 10-digit mobile number and click Continue &amp; Pay to proceed.
+                      </p>
                     </div>
                   </div>
                 )}
@@ -950,10 +1403,16 @@ function DemoCheckoutModalInner({
                   fullWidth
                   size="lg"
                   onClick={handlePayNow}
-                  className="font-bold text-base shadow-sm flex items-center justify-center gap-2"
+                  className="font-bold text-base shadow-sm"
                 >
-                  <Lock className="w-4 h-4 opacity-80" />
-                  <span>{t('checkout.payNow', { amount: formattedTotal })}</span>
+                  <span className="inline-flex items-center justify-center gap-2">
+                    <Lock className="w-4 h-4 opacity-85 shrink-0" />
+                    <span>
+                      {activeMethod === 'PAYLATER'
+                        ? `Continue & Pay ${formattedTotal}`
+                        : t('checkout.payNow', { amount: formattedTotal })}
+                    </span>
+                  </span>
                 </Button>
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -963,13 +1422,6 @@ function DemoCheckoutModalInner({
                     className="inline-flex items-center gap-1 text-xs font-semibold text-secondary hover:text-primary cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" /> {t('checkout.backReview')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleSimulateFailure}
-                    className="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
-                  >
-                    {t('checkout.simulateFailure')}
                   </button>
                 </div>
 

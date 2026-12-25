@@ -31,9 +31,18 @@ const CARRIER_COLORS = {
   'LH': 'bg-yellow-50 text-yellow-900 border-yellow-200 dark:bg-yellow-950/40 dark:text-yellow-300 dark:border-yellow-800/50',
 };
 
-const KNOWN_LOCAL_CARRIERS = new Set([
-  'AI', '6E', 'SG', 'QP', 'EK', 'BA', 'SQ', 'QR', 'LH'
-]);
+const LOCAL_CARRIER_ASSETS = {
+  'IX': '/images/airlines/IX.svg',
+  'AI': '/images/airlines/AI.png',
+  '6E': '/images/airlines/6E.png',
+  'SG': '/images/airlines/SG.png',
+  'QP': '/images/airlines/QP.png',
+  'EK': '/images/airlines/EK.png',
+  'BA': '/images/airlines/BA.png',
+  'SQ': '/images/airlines/SQ.png',
+  'QR': '/images/airlines/QR.png',
+  'LH': '/images/airlines/LH.png',
+};
 
 export default function AirlineLogo({ logoUrl, airlineCode, airlineName, className = '' }) {
   // Normalize code and map legacy Vistara (UK) to merged Air India (AI)
@@ -45,16 +54,16 @@ export default function AirlineLogo({ logoUrl, airlineCode, airlineName, classNa
   }
 
   // Priority cascade:
-  // 1. Explicit valid logoUrl if provided and external
-  // 2. Verified local asset `/images/airlines/${code}.png` if in verified local list
-  // 3. Crisp carrier-branded vector badge (e.g. IX, 9I, or neutral emblem)
+  // 1. Explicit non-legacy external logoUrl if provided
+  // 2. Verified local asset from LOCAL_CARRIER_ASSETS (including official IX.svg for Air India Express)
+  // 3. Neutral carrier-code fallback (e.g. Alliance Air 9I or unmapped international carriers)
   const getInitialCandidates = () => {
     const list = [];
     if (logoUrl && typeof logoUrl === 'string' && logoUrl.trim() && !logoUrl.includes('/airlines/')) {
       list.push(logoUrl.trim());
     }
-    if (code && KNOWN_LOCAL_CARRIERS.has(code)) {
-      list.push(`/images/airlines/${code}.png`);
+    if (code && LOCAL_CARRIER_ASSETS[code]) {
+      list.push(LOCAL_CARRIER_ASSETS[code]);
     }
     return list;
   };
@@ -68,61 +77,38 @@ export default function AirlineLogo({ logoUrl, airlineCode, airlineName, classNa
 
   const displayName = code === 'AI' && String(airlineName || '').trim().toUpperCase() === 'VISTARA'
     ? 'Air India'
-    : (airlineName || code || 'Airline');
+    : (airlineName || (code === 'IX' ? 'Air India Express' : code) || 'Airline');
   const colorScheme = CARRIER_COLORS[code] || 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
 
   const currentSrc = candidates[candidateIndex];
 
   if (currentSrc) {
     return (
-      <img
-        src={currentSrc}
-        alt={`${displayName} logo`}
-        loading="lazy"
-        onError={() => setCandidateIndex((prev) => prev + 1)}
-        className={`object-contain rounded-xl shrink-0 shadow-xs border border-theme-border p-1 bg-white dark:bg-slate-100 ${className || 'w-10 h-10'}`}
-        title={displayName}
-      />
-    );
-  }
-
-  // Custom crisp emblem for Air India Express (IX) and Alliance Air (9I)
-  if (code === 'IX') {
-    return (
       <div
-        className={`flex flex-col items-center justify-center rounded-xl border border-orange-300/70 dark:border-orange-700/60 bg-gradient-to-br from-orange-500 to-rose-600 text-white shadow-xs shrink-0 select-none ${className || 'w-10 h-10'}`}
+        className={`flex items-center justify-center rounded-xl shrink-0 shadow-xs border border-theme-border p-1 bg-white dark:bg-slate-100 overflow-hidden ${className || 'w-10 h-10'}`}
         title={displayName}
-        aria-label={`${displayName} logo`}
       >
-        <span className="text-[11px] font-black tracking-tighter leading-none">IX</span>
-        <span className="text-[7px] font-bold uppercase tracking-wider opacity-90 leading-none mt-0.5">EXP</span>
+        <img
+          src={currentSrc}
+          alt={`${displayName} logo`}
+          loading="lazy"
+          onError={() => setCandidateIndex((prev) => prev + 1)}
+          className="w-full h-full object-contain select-none"
+        />
       </div>
     );
   }
 
-  if (code === '9I') {
-    return (
-      <div
-        className={`flex flex-col items-center justify-center rounded-xl border border-sky-300/70 dark:border-sky-700/60 bg-gradient-to-br from-sky-600 to-indigo-700 text-white shadow-xs shrink-0 select-none ${className || 'w-10 h-10'}`}
-        title={displayName}
-        aria-label={`${displayName} logo`}
-      >
-        <span className="text-[11px] font-black tracking-tighter leading-none">9I</span>
-        <span className="text-[7px] font-bold uppercase tracking-wider opacity-90 leading-none mt-0.5">AIR</span>
-      </div>
-    );
-  }
-
-  // Graceful neutral emblem with carrier branding and aircraft symbol
+  // Neutral fallback when no verified official carrier asset exists locally (e.g. Alliance Air 9I)
   return (
     <div
       className={`flex flex-col items-center justify-center font-black rounded-xl border shadow-sm shrink-0 select-none transition-all ${colorScheme} ${className || 'w-10 h-10'}`}
       title={displayName}
-      aria-label={`${displayName} emblem`}
+      aria-label={`${displayName} carrier badge`}
     >
       <Plane className="w-3.5 h-3.5 opacity-80 mb-0.5" />
       <span className="text-[10px] tracking-tight leading-none uppercase font-black">
-        {code ? code.slice(0, 3) : '✈️'}
+        {code ? code.slice(0, 3) : 'AIR'}
       </span>
     </div>
   );

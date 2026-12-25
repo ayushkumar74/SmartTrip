@@ -1,46 +1,138 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 /**
- * Payment Provider & Bank Visual Badges
+ * Payment Provider & Bank Brand Components
  *
- * Asset provenance policy:
- * - Standard global/national network & verified geometric emblems (UPI, Google Pay G,
- *   Visa, Mastercard, RuPay, AMEX, HDFC, SBI, Axis) use clean vector marks matching
- *   canonical geometry/wordmarks.
- * - Institutions without a bundled official trademark SVG (PhonePe, Paytm, BHIM, Amazon Pay,
- *   MobiKwik, Freecharge, Airtel Money, ICICI, Kotak, PNB, Bank of Baroda, Canara,
- *   Union Bank, IDFC FIRST, IndusInd, Yes Bank) intentionally use crisp typographic
- *   monogram tiles in corporate colors instead of fabricated/guessed pictorial emblems.
+ * Uses locally hosted, verified official vector/PNG brand assets under /images/payments/
+ * with accessible alt text, contrast-safe white framing for dark/light mode compatibility,
+ * and clean neutral text fallback when any unmapped code is rendered.
  */
 
-function BrandMonogramTile({
-  label,
-  bgColor,
-  textColor = '#FFFFFF',
-  borderColor,
-  subAccentColor,
-  fontSize = 7.2,
-  className = 'w-7 h-7',
-}) {
+const UPI_APP_ASSETS = {
+  'Google Pay': {
+    src: '/images/payments/upi-gpay.svg',
+    alt: 'Google Pay',
+    boxClass: 'h-7 w-12 px-1.5 py-1',
+  },
+  'PhonePe': {
+    src: '/images/payments/upi-phonepe-icon.svg',
+    alt: 'PhonePe',
+    boxClass: 'h-7 w-7 p-0.5 rounded-full',
+    unframedCircle: true,
+  },
+  'PhonePe Wallet': {
+    src: '/images/payments/upi-phonepe-icon.svg',
+    alt: 'PhonePe Wallet',
+    boxClass: 'h-8 w-8 p-0.5 rounded-full',
+    unframedCircle: true,
+  },
+  'Paytm': {
+    src: '/images/payments/upi-paytm.svg',
+    alt: 'Paytm',
+    boxClass: 'h-7 w-12 px-1.5 py-1',
+  },
+  'Paytm Wallet': {
+    src: '/images/payments/upi-paytm.svg',
+    alt: 'Paytm Wallet',
+    boxClass: 'h-8 w-14 px-2 py-1.5',
+  },
+  'BHIM': {
+    src: '/images/payments/upi-bhim.svg',
+    alt: 'BHIM UPI',
+    boxClass: 'h-7 w-12 px-1.5 py-1',
+  },
+  'Amazon Pay': {
+    src: '/images/payments/wallet-amazonpay.svg',
+    alt: 'Amazon Pay',
+    boxClass: 'h-8 w-16 px-2 py-1.5',
+  },
+  'MobiKwik': {
+    src: '/images/payments/wallet-mobikwik.svg',
+    alt: 'MobiKwik',
+    boxClass: 'h-8 w-16 px-1.5 py-1.5',
+  },
+  'Freecharge': {
+    src: '/images/payments/wallet-freecharge.svg',
+    alt: 'Freecharge',
+    boxClass: 'h-8 w-16 px-1.5 py-1',
+  },
+  'Airtel Money': {
+    src: '/images/payments/wallet-airtel.svg',
+    alt: 'Airtel Money',
+    boxClass: 'h-8 w-16 px-1.5 py-1.5',
+  },
+};
+
+const CARD_NETWORK_ASSETS = {
+  VISA: {
+    src: '/images/payments/card-visa.svg',
+    alt: 'Visa',
+    boxClass: 'h-5 w-10 px-1 py-0.5',
+  },
+  MASTERCARD: {
+    src: '/images/payments/card-mastercard.svg',
+    alt: 'Mastercard',
+    boxClass: 'h-5 w-9 px-1 py-0.5',
+  },
+  RUPAY: {
+    src: '/images/payments/card-rupay.svg',
+    alt: 'RuPay',
+    boxClass: 'h-5 w-11 px-1 py-0.5',
+  },
+  AMEX: {
+    src: '/images/payments/card-amex.svg',
+    alt: 'American Express',
+    boxClass: 'h-5 w-7 p-0.5',
+  },
+};
+
+const BANK_ASSETS = {
+  HDFC: { src: '/images/payments/bank-hdfc.svg', alt: 'HDFC Bank' },
+  ICICI: { src: '/images/payments/bank-icici.svg', alt: 'ICICI Bank' },
+  SBI: { src: '/images/payments/bank-sbi.svg', alt: 'State Bank of India' },
+  AXIS: { src: '/images/payments/bank-axis.svg', alt: 'Axis Bank' },
+  KOTAK: { src: '/images/payments/bank-kotak.svg', alt: 'Kotak Mahindra Bank' },
+  PNB: { src: '/images/payments/bank-pnb.svg', alt: 'Punjab National Bank' },
+  BOB: { src: '/images/payments/bank-bob.png', alt: 'Bank of Baroda' },
+  CANARA: { src: '/images/payments/bank-canara.svg', alt: 'Canara Bank' },
+  UNION: { src: '/images/payments/bank-union.svg', alt: 'Union Bank of India' },
+  IDFC: { src: '/images/payments/bank-idfc.svg', alt: 'IDFC FIRST Bank' },
+  INDUSIND: { src: '/images/payments/bank-indusind.svg', alt: 'IndusInd Bank' },
+  YES: { src: '/images/payments/bank-yes.svg', alt: 'Yes Bank' },
+};
+
+function NeutralFallbackBadge({ label, className = '' }) {
   return (
     <span
-      data-asset-kind="typographic-monogram"
-      className={`inline-flex flex-col items-center justify-center rounded-md font-extrabold tracking-tight select-none shrink-0 leading-none overflow-hidden ${className}`}
-      style={{
-        backgroundColor: bgColor,
-        color: textColor,
-        border: borderColor ? `1px solid ${borderColor}` : '1px solid rgba(15,23,42,0.08)',
-        fontSize: `${fontSize}px`,
-      }}
-      aria-hidden="true"
+      data-asset-kind="neutral-text-fallback"
+      className={`inline-flex items-center justify-center rounded-md border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[10px] tracking-tight px-1.5 py-0.5 shrink-0 select-none ${className}`}
     >
-      <span className="px-0.5 truncate">{label}</span>
-      {subAccentColor ? (
-        <span
-          className="w-3.5 h-[2px] rounded-full mt-0.5"
-          style={{ backgroundColor: subAccentColor }}
-        />
-      ) : null}
+      {label}
+    </span>
+  );
+}
+
+function ProviderAssetImage({ src, alt, fallbackLabel, className = '', unframedCircle = false }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed || !src) {
+    return <NeutralFallbackBadge label={fallbackLabel || alt} className={className} />;
+  }
+
+  return (
+    <span
+      data-asset-kind="verified-brand-asset"
+      className={`inline-flex items-center justify-center shrink-0 overflow-hidden bg-white dark:bg-slate-100 border border-slate-200/90 dark:border-slate-700/80 shadow-2xs ${
+        unframedCircle ? 'rounded-full' : 'rounded-lg'
+      } ${className}`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className="w-full h-full object-contain select-none"
+      />
     </span>
   );
 }
@@ -54,181 +146,65 @@ export function UpiMarkSvg({ className = 'w-5 h-5' }) {
   );
 }
 
-export function UpiAppLogo({ appId, className = 'w-6 h-6' }) {
-  if (appId === 'Google Pay') {
-    return (
-      <svg viewBox="0 0 28 28" className={className} data-asset-kind="verified-vector" aria-hidden="true">
-        <rect width="28" height="28" rx="7" fill="#ffffff" stroke="#e2e8f0" strokeWidth="1" />
-        <path d="M21.2 14.3c0-.5-.04-1-.12-1.4H14v2.7h4.05a3.46 3.46 0 0 1-1.5 2.27v1.88h2.42c1.42-1.31 2.23-3.24 2.23-5.45Z" fill="#4285F4" />
-        <path d="M14 21.6c2.02 0 3.72-.67 4.96-1.82l-2.42-1.88c-.67.45-1.53.72-2.54.72-1.95 0-3.6-1.32-4.19-3.09H7.31v1.94A7.5 7.5 0 0 0 14 21.6Z" fill="#34A853" />
-        <path d="M9.81 15.53a4.51 4.51 0 0 1 0-2.86v-1.94H7.31a7.5 7.5 0 0 0 0 6.74l2.5-1.94Z" fill="#FBBC05" />
-        <path d="M14 9.58c1.1 0 2.09.38 2.86 1.12l2.14-2.14A7.2 7.2 0 0 0 14 6.6a7.5 7.5 0 0 0-6.69 4.13l2.5 1.94c.59-1.77 2.24-3.09 4.19-3.09Z" fill="#EA4335" />
-      </svg>
-    );
+export function UpiAppLogo({ appId, className = '' }) {
+  const meta = UPI_APP_ASSETS[appId];
+  if (!meta) {
+    return <NeutralFallbackBadge label={String(appId || 'PAY').slice(0, 6)} className={className} />;
   }
-  if (appId === 'PhonePe' || appId === 'PhonePe Wallet') {
-    return (
-      <BrandMonogramTile
-        label="Pe"
-        bgColor="#5F259F"
-        fontSize={10}
-        className={className}
-      />
-    );
-  }
-  if (appId === 'Paytm' || appId === 'Paytm Wallet') {
-    return (
-      <span
-        data-asset-kind="typographic-monogram"
-        className={`inline-flex items-center justify-center rounded-md border border-slate-300 bg-white font-black tracking-tighter select-none shrink-0 ${className}`}
-        style={{ fontSize: '6.5px' }}
-        aria-hidden="true"
-      >
-        <span style={{ color: '#002970' }}>Pay</span>
-        <span style={{ color: '#00BAF2' }}>tm</span>
-      </span>
-    );
-  }
-  if (appId === 'BHIM') {
-    return (
-      <BrandMonogramTile
-        label="BHIM"
-        bgColor="#FFFFFF"
-        textColor="#0F172A"
-        borderColor="#CBD5E1"
-        subAccentColor="#F47920"
-        fontSize={6.5}
-        className={className}
-      />
-    );
-  }
-  if (appId === 'Amazon Pay') {
-    return (
-      <BrandMonogramTile
-        label="APay"
-        bgColor="#232F3E"
-        subAccentColor="#FF9900"
-        fontSize={7.2}
-        className={className}
-      />
-    );
-  }
-  if (appId === 'MobiKwik') {
-    return (
-      <BrandMonogramTile
-        label="MK"
-        bgColor="#0066CC"
-        subAccentColor="#38BDF8"
-        fontSize={8.5}
-        className={className}
-      />
-    );
-  }
-  if (appId === 'Freecharge') {
-    return (
-      <BrandMonogramTile
-        label="FC"
-        bgColor="#E37126"
-        fontSize={8.5}
-        className={className}
-      />
-    );
-  }
-  // Airtel Money
   return (
-    <BrandMonogramTile
-      label="airtel"
-      bgColor="#E40000"
-      fontSize={6.6}
-      className={className}
+    <ProviderAssetImage
+      src={meta.src}
+      alt={`${meta.alt} logo`}
+      fallbackLabel={meta.alt}
+      unframedCircle={Boolean(meta.unframedCircle)}
+      className={className || meta.boxClass}
     />
   );
 }
 
-export function CardNetworkLogo({ networkId, className = 'h-5 w-9' }) {
-  if (networkId === 'VISA') {
-    return (
-      <svg viewBox="0 0 44 24" className={className} data-asset-kind="verified-vector" aria-label="VISA">
-        <rect width="44" height="24" rx="4" fill="#1A1F71" />
-        <text x="22" y="16" textAnchor="middle" fontSize="11.5" fontWeight="900" fontStyle="italic" fontFamily="Arial, sans-serif" fill="#FFFFFF" letterSpacing="0.5">VISA</text>
-      </svg>
-    );
-  }
-  if (networkId === 'MASTERCARD') {
-    return (
-      <svg viewBox="0 0 44 24" className={className} data-asset-kind="verified-vector" aria-label="Mastercard">
-        <rect width="44" height="24" rx="4" fill="#1E293B" />
-        <circle cx="17.5" cy="12" r="6.5" fill="#EB001B" />
-        <circle cx="26.5" cy="12" r="6.5" fill="#F79E1B" fillOpacity="0.92" />
-      </svg>
-    );
-  }
-  if (networkId === 'RUPAY') {
-    return (
-      <svg viewBox="0 0 44 24" className={className} data-asset-kind="verified-vector" aria-label="RuPay">
-        <rect width="44" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
-        <path d="M35 6L39 12L35 18H32L36 12L32 6H35Z" fill="#097939" />
-        <path d="M32 6L36 12L32 18H29L33 12L29 6H32Z" fill="#ED752E" />
-        <text x="16" y="15.2" textAnchor="middle" fontSize="7.8" fontWeight="900" fontFamily="Arial, sans-serif" fill="#1E3A8A">RuPay</text>
-      </svg>
-    );
-  }
-  if (networkId === 'AMEX') {
-    return (
-      <svg viewBox="0 0 44 24" className={className} data-asset-kind="verified-vector" aria-label="Amex">
-        <rect width="44" height="24" rx="4" fill="#006FCF" />
-        <text x="22" y="15" textAnchor="middle" fontSize="8.2" fontWeight="900" fontFamily="Arial, sans-serif" fill="#FFFFFF" letterSpacing="0.4">AMEX</text>
-      </svg>
-    );
-  }
-  return null;
+export function WalletBrandLogo({ walletId, className = '' }) {
+  return <UpiAppLogo appId={walletId} className={className} />;
 }
 
-export function BankBrandLogo({ bankCode, className = 'w-7 h-7' }) {
-  switch (bankCode) {
-    case 'HDFC':
-      return (
-        <svg viewBox="0 0 28 28" className={className} data-asset-kind="verified-vector" aria-hidden="true">
-          <rect width="28" height="28" rx="6" fill="#004C8F" />
-          <rect x="6" y="6" width="16" height="16" rx="1.5" fill="#ED232A" />
-          <rect x="10.2" y="10.2" width="7.6" height="7.6" fill="#004C8F" stroke="#ffffff" strokeWidth="1.6" />
-          <path d="M14 6V10.2M14 17.8V22M6 14H10.2M17.8 14H22" stroke="#ffffff" strokeWidth="1.4" />
-        </svg>
-      );
-    case 'SBI':
-      return (
-        <svg viewBox="0 0 28 28" className={className} data-asset-kind="verified-vector" aria-hidden="true">
-          <rect width="28" height="28" rx="6" fill="#22409A" />
-          <circle cx="14" cy="14" r="8" fill="#00B5EF" />
-          <circle cx="14" cy="14" r="2.8" fill="#22409A" />
-          <rect x="12.7" y="14" width="2.6" height="8" fill="#22409A" />
-        </svg>
-      );
-    case 'AXIS':
-      return (
-        <svg viewBox="0 0 28 28" className={className} data-asset-kind="verified-vector" aria-hidden="true">
-          <rect width="28" height="28" rx="6" fill="#97144D" />
-          <path d="M14 6.5L21.5 20.5H16.8L14 14.8L11.2 20.5H6.5L14 6.5Z" fill="#ffffff" />
-          <path d="M10.5 16.5H17.5" stroke="#97144D" strokeWidth="1.6" />
-        </svg>
-      );
-    case 'ICICI':
-      return <BrandMonogramTile label="ICICI" bgColor="#B02A30" subAccentColor="#F37E20" fontSize={7.2} className={className} />;
-    case 'KOTAK':
-      return <BrandMonogramTile label="KTK" bgColor="#ED1C24" subAccentColor="#003874" fontSize={8} className={className} />;
-    case 'PNB':
-      return <BrandMonogramTile label="PNB" bgColor="#A20A3A" subAccentColor="#F5B800" fontSize={8} className={className} />;
-    case 'BOB':
-      return <BrandMonogramTile label="BOB" bgColor="#F26522" fontSize={8} className={className} />;
-    case 'CANARA':
-      return <BrandMonogramTile label="CNB" bgColor="#0091D5" subAccentColor="#FFD100" fontSize={8} className={className} />;
-    case 'UNION':
-      return <BrandMonogramTile label="UBI" bgColor="#0054A6" subAccentColor="#E31E24" fontSize={8} className={className} />;
-    case 'IDFC':
-      return <BrandMonogramTile label="IDFC" bgColor="#9D1D27" fontSize={7.2} className={className} />;
-    case 'INDUSIND':
-      return <BrandMonogramTile label="IIB" bgColor="#98272A" subAccentColor="#FDE68A" fontSize={8} className={className} />;
-    default: // YES Bank
-      return <BrandMonogramTile label="YES" bgColor="#005196" subAccentColor="#D71921" fontSize={8} className={className} />;
+export function CardNetworkLogo({ networkId, className = '' }) {
+  const meta = CARD_NETWORK_ASSETS[networkId];
+  if (!meta) return null;
+  return (
+    <ProviderAssetImage
+      src={meta.src}
+      alt={`${meta.alt} card network logo`}
+      fallbackLabel={meta.alt}
+      className={className || meta.boxClass}
+    />
+  );
+}
+
+export function BankBrandLogo({ bankCode, bankName, className = '' }) {
+  const meta = BANK_ASSETS[bankCode];
+  if (!meta) {
+    return <NeutralFallbackBadge label={bankCode || bankName || 'BANK'} className={className || 'h-7 px-2'} />;
   }
+  return (
+    <ProviderAssetImage
+      src={meta.src}
+      alt={`${meta.alt} logo`}
+      fallbackLabel={bankCode}
+      className={className || 'h-7 w-16 px-1.5 py-1'}
+    />
+  );
+}
+
+export function PayLaterBrandLogo({ provider, className = '' }) {
+  if (provider?.assetKey && UPI_APP_ASSETS[provider.assetKey]) {
+    return <UpiAppLogo appId={provider.assetKey} className={className || 'h-8 w-14 px-2 py-1'} />;
+  }
+  if (provider?.bankKey && BANK_ASSETS[provider.bankKey]) {
+    return <BankBrandLogo bankCode={provider.bankKey} className={className || 'h-8 w-14 px-1.5 py-1'} />;
+  }
+  return (
+    <NeutralFallbackBadge
+      label={provider?.badgeText || provider?.id || 'BNPL'}
+      className={className || 'h-8 min-w-[3.5rem] px-2.5 text-[11px]'}
+    />
+  );
 }

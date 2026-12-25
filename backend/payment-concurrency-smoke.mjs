@@ -73,7 +73,9 @@ async function main() {
     const otherCookie = await registerLogin(emails[1], `Payment Smoke B ${runId}`);
 
     const search = await request('/flights/search?from=DEL&to=BOM&source=demo', {}, userCookie);
-    const flight = search.body.data.flights?.find((f) => f.fareOptions?.length > 0);
+    const flight = search.body.data.flights?.find(
+      (f) => f.fareOptions?.length > 0 && Number(f.availableSeats ?? 0) >= 2
+    );
     assert(search.response.status === 200 && flight, 'flight search did not return a usable offer');
     const flightId = flight.id;
     const fareId = flight.fareOptions[0].id;

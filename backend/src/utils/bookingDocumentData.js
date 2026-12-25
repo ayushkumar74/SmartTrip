@@ -1,24 +1,8 @@
-import { resolveFlightSeatsSelection } from './seatPricing.js';
-
-const MEAL_PRICES = {
-  NONE: 0,
-  VEG_SANDWICH: 180,
-  VEG_BIRYANI: 280,
-  VEG_MEAL: 320,
-  CHICKEN_MEAL: 420,
-  NON_VEG_SANDWICH: 260,
-  JAIN_MEAL: 320,
-  GLUTEN_FREE: 350,
-  WATER: 40,
-  TEA_COFFEE: 90,
-};
-
-const BAGGAGE_PRICES = {
-  0: 0,
-  5: 600,
-  10: 1000,
-  15: 1400,
-};
+import {
+  EXTRA_BAGGAGE_PRICES,
+  getEffectiveMealUnitPrice,
+  resolveFlightSeatsSelection,
+} from './seatPricing.js';
 
 export function formatMoneyText(amount, currency = 'INR') {
   const num = Number(amount || 0);
@@ -131,14 +115,14 @@ export function buildBookingDocumentData(booking) {
     if (addOnsTotal > 0) {
       if (rawSeats.length > 0) {
         try {
-          seatCharges = resolveFlightSeatsSelection(rawSeats.join(','), passengerCount).seatPrice;
+          seatCharges = resolveFlightSeatsSelection(rawSeats.join(','), passengerCount, flight.fareClass).seatPrice;
         } catch {
           seatCharges = 0;
         }
       }
-      extraBaggageCharges = BAGGAGE_PRICES[Number(flight.extraBaggageKg || 0)] || 0;
+      extraBaggageCharges = EXTRA_BAGGAGE_PRICES[Number(flight.extraBaggageKg || 0)] || 0;
       const mealKey = flight.meal || 'NONE';
-      mealCharges = (MEAL_PRICES[mealKey] || 0) * passengerCount;
+      mealCharges = getEffectiveMealUnitPrice(mealKey, flight.fareClass) * passengerCount;
 
       const accounted = seatCharges + extraBaggageCharges + mealCharges;
       if (Math.abs(accounted - addOnsTotal) > 0.01) {

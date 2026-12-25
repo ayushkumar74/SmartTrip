@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 export const FALLBACK_HOTEL_IMAGE = '/images/hotels/hotel_placeholder.svg';
 
@@ -6,10 +6,6 @@ export const FALLBACK_HOTEL_IMAGE = '/images/hotels/hotel_placeholder.svg';
  * Reusable, resilient Hotel Image component for SmartTrip.
  * Ensures consistent rendering across Search Card, Room Selection,
  * Booking Review, Voucher, and My Trips.
- * 
- * - Prevents layout shifts with a solid neutral background container
- * - Gracefully falls back to the official SmartTrip hotel placeholder on error
- * - Never shows unrelated stock photos
  */
 export default function HotelImage({
   src,
@@ -21,42 +17,61 @@ export default function HotelImage({
 }) {
   const [hasError, setHasError] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef(null);
 
   // Normalize image source: avoid known bad generic pool photos
-  const cleanSrc = React.useMemo(() => {
+  const cleanSrc = useMemo(() => {
     if (!src || hasError) return FALLBACK_HOTEL_IMAGE;
-    // Catch known mismatched or broken legacy URLs
     if (src.includes('photo-1571003123894-1f0594d2b5d9')) {
       return '/images/hotels/the_imperial_new_delhi.jpg';
     }
     return src;
   }, [src, hasError]);
 
+  useEffect(() => {
+    setHasError(false);
+    setIsLoaded(Boolean(imgRef.current?.complete && imgRef.current?.naturalWidth > 0));
+  }, [src]);
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current?.naturalWidth > 0) {
+      setIsLoaded(true);
+    }
+  }, [cleanSrc]);
+
   return (
     <div className={containerClassName}>
       <img
+        ref={imgRef}
+        key={cleanSrc}
         src={cleanSrc}
         alt={alt}
-        loading="lazy"
+        loading="eager"
         onLoad={() => setIsLoaded(true)}
-        onError={() => setHasError(true)}
-        className={`${className} transition-opacity duration-300 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+        onError={() => {
+          if (cleanSrc !== FALLBACK_HOTEL_IMAGE) {
+            setHasError(true);
+          } else {
+            setIsLoaded(true);
+          }
+        }}
+        className={`${className} transition-opacity duration-200 ${isLoaded || hasError ? 'opacity-100' : 'opacity-0'}`}
       />
-      
-      {/* Subtle loader shimmer while image loads */}
+
       {!isLoaded && !hasError && (
         <div className="absolute inset-0 bg-elevated animate-pulse" />
       )}
 
-      {/* Optional subtle provenance badge */}
       {showProvenance && isLoaded && (
         <div className="absolute bottom-2 left-2 pointer-events-none">
-          <span className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-wider backdrop-blur-md shadow-sm border ${
-            isVerified 
-              ? 'bg-slate-900/80 text-emerald-300 border-emerald-500/30' 
-              : 'bg-slate-900/80 text-slate-300 border-slate-700/50'
-          }`}>
-            {isVerified ? 'VERIFIED PROPERTY PHOTO' : 'SMARTTRIP PREVIEW'}
+          <span
+            className={`px-2 py-0.5 rounded text-[9px] font-bold tracking-wider backdrop-blur-md shadow-sm border ${
+              isVerified && !hasError
+                ? 'bg-slate-900/80 text-emerald-300 border-emerald-500/30'
+                : 'bg-slate-900/80 text-slate-300 border-slate-700/50'
+            }`}
+          >
+            {isVerified && !hasError ? 'VERIFIED PROPERTY PHOTO' : 'SMARTTRIP PREVIEW'}
           </span>
         </div>
       )}

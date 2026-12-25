@@ -8,7 +8,15 @@ import { sendBookingConfirmationEmail } from '../../services/email.service.js';
 const RAZORPAY_KEY_ID     = process.env.RAZORPAY_KEY_ID     || null;
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || null;
 const RAZORPAY_WEBHOOK_SECRET = process.env.RAZORPAY_WEBHOOK_SECRET || null;
+const RAZORPAY_MODE       = String(process.env.RAZORPAY_MODE || (RAZORPAY_KEY_ID?.startsWith('rzp_live_') ? 'live' : 'test')).toLowerCase();
 const RAZORPAY_AVAILABLE  = !!(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);
+
+function getMissingRazorpayConfig() {
+  const missing = [];
+  if (!RAZORPAY_KEY_ID) missing.push('RAZORPAY_KEY_ID');
+  if (!RAZORPAY_KEY_SECRET) missing.push('RAZORPAY_KEY_SECRET');
+  return missing;
+}
 
 let _razorpayInstance = null;
 
@@ -17,24 +25,27 @@ async function getRazorpay() {
   if (_razorpayInstance) return _razorpayInstance;
   try {
     _razorpayInstance = new Razorpay({ key_id: RAZORPAY_KEY_ID, key_secret: RAZORPAY_KEY_SECRET });
-    console.log('💳 Razorpay initialised in test mode.');
+    console.log(`💳 Razorpay initialised (${RAZORPAY_MODE} mode).`);
     return _razorpayInstance;
   } catch (e) {
-    console.warn('⚠️  Razorpay could not be initialised.');
+    console.warn('⚠️  Razorpay could not be initialised:', e.message);
     return null;
   }
 }
 
 if (RAZORPAY_AVAILABLE) {
-  console.log('ℹ️  Razorpay keys detected — gateway will activate on first payment call.');
+  console.log(`ℹ️  Razorpay keys detected (${RAZORPAY_MODE} mode) — Standard Checkout active.`);
 } else {
   console.log('ℹ️  RAZORPAY_KEY_ID/SECRET not set — gateway payments are disabled.');
 }
 
-const DEV_BYPASS_ENABLED = process.env.NODE_ENV === 'development'
-  && process.env.PAYMENT_DEV_BYPASS_ENABLED === 'true';
+const DEV_BYPASS_ENABLED =
+  process.env.NODE_ENV !== 'production' &&
+  process.env.PAYMENT_DEV_BYPASS_ENABLED === 'true';
 
-const ALLOWED_DEMO_METHODS = new Set(['UPI', 'CARD', 'NETBANKING', 'WALLET']);
+const USE_HOSTED_RAZORPAY = RAZORPAY_AVAILABLE && !DEV_BYPASS_ENABLED;
+
+const ALLOWED_DEMO_METHODS = new Set(['UPI', 'CARD', 'NETBANKING', 'WALLET', 'PAYLATER']);
 
 function sanitizeDemoPaymentMeta(verificationData) {
   const rawMethod = String(verificationData?.demoPaymentMethod || '').trim().toUpperCase();
@@ -91,14 +102,42 @@ const paymentLock = async (tx, bookingId) => {
 export const paymentService = {
 
   async getPaymentMode() {
-    const razorpay = await getRazorpay();
-    if (razorpay) {
-      return { mode: 'RAZORPAY', isDemo: false, devBypassEnabled: false };
+    if (USE_HOSTED_RAZORPAY) {
+      const razorpay = await getRazorpay();
+      if (razorpay) {
+        return {
+          mode: 'RAZORPAY',
+          isDemo: false,
+          devBypassEnabled: false,
+          razorpayConfigured: true,
+          razorpayMode: RAZORPAY_MODE,
+        };
+      }
+      return {
+        mode: 'UNAVAILABLE',
+        isDemo: false,
+        devBypassEnabled: false,
+        razorpayConfigured: RAZORPAY_AVAILABLE,
+        missingConfig: ['Razorpay client initialization failed'],
+      };
     }
     if (DEV_BYPASS_ENABLED) {
-      return { mode: 'MOCK', isDemo: true, devBypassEnabled: true };
+      return {
+        mode: 'MOCK',
+        isDemo: true,
+        simulatedCheckout: true,
+        devBypassEnabled: true,
+        razorpayConfigured: RAZORPAY_AVAILABLE,
+      };
     }
-    return { mode: 'UNAVAILABLE', isDemo: false, devBypassEnabled: false };
+    const missingConfig = getMissingRazorpayConfig();
+    return {
+      mode: 'UNAVAILABLE',
+      isDemo: false,
+      devBypassEnabled: false,
+      razorpayConfigured: false,
+      missingConfig,
+    };
   },
 
   // ── Initiate ─────────────────────────────────────────────────────────────────
@@ -109,15 +148,23 @@ export const paymentService = {
    * Flow:
    *   - Ownership check
    *   - Guard: cannot pay cancelled/confirmed booking
-   *   - If Razorpay available: create Razorpay order, store orderId in Payment.transactionId
-   *   - If Razorpay absent: return existing PENDING Payment record with MOCK mode notice
+   *   - If Razorpay configured & active: create Razorpay order, store orderId in Payment.transactionId
+   *   - If dev bypass explicitly enabled without Razorpay: return MOCK mode payload
+   *   - Otherwise report exact missing configuration error
    *
    * Returns: { mode, payment, razorpayOrderId?, razorpayKeyId?, amount?, currency? }
    */
   async initiatePayment(userId, bookingId) {
-    const razorpay = await getRazorpay();
-    if (!razorpay && !DEV_BYPASS_ENABLED)
-      throw new Error('Payment gateway is not configured. Set Razorpay credentials or explicitly enable development bypass.');
+    const razorpay = USE_HOSTED_RAZORPAY ? await getRazorpay() : null;
+    if (!razorpay && !DEV_BYPASS_ENABLED) {
+      const missingConfig = getMissingRazorpayConfig();
+      const detail = missingConfig.length > 0
+        ? `Missing required payment configuration: ${missingConfig.join(', ')}.`
+        : 'Razorpay payment client is unavailable.';
+      const err = new Error(detail);
+      err.statusCode = 503;
+      throw err;
+    }
 
     return prisma.$transaction(async (tx) => {
       await paymentLock(tx, bookingId);
@@ -140,9 +187,17 @@ export const paymentService = {
           return { mode: 'RAZORPAY', payment: safePayment(existingPending), razorpayOrderId: existingOrderId, razorpayKeyId: RAZORPAY_KEY_ID, amount: amountMinor, currency };
         }
 
-        const order = await razorpay.orders.create({ amount: amountMinor, currency, receipt: booking.bookingReference, payment_capture: 1 });
+        let order;
+        try {
+          order = await razorpay.orders.create({ amount: amountMinor, currency, receipt: booking.bookingReference, payment_capture: 1 });
+        } catch (rpErr) {
+          const reason = rpErr?.error?.description || rpErr?.message || 'Unable to create Razorpay order';
+          const err = new Error(`Razorpay order creation failed: ${reason}`);
+          err.statusCode = 502;
+          throw err;
+        }
         const payment = existingPending
-          ? await tx.payment.update({ where: { id: existingPending.id }, data: { transactionId: order.id, razorpayOrderId: order.id, currency } })
+          ? await tx.payment.update({ where: { id: existingPending.id }, data: { paymentProvider: 'RAZORPAY', transactionId: order.id, razorpayOrderId: order.id, currency } })
           : await tx.payment.create({ data: { bookingId, amount: booking.totalAmount, currency, status: 'PENDING', paymentProvider: 'RAZORPAY', transactionId: order.id, razorpayOrderId: order.id } });
         return { mode: 'RAZORPAY', payment: safePayment(payment), razorpayOrderId: order.id, razorpayKeyId: RAZORPAY_KEY_ID, amount: amountMinor, currency };
       }
@@ -188,7 +243,7 @@ export const paymentService = {
       if (payment.status !== 'PENDING') throw new Error('Payment is not eligible for verification');
       if (booking.status === 'CONFIRMED') throw new Error('Booking is already confirmed');
 
-      if (RAZORPAY_AVAILABLE && RAZORPAY_KEY_SECRET) {
+      if (USE_HOSTED_RAZORPAY || (RAZORPAY_AVAILABLE && RAZORPAY_KEY_SECRET && verificationData?.razorpaySignature)) {
         const { razorpayOrderId, razorpayPaymentId, razorpaySignature } = verificationData || {};
         if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) throw new Error('razorpayOrderId, razorpayPaymentId, and razorpaySignature are required');
         const expectedOrderId = payment.razorpayOrderId || payment.transactionId;

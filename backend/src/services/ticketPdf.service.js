@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import PDFDocument from 'pdfkit';
 import { drawSmartTripLogoPdf } from '../utils/brandIdentity.js';
 import {
@@ -5,6 +8,18 @@ import {
   formatDateTimeHuman,
   formatMoneyText,
 } from '../utils/bookingDocumentData.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const AIRLINE_ASSETS_DIR = path.resolve(__dirname, '../../../frontend/public/images/airlines');
+
+function getLocalAirlinePngPath(airlineCode, flightNumber) {
+  const raw = String(airlineCode || flightNumber?.match(/^[A-Za-z0-9]{2}/)?.[0] || '').trim().toUpperCase();
+  const code = raw === 'UK' ? 'AI' : raw;
+  if (!code) return null;
+  const candidate = path.join(AIRLINE_ASSETS_DIR, `${code}.png`);
+  return fs.existsSync(candidate) ? candidate : null;
+}
 
 const COLORS = {
   navy: '#0b1c40',
@@ -184,17 +199,28 @@ export async function generateBookingTicketPdf(booking) {
         const cardY = doc.y;
         doc.roundedRect(left, cardY, contentWidth, 94, 6).fillAndStroke(COLORS.white, COLORS.border);
 
-        // Segment header strip
+        // Segment header strip with local airline logo when available
         doc.roundedRect(left, cardY, contentWidth, 24, 6).fill(COLORS.tintBlue);
+        const airlinePngPath = getLocalAirlinePngPath(seg.airlineCode, seg.flightNumber);
+        let segTitleX = left + 12;
+        if (airlinePngPath) {
+          try {
+            doc.roundedRect(left + 8, cardY + 3, 24, 18, 3).fillAndStroke(COLORS.white, '#dbeafe');
+            doc.image(airlinePngPath, left + 10, cardY + 4.5, { fit: [20, 15], align: 'center', valign: 'center' });
+            segTitleX = left + 38;
+          } catch {
+            // Fall back cleanly to text if image decode fails
+          }
+        }
         doc
           .font('Helvetica-Bold')
           .fontSize(9.5)
           .fillColor(COLORS.navy)
           .text(
             `${seg.airline}  •  ${seg.flightNumber}   (${(data.flight.cabinClass || 'ECONOMY').replace(/_/g, ' ')})`,
-            left + 12,
+            segTitleX,
             cardY + 7,
-            { width: contentWidth - 170 }
+            { width: contentWidth - (segTitleX - left) - 155 }
           );
 
         if (data.flight.fareClass) {
