@@ -3,6 +3,9 @@ import DuffelProvider from './providers/DuffelProvider.js';
 import TravelportProvider from './providers/TravelportProvider.js';
 import { shouldFallbackToDatabase } from '../../utils/providerFallback.js';
 import { isIndianAirportCode, normalizeLegacyCarrier } from './data/curatedFlightCatalog.js';
+import prisma from '../../config/prisma.js';
+import { buildFlightSeatKey, parseSeatTokens } from '../../utils/flightSeatKey.js';
+import { OCCUPIED_DEMO_SEATS, UNAVAILABLE_DEMO_SEATS } from '../../utils/seatPricing.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -204,13 +207,82 @@ export const flightService = {
       throw new Error('Flight ID is required');
     }
 
-    // Direct routing for database flights
-    if (flightId.startsWith('db_')) {
-      return databaseProvider.getFlightById(flightId);
+    // Direct routing for database flights, live provider for live IDs
+    const flight = flightId.startsWith('db_')
+      ? await databaseProvider.getFlightById(flightId)
+      : await activeProvider.getFlightById(flightId);
+
+    try {
+      const seatInfo = await this._loadOccupiedSeatsForFlight(flight, flightId);
+      return {
+        ...flight,
+        bookedSeats: seatInfo.bookedSeats,
+        occupiedSeats: seatInfo.occupiedSeats,
+        unavailableSeats: seatInfo.unavailableSeats,
+      };
+    } catch (seatErr) {
+      console.warn('[Flight Details] Failed to attach seat occupancy:', seatErr.message);
+      return flight;
+    }
+  },
+
+  async _loadOccupiedSeatsForFlight(flight, flightId) {
+    const flightKey = buildFlightSeatKey({ ...flight, flightId });
+    const [reservations, activeLegacyBookings] = await Promise.all([
+      prisma.flightSeatReservation.findMany({
+        where: { flightKey },
+        select: { seatCode: true },
+      }),
+      prisma.flightBooking.findMany({
+        where: {
+          booking: { status: { not: 'CANCELLED' } },
+          seat: { not: null },
+          departureLocation: String(flight.departureAirport || '').trim().toUpperCase(),
+          arrivalLocation: String(flight.arrivalAirport || '').trim().toUpperCase(),
+        },
+        select: {
+          flightNumber: true,
+          departureLocation: true,
+          arrivalLocation: true,
+          departureTime: true,
+          externalBookingId: true,
+          seat: true,
+        },
+      }),
+    ]);
+
+    const bookedSeatSet = new Set(
+      reservations.map((r) => String(r.seatCode || '').trim().toUpperCase()).filter(Boolean)
+    );
+
+    for (const row of activeLegacyBookings) {
+      if (buildFlightSeatKey(row) === flightKey) {
+        for (const token of parseSeatTokens(row.seat)) {
+          bookedSeatSet.add(token);
+        }
+      }
     }
 
-    // Live provider flight details - do not fall back to database for live flight IDs
-    return await activeProvider.getFlightById(flightId);
+    const bookedSeats = Array.from(bookedSeatSet).sort();
+    const occupiedSeats = Array.from(new Set([...OCCUPIED_DEMO_SEATS, ...bookedSeats])).sort();
+    const unavailableSeats = Array.from(UNAVAILABLE_DEMO_SEATS).sort();
+    return {
+      flightId: flight.id || flightId,
+      flightKey,
+      bookedSeats,
+      occupiedSeats,
+      unavailableSeats,
+    };
+  },
+
+  async getFlightSeats(flightId) {
+    if (!flightId || typeof flightId !== 'string') {
+      throw new Error('Flight ID is required');
+    }
+    const flight = flightId.startsWith('db_')
+      ? await databaseProvider.getFlightById(flightId)
+      : await activeProvider.getFlightById(flightId);
+    return this._loadOccupiedSeatsForFlight(flight, flightId);
   }
 };
 

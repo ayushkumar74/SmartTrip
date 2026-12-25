@@ -7,6 +7,7 @@ router.use(optionalAuthenticate);
 
 router.get('/fare-calendar', flightController.getFareCalendar);
 router.get('/search', flightController.searchFlights);
+router.get('/:id/seats', flightController.getFlightSeats);
 router.get('/:id', flightController.getFlightDetails);
 
 export default router;

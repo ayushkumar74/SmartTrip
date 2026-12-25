@@ -267,6 +267,7 @@ function AircraftTailSection() {
 
 export default function AircraftSeatMap({
   flightNumber = '',
+  fareId = 'saver',
   passengers = [],
   selectedSeats = {},
   activePassengerIndex = 0,
@@ -275,17 +276,44 @@ export default function AircraftSeatMap({
   onRemoveSeat,
   formatCurrency,
   cabinConfig = AIRCRAFT_CABIN_CONFIG,
+  occupiedSeats = null,
+  unavailableSeats = null,
+  loadingSeats = false,
+  seatConflictNotice = '',
+  onRefreshSeats = null,
 }) {
   const { t } = useSettings();
   const [hoveredSeat, setHoveredSeat] = useState(null);
+
+  const occupiedSeatSet = useMemo(() => {
+    const base = new Set(OCCUPIED_SEATS);
+    if (occupiedSeats) {
+      for (const s of occupiedSeats) {
+        const clean = String(s || '').trim().toUpperCase();
+        if (clean) base.add(clean);
+      }
+    }
+    return base;
+  }, [occupiedSeats]);
+
+  const unavailableSeatSet = useMemo(() => {
+    const base = new Set(UNAVAILABLE_SEATS);
+    if (unavailableSeats) {
+      for (const s of unavailableSeats) {
+        const clean = String(s || '').trim().toUpperCase();
+        if (clean) base.add(clean);
+      }
+    }
+    return base;
+  }, [unavailableSeats]);
 
   const passengerCount = Math.max(1, passengers.length || 1);
   const assignedCount = Object.keys(selectedSeats).filter((k) => Boolean(selectedSeats[k])).length;
   const remainingCount = Math.max(0, passengerCount - assignedCount);
 
   const pricing = useMemo(
-    () => computeSeatPricingBreakdown(selectedSeats),
-    [selectedSeats]
+    () => computeSeatPricingBreakdown(selectedSeats, fareId),
+    [selectedSeats, fareId]
   );
 
   const getPassengerName = (p, idx) => {
@@ -314,15 +342,15 @@ export default function AircraftSeatMap({
   };
 
   const renderSeatButton = (seatCode, rowMeta) => {
-    const isOccupied = OCCUPIED_SEATS.has(seatCode);
-    const isUnavailable = UNAVAILABLE_SEATS.has(seatCode);
+    const isOccupied = occupiedSeatSet.has(seatCode);
+    const isUnavailable = unavailableSeatSet.has(seatCode);
     const isBlocked = isOccupied || isUnavailable;
 
     const assignedEntry = Object.entries(selectedSeats).find(([, code]) => code === seatCode);
     const assignedPassengerIdx = assignedEntry ? Number(assignedEntry[0]) : undefined;
     const isSelectedByActive = selectedSeats[activePassengerIndex] === seatCode;
     const isSelectedByOther = assignedPassengerIdx !== undefined && !isSelectedByActive;
-    const price = rowMeta.price;
+    const price = seatPriceFor(seatCode, fareId);
     const positionLabel = getSeatPositionLabel(seatCode);
     const categoryLabel = getSeatCategoryLabel(seatCode);
 
@@ -470,10 +498,33 @@ export default function AircraftSeatMap({
       </div>
 
       {/* Subtle Seat Preference Note */}
-      <div className="bg-elevated/60 border-b border-theme-border px-4 sm:px-6 py-2.5 flex items-center gap-2 text-xs text-secondary">
-        <Info className="w-4 h-4 text-accent shrink-0" />
-        <span>{t('addons.previewBannerDesc')}</span>
+      <div className="bg-elevated/60 border-b border-theme-border px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs text-secondary flex-wrap">
+        <div className="flex items-center gap-2">
+          <Info className="w-4 h-4 text-accent shrink-0" />
+          <span>{t('addons.previewBannerDesc')}</span>
+        </div>
+        {onRefreshSeats && (
+          <button
+            type="button"
+            onClick={onRefreshSeats}
+            disabled={loadingSeats}
+            className="text-[11px] font-bold text-accent hover:underline disabled:opacity-60 cursor-pointer shrink-0"
+          >
+            {loadingSeats ? 'Refreshing seat map...' : 'Refresh live seat map'}
+          </button>
+        )}
       </div>
+
+      {seatConflictNotice && (
+        <div
+          role="alert"
+          data-testid="seat-conflict-notice"
+          className="mx-4 sm:mx-6 mt-4 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs font-semibold flex items-center gap-2"
+        >
+          <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <span>{seatConflictNotice}</span>
+        </div>
+      )}
 
       {/* Main Content Layout: Cabin Visualization + Side Assignment / Hover / Pricing Console */}
       <div className="p-3 sm:p-6 lg:p-7 bg-page/60">
@@ -754,7 +805,7 @@ export default function AircraftSeatMap({
                         {assignedSeat ? (
                           <>
                             <span className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/50 text-xs font-black">
-                              {assignedSeat} · {formatCurrency(seatPriceFor(assignedSeat))}
+                              {assignedSeat} · {formatCurrency(seatPriceFor(assignedSeat, fareId))}
                             </span>
                             <button
                               type="button"

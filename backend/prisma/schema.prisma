@@ -90,8 +90,9 @@ model Booking {
   hotelBooking  HotelBooking?
   packageBooking PackageBooking?
   passengers    Passenger[]
-  payments      Payment[]
-  cancellations Cancellation[]
+  payments         Payment[]
+  cancellations    Cancellation[]
+  seatReservations FlightSeatReservation[]
 
   @@index([userId])
   @@index([bookingReference])
@@ -116,11 +117,28 @@ model FlightBooking {
   flightOfferId     String?
   fareClass         String?
 
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  flightOffer FlightOffer? @relation(fields: [flightOfferId], references: [id], onDelete: SetNull)
+  booking          Booking                 @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  flightOffer      FlightOffer?            @relation(fields: [flightOfferId], references: [id], onDelete: SetNull)
+  seatReservations FlightSeatReservation[]
 
   @@index([externalBookingId])
   @@index([flightOfferId])
+}
+
+model FlightSeatReservation {
+  id              String   @id @default(uuid())
+  flightKey       String
+  seatCode        String
+  bookingId       String
+  flightBookingId String
+  createdAt       DateTime @default(now())
+
+  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  flightBooking FlightBooking @relation(fields: [flightBookingId], references: [id], onDelete: Cascade)
+
+  @@unique([flightKey, seatCode])
+  @@index([bookingId])
+  @@index([flightBookingId])
 }
 
 model HotelBooking {

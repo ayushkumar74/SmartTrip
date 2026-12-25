@@ -141,6 +141,22 @@ export const flightService = {
   },
 
   /**
+   * Get real-time seat occupancy map for a specific flight instance.
+   */
+  getFlightSeats: async (flightId, requestOptions = {}) => {
+    if (!flightId) {
+      throw new Error('Flight ID is required');
+    }
+
+    const response = await api.get(
+      `/flights/${encodeURIComponent(flightId)}/seats`,
+      requestOptions
+    );
+
+    return response.data;
+  },
+
+  /**
    * Get 7-day fare calendar for a route.
    * Deduplicates identical in-flight calendar requests.
    */

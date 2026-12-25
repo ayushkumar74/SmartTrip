@@ -267,10 +267,69 @@ function FareCalendar({ criteria, windowStartDate, activeDate, activeDatePrice, 
   );
 }
 
+// Classify fare inclusion or penalty cleanly without misleading green checkmarks
+function classifyFareRule(value, type) {
+  const text = String(value || '').trim();
+  if (!text) {
+    return { label: 'Optional', tone: 'neutral', text: 'Check rules' };
+  }
+  if (/non[-\s]?refundable|not allowed/i.test(text)) {
+    return { label: 'Non-refundable', tone: 'danger', text };
+  }
+  if (/^0\s*kg$|not included|none/i.test(text)) {
+    return { label: 'Not included', tone: 'neutral', text };
+  }
+  if (type === 'baggage' || /free|included|complimentary|₹\s*0\b/i.test(text)) {
+    return { label: /free|complimentary/i.test(text) ? 'Free' : 'Included', tone: 'success', text };
+  }
+  if (/check rules|optional/i.test(text)) {
+    return { label: type === 'addon' ? 'Optional' : 'Per rules', tone: 'neutral', text };
+  }
+  return { label: 'Paid fee', tone: 'warning', text };
+}
+
+function FareRuleRow({ label, value, type = 'fee' }) {
+  const rule = classifyFareRule(value, type);
+  const badgeStyles = {
+    success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20',
+    warning: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20',
+    danger: 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/20',
+    neutral: 'bg-elevated text-secondary border-theme-border',
+  };
+  const iconNode =
+    rule.tone === 'success' ? (
+      <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+    ) : rule.tone === 'danger' ? (
+      <X className="w-3.5 h-3.5 text-red-500 shrink-0" />
+    ) : (
+      <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+    );
+
+  return (
+    <div className="py-2 first:pt-0 last:pb-0">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          {iconNode}
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted truncate">
+            {label}
+          </span>
+        </div>
+        <span className={`shrink-0 whitespace-nowrap text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeStyles[rule.tone]}`}>
+          {rule.label}
+        </span>
+      </div>
+      <div className="pl-[22px] mt-0.5 text-[13px] font-semibold text-primary leading-snug break-words">
+        {rule.text}
+      </div>
+    </div>
+  );
+}
+
 // Subcomponent: View Fares Modal
 function ViewFaresModal({ flight, onClose, onBook }) {
   const { t, formatMoney } = useSettings();
-  
+  const FIXED_TAXES_AND_FEES = 45;
+
   // Stagger animation state
   const [visible, setVisible] = useState(false);
   useEffect(() => { setVisible(true); }, []);
@@ -282,18 +341,24 @@ function ViewFaresModal({ flight, onClose, onBook }) {
   // Strictly maximum THREE genuine fare choices per product requirement
   const fareOptions = rawFareOptions.slice(0, 3);
 
-  const modalWidthClass = fareOptions.length === 1 ? 'max-w-md' : fareOptions.length === 2 ? 'max-w-2xl' : 'max-w-4xl';
-  const gridClass = fareOptions.length === 1 ? 'grid-cols-1 max-w-sm mx-auto' : fareOptions.length === 2 ? 'grid-cols-1 md:grid-cols-2 max-w-xl mx-auto' : 'grid-cols-1 md:grid-cols-3';
+  const modalWidthClass = fareOptions.length === 1 ? 'max-w-md' : fareOptions.length === 2 ? 'max-w-3xl' : 'max-w-6xl';
+  const gridClass = fareOptions.length === 1 ? 'grid-cols-1 max-w-sm mx-auto' : fareOptions.length === 2 ? 'grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto' : 'grid-cols-1 lg:grid-cols-3';
+  const stopoverLabel = flight.stopoverAirport
+    ? `${flight.stopoverCity ? `${flight.stopoverCity} (${flight.stopoverAirport})` : flight.stopoverAirport}${flight.layoverDuration ? ` · ${flight.layoverDuration} layover` : ''}`
+    : null;
 
   return (
-    <div className={`fixed inset-0 z-[999] bg-slate-900/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-4 transition-all duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}>
-      <div className={`w-full ${modalWidthClass} bg-surface/95 backdrop-blur-xl border border-white/20 dark:border-white/10 rounded-t-2xl sm:rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden flex flex-col max-h-[90vh] transition-all duration-300 transform ${visible ? 'translate-y-0 scale-100' : 'translate-y-12 sm:translate-y-8 scale-95'}`}>
-        
+    <div className={`fixed inset-0 z-[999] bg-slate-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4 transition-all duration-300 ${visible ? 'opacity-100' : 'opacity-0'}`}>
+      <div
+        data-testid="view-fares-modal"
+        className={`w-full ${modalWidthClass} bg-surface/95 backdrop-blur-xl border border-theme-border rounded-t-2xl sm:rounded-2xl shadow-[0_12px_40px_rgb(0,0,0,0.18)] overflow-hidden flex flex-col max-h-[92vh] transition-all duration-300 transform ${visible ? 'translate-y-0 scale-100' : 'translate-y-12 sm:translate-y-8 scale-95'}`}
+      >
+
         {/* Header */}
-        <div className="p-4 sm:p-6 border-b border-theme-border flex justify-between items-center bg-surface/80">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-black text-primary">{t('flights.selectFare')}</h2>
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-theme-border flex justify-between items-start sm:items-center gap-3 bg-surface/90 shrink-0">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-lg sm:text-xl font-black text-primary leading-tight">{t('flights.selectFare')}</h2>
               {flight.source === 'Live' && (
                 <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -301,70 +366,85 @@ function ViewFaresModal({ flight, onClose, onBook }) {
                 </span>
               )}
             </div>
-            <div className="text-sm font-semibold text-secondary mt-1 flex items-center gap-2">
-              <AirlineLogo logoUrl={flight.airlineLogoUrl} airlineCode={flight.airlineCode} airlineName={flight.airline} className="w-5 h-5" />
+            <div className="text-xs sm:text-sm font-semibold text-secondary mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <AirlineLogo logoUrl={flight.airlineLogoUrl} airlineCode={flight.airlineCode} airlineName={flight.airline} className="w-5 h-5 shrink-0" />
               <span>{flight.airline} · {flight.flightNumber}</span>
               <span className="text-muted">•</span>
               <span>{flight.departureAirport} → {flight.arrivalAirport}</span>
               <span className="text-muted">•</span>
               <span>{new Date(flight.departureTime).toLocaleDateString()}</span>
             </div>
+            {stopoverLabel && (
+              <div className="text-xs font-medium text-muted mt-0.5">
+                Connecting via {stopoverLabel}{flight.layoverNote ? ` · ${flight.layoverNote}` : ''}
+              </div>
+            )}
           </div>
-          <button onClick={onClose} aria-label="Close fare options" className="p-2 hover:bg-elevated rounded-full transition-colors text-secondary cursor-pointer"><X className="w-6 h-6" /></button>
+          <button onClick={onClose} aria-label="Close fare options" className="p-2 hover:bg-elevated rounded-full transition-colors text-secondary cursor-pointer shrink-0"><X className="w-5 h-5 sm:w-6 sm:h-6" /></button>
         </div>
 
         {/* Fare Options */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-surface">
-          <div className={`grid gap-4 ${gridClass}`}>
-            {fareOptions.map((fare) => (
-              <div key={fare.id} className="border border-theme-border hover:border-brand-500 hover:shadow-lg rounded-xl flex flex-col transition-all cursor-pointer group bg-page" onClick={() => onBook(flight, fare)}>
-                <div className="p-5 border-b border-theme-border bg-elevated rounded-t-xl">
-                  <div className="text-lg font-black text-primary mb-1 uppercase tracking-wider">{fare.name}</div>
-                  <div className="text-2xl font-black text-brand-600 dark:text-brand-400">{formatMoney(fare.price, flight.currency)}</div>
-                </div>
-                
-                <div className="p-5 flex-1 space-y-4">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5"><Check className="w-4 h-4 text-green-500" /></div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest text-muted">Cabin Baggage</div>
-                      <div className="text-sm font-semibold text-primary">{fare.cabinBaggage}</div>
+        <div data-testid="view-fares-scroll-body" className="flex-1 overflow-y-auto p-4 sm:p-5 bg-surface">
+          <div className={`grid gap-4 items-stretch ${gridClass}`}>
+            {fareOptions.map((fare) => {
+              const baseFare = Number(fare.price || flight.price || 0);
+              const fareWithTaxes = baseFare + FIXED_TAXES_AND_FEES;
+              const isFlexTier = /flex|business|first|max|prime/i.test(String(fare.name || ''));
+              const seatBenefit = fare.seatSelection || (isFlexTier ? 'Free standard seat option' : 'Optional paid add-on');
+              const mealBenefit = fare.meal || fare.meals || (isFlexTier ? 'Complimentary snack/meal' : 'Optional paid add-on');
+              return (
+                <div
+                  key={fare.id}
+                  data-testid={`fare-card-${fare.id}`}
+                  className="border border-theme-border hover:border-brand-500 hover:shadow-lg rounded-xl flex flex-col justify-between transition-all cursor-pointer group bg-page h-full"
+                  onClick={() => onBook(flight, fare)}
+                >
+                  <div className="p-4 border-b border-theme-border bg-elevated rounded-t-xl">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="text-base font-black text-primary uppercase tracking-wider">{fare.name}</div>
+                      {isFlexTier && (
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 border border-brand-500/20 shrink-0">
+                          Best Flexibility
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <div className="text-2xl font-black text-brand-600 dark:text-brand-400">{formatMoney(baseFare, flight.currency)}</div>
+                      <span className="text-[11px] font-semibold text-secondary">/ traveler base</span>
+                    </div>
+                    <div className="text-xs font-medium text-secondary mt-1 leading-snug">
+                      + {formatMoney(FIXED_TAXES_AND_FEES, flight.currency)} Taxes &amp; Regulatory Fees ={' '}
+                      <span className="font-bold text-primary">{formatMoney(fareWithTaxes, flight.currency)}</span> before add-ons
                     </div>
                   </div>
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5"><Check className="w-4 h-4 text-green-500" /></div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest text-muted">Check-in Baggage</div>
-                      <div className="text-sm font-semibold text-primary">{fare.checkInBaggage}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5"><Check className="w-4 h-4 text-green-500" /></div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest text-muted">Cancellation</div>
-                      <div className="text-sm font-semibold text-primary">{fare.cancellationFee}</div>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <div className="mt-0.5"><Check className="w-4 h-4 text-green-500" /></div>
-                    <div>
-                      <div className="text-xs font-bold uppercase tracking-widest text-muted">Date Change</div>
-                      <div className="text-sm font-semibold text-primary">{fare.dateChangeFee}</div>
-                    </div>
-                  </div>
-                </div>
 
-                <div className="p-5 pt-0">
-                  <Button
-                    className="w-full font-black uppercase tracking-widest text-xs py-3"
-                    onClick={(e) => { e.stopPropagation(); onBook(flight, fare); }}
-                  >
-                    Book {fare.name}
-                  </Button>
+                  <div className="p-4 flex-1 flex flex-col divide-y divide-theme-border/60">
+                    <FareRuleRow label="Cabin Baggage" value={fare.cabinBaggage} type="baggage" />
+                    <FareRuleRow label="Check-in Baggage" value={fare.checkInBaggage} type="baggage" />
+                    <FareRuleRow label="Cancellation" value={fare.cancellationFee} type="fee" />
+                    <FareRuleRow label="Date Change" value={fare.dateChangeFee} type="fee" />
+                    <FareRuleRow label="Seat Selection" value={seatBenefit} type="addon" />
+                    <FareRuleRow label="In-flight Meals" value={mealBenefit} type="addon" />
+                  </div>
+
+                  <div className="p-4 pt-3 border-t border-theme-border/60 bg-page rounded-b-xl">
+                    <Button
+                      className="w-full font-black uppercase tracking-wider text-xs py-2.5 whitespace-nowrap"
+                      onClick={(e) => { e.stopPropagation(); onBook(flight, fare); }}
+                    >
+                      Book {fare.name} · {formatMoney(fareWithTaxes, flight.currency)}
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
+          <p className="mt-3 text-xs text-muted flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              Base fare + fixed Taxes &amp; Regulatory Fees ({formatMoney(FIXED_TAXES_AND_FEES, flight.currency)}) are itemized clearly before optional seat, baggage, or meal add-ons.
+            </span>
+          </p>
         </div>
 
       </div>
@@ -713,7 +793,10 @@ export default function FlightResults() {
         checkInBaggage: selectedFare?.checkInBaggage,
         cancellationFee: selectedFare?.cancellationFee,
         dateChangeFee: selectedFare?.dateChangeFee,
+        seatSelection: selectedFare?.seatSelection || (/flex/i.test(fareName) ? 'Free standard seat option' : 'Optional paid add-on'),
+        meal: selectedFare?.meal || selectedFare?.meals || (/flex/i.test(fareName) ? 'Complimentary snack/meal' : 'Optional paid add-on'),
       },
+      addOns: null,
       searchContext: {
         from: flight.departureAirport,
         to: flight.arrivalAirport,
@@ -728,8 +811,9 @@ export default function FlightResults() {
 
     const draftJson = JSON.stringify(bookingDraft);
 
-    // 1. Maintain draft in current tab's sessionStorage
+    // 1. Maintain draft in current tab's sessionStorage and clear any old pending booking ref
     try {
+      sessionStorage.removeItem(`smarttrip_pending_booking_${flight.id}`);
       sessionStorage.setItem(`smarttrip_flight_draft_${flight.id}`, draftJson);
     } catch (draftError) {
       console.warn('[FlightResults] Could not store draft in sessionStorage:', draftError);
@@ -1052,11 +1136,11 @@ export default function FlightResults() {
                             </span>
                           )}
                         </div>
-                        <div className="text-xs font-bold uppercase tracking-widest text-secondary mt-0.5 flex items-center gap-1.5">
+                        <div className="text-xs font-bold uppercase tracking-widest text-secondary mt-0.5 flex flex-wrap items-center gap-1.5">
                           <span>{flight.flightNumber}</span>
                           {flight.stopoverAirport && (
                             <span className="text-[10px] font-semibold normal-case tracking-normal text-muted">
-                              · via {flight.stopoverAirport}
+                              · via {flight.stopoverCity ? `${flight.stopoverCity} (${flight.stopoverAirport})` : flight.stopoverAirport}{flight.layoverDuration ? ` (${flight.layoverDuration})` : ''}
                             </span>
                           )}
                         </div>
@@ -1080,6 +1164,11 @@ export default function FlightResults() {
                             {flight.stops === 0 ? 'Non-stop' : `${flight.stops} stop${flight.stops === 1 ? '' : 's'}`}
                           </div>
                         </div>
+                        {flight.stops > 0 && (flight.stopoverAirportName || flight.layoverDuration) && (
+                          <div className="text-[10px] font-medium text-muted mt-1.5 text-center truncate max-w-full">
+                            {flight.stopoverAirport}{flight.layoverDuration ? ` · ${flight.layoverDuration}` : ''}
+                          </div>
+                        )}
                       </div>
                       <div className="min-w-0 text-left pl-4">
                         <div className="text-2xl font-black text-primary tracking-tight">{formatTime(flight.arrivalTime)}</div>
@@ -1093,6 +1182,9 @@ export default function FlightResults() {
                       <div className="text-left md:text-right">
                         <div className="text-3xl font-black text-primary leading-none tracking-tight">
                           {formatMoney(flight.price, flight.currency)}
+                        </div>
+                        <div className="text-[10px] font-medium text-muted mt-1">
+                          + {formatMoney(45, flight.currency)} taxes &amp; fees
                         </div>
                         <div className="mt-2 flex flex-wrap justify-start md:justify-end gap-1.5 text-[9px] font-black uppercase tracking-widest text-secondary">
                           {flight.cabinClass && <span className="bg-elevated px-1.5 py-0.5 rounded">{flight.cabinClass.replace('_', ' ')}</span>}

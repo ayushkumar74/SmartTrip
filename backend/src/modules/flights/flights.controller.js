@@ -73,5 +73,17 @@ export const flightController = {
       console.error('[Flight Details Error]:', error);
       return sendError(res, error.statusCode || (error.message.includes('not found') ? 404 : 500), error.message);
     }
+  },
+
+  async getFlightSeats(req, res) {
+    try {
+      const { id } = req.params;
+      const seats = await flightService.getFlightSeats(id);
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      return sendSuccess(res, 200, 'Flight seat availability retrieved successfully', seats);
+    } catch (error) {
+      console.error('[Flight Seats Error]:', error);
+      return sendError(res, error.statusCode || (error.message.includes('not found') ? 404 : 500), error.message);
+    }
   }
 };

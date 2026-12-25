@@ -1,3 +1,5 @@
+import { validateEmailAddress } from './emailValidation.js';
+
 const inputError = (message) => Object.assign(new Error(message), { statusCode: 400 });
 
 const isDateOnly = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(new Date(`${value}T00:00:00.000Z`).getTime());
@@ -61,7 +63,11 @@ export const validateFlightPassengers = (passengerData, { international = false 
     if (new Date(`${passenger.dateOfBirth}T00:00:00.000Z`) >= new Date()) throw inputError('Passenger dateOfBirth must be in the past');
     if (typeof passenger.gender !== 'string' || !passenger.gender.trim()) throw inputError('Passenger gender is required');
     if (typeof passenger.nationality !== 'string' || !passenger.nationality.trim()) throw inputError('Passenger nationality is required');
-    if (passenger.email !== undefined && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(passenger.email) || passenger.email.length > 254)) throw inputError('Passenger email is invalid');
+    if (passenger.email !== undefined) {
+      const emailCheck = validateEmailAddress(passenger.email);
+      if (!emailCheck.valid) throw inputError(emailCheck.reason || 'Passenger email is invalid');
+      passenger.email = emailCheck.normalized;
+    }
     if (passenger.mobile !== undefined) {
       const compactMobile = String(passenger.mobile).trim().replace(/[\s()-]/g, '');
       const localMobile = compactMobile.startsWith('+91')
@@ -88,7 +94,9 @@ export const validateHotelGuests = (guestData) => {
     if (typeof guest.title !== 'string' || !guest.title.trim()) throw inputError('Guest title is required');
     if (guest.gender !== undefined && !['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY'].includes(guest.gender)) throw inputError('Guest gender is invalid');
     if (typeof guest.nationality !== 'string' || !guest.nationality.trim()) throw inputError('Guest nationality is required');
-    if (typeof guest.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guest.email)) throw inputError('Guest email is invalid');
+    const guestEmailCheck = validateEmailAddress(guest.email);
+    if (!guestEmailCheck.valid) throw inputError(guestEmailCheck.reason || 'Guest email is invalid');
+    guest.email = guestEmailCheck.normalized;
     if (typeof guest.mobile !== 'string' || !/^\+?[1-9]\d{7,14}$/.test(guest.mobile.replace(/[\s()-]/g, ''))) throw inputError('Guest mobile is invalid');
     if (guest.dateOfBirth !== undefined && guest.dateOfBirth !== null && !isDateOnly(guest.dateOfBirth)) throw inputError('Guest dateOfBirth must use YYYY-MM-DD format');
   }

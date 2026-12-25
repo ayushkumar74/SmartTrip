@@ -7,6 +7,8 @@ import Select from '../components/ui/Select';
 import Button from '../components/ui/Button';
 import AirlineLogo from '../components/flights/AirlineLogo';
 import { useSettings } from '../context/SettingsContext';
+import { reconcileSelectedFare } from '../utils/seatMapConfig';
+import { validateEmailAddress } from '../utils/emailValidation';
 import { 
   User, 
   Users, 
@@ -135,8 +137,14 @@ export default function PassengerDetails() {
   const [validationErrors, setValidationErrors] = useState({});
 
   const [passengers, setPassengers] = useState(initializePassengersList);
+  const [selectedFareOverrideId, setSelectedFareOverrideId] = useState(null);
 
-  const activeFareId = fareIdFromUrl || location.state?.selectedFare?.id || initialDraft?.selectedFare?.id || 'saver';
+  const activeFareId =
+    selectedFareOverrideId ||
+    fareIdFromUrl ||
+    location.state?.selectedFare?.id ||
+    initialDraft?.selectedFare?.id ||
+    'saver';
 
   // ── 2. Authoritative Flight Fetching ───────────────────────────────────────
   useEffect(() => {
@@ -158,36 +166,60 @@ export default function PassengerDetails() {
       }
     };
 
-    if (!flight) {
+    if (!flight || !Array.isArray(flight.fareOptions) || flight.fareOptions.length === 0) {
       fetchFlight();
     }
   }, [id, flight]);
 
   // Derive authoritative selected fare from flight options
-  const resolvedFare = React.useMemo(() => {
-    if (!flight) {
-      return location.state?.selectedFare || initialDraft?.selectedFare || { id: activeFareId, name: activeFareId.toUpperCase(), price: 0 };
+  const resolvedFare = React.useMemo(
+    () => reconcileSelectedFare(flight, location.state?.selectedFare || initialDraft?.selectedFare, activeFareId),
+    [flight, activeFareId, location.state, initialDraft]
+  );
+
+  // Sync authoritative fare to sessionStorage immediately (and drop stale addOns/pending ref if fare changed)
+  useEffect(() => {
+    if (!flight) return;
+    try {
+      const storageKey = `${DRAFT_STORAGE_PREFIX}${id}`;
+      const existingRaw = sessionStorage.getItem(storageKey);
+      const existing = existingRaw ? JSON.parse(existingRaw) : {};
+      const previousFareId = existing?.selectedFare?.id;
+      const fareChanged = Boolean(previousFareId && previousFareId !== resolvedFare.id);
+      if (fareChanged) {
+        sessionStorage.removeItem(`smarttrip_pending_booking_${id}`);
+      }
+      sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          ...existing,
+          flightId: id,
+          flight,
+          selectedFare: resolvedFare,
+          addOns: fareChanged ? null : existing.addOns || null,
+          passenger: existing.passenger || passengers[0],
+          passengers: existing.passengers || passengers,
+        })
+      );
+    } catch {
+      // ignore storage errors
     }
-    const matched = flight.fareOptions?.find((f) => f.id === activeFareId);
-    if (matched) {
-      return {
-        id: matched.id,
-        name: matched.name,
-        price: matched.price,
-        cabinBaggage: matched.cabinBaggage,
-        checkInBaggage: matched.checkInBaggage,
-        cancellationFee: matched.cancellationFee,
-        dateChangeFee: matched.dateChangeFee,
-      };
-    }
-    return {
-      id: activeFareId,
-      name: activeFareId === 'flex' ? 'Flex' : activeFareId === 'standard' ? 'Standard' : 'Saver',
-      price: flight.price,
-      cabinBaggage: flight.cabinBaggageKg ? `${flight.cabinBaggageKg}kg` : '7kg',
-      checkInBaggage: flight.checkInBaggageKg ? `${flight.checkInBaggageKg}kg` : '15kg',
-    };
-  }, [flight, activeFareId, location.state, initialDraft]);
+  }, [id, flight, resolvedFare]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleFareTierSwitch = (nextFareOption) => {
+    if (!nextFareOption?.id || nextFareOption.id === resolvedFare.id) return;
+    setSelectedFareOverrideId(nextFareOption.id);
+    const nextParams = new URLSearchParams(location.search);
+    nextParams.set('fare', nextFareOption.id);
+    navigate(`${location.pathname}?${nextParams.toString()}`, {
+      replace: true,
+      state: {
+        ...(location.state || {}),
+        flight,
+        selectedFare: reconcileSelectedFare(flight, nextFareOption, nextFareOption.id),
+      },
+    });
+  };
 
   // ── 3. Draft Auto-Saving into sessionStorage ──────────────────────────────
   const persistDraft = (updatedPassengers, updatedFlight = flight, updatedFare = resolvedFare) => {
@@ -224,6 +256,17 @@ export default function PassengerDetails() {
       persistDraft(nextList);
       return nextList;
     });
+  };
+
+  const handleEmailBlur = (index, rawValue) => {
+    const trimmed = String(rawValue || '').trim();
+    if (index === 0 || trimmed.length > 0) {
+      const check = validateEmailAddress(trimmed);
+      setValidationErrors((prev) => ({
+        ...prev,
+        [`${index}_email`]: check.valid ? '' : check.reason,
+      }));
+    }
   };
 
   const isInternational = Boolean(
@@ -265,14 +308,18 @@ export default function PassengerDetails() {
 
       // Primary passenger contact verification
       if (index === 0) {
-        if (!p.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) {
-          errors['0_email'] = 'Valid email is required for booking updates';
+        const emailCheck = validateEmailAddress(p.email);
+        if (!emailCheck.valid) {
+          errors['0_email'] = emailCheck.reason || 'Valid email is required for booking updates';
         }
         if (!normalizedPrimaryMobile) {
           errors['0_mobile'] = 'Valid 10-digit Indian mobile number required';
         }
-      } else if (p.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) {
-        errors[`${index}_email`] = 'Invalid email address';
+      } else if (p.email && p.email.trim()) {
+        const secondaryEmailCheck = validateEmailAddress(p.email);
+        if (!secondaryEmailCheck.valid) {
+          errors[`${index}_email`] = secondaryEmailCheck.reason || 'Invalid email address';
+        }
       }
 
       // International passport verification
@@ -293,13 +340,15 @@ export default function PassengerDetails() {
       return;
     }
 
+    const primaryEmailNormalized = validateEmailAddress(passengers[0]?.email).normalized || passengers[0]?.email?.trim() || '';
     const sanitizedPassengers = passengers.map((p, idx) => {
       if (idx === 0) {
-        return { ...p, mobile: normalizedPrimaryMobile };
+        return { ...p, email: primaryEmailNormalized, mobile: normalizedPrimaryMobile };
       }
+      const secondaryEmail = p.email?.trim() ? (validateEmailAddress(p.email).normalized || p.email.trim()) : primaryEmailNormalized;
       return {
         ...p,
-        email: p.email?.trim() || passengers[0].email,
+        email: secondaryEmail,
         mobile: p.mobile ? normalizeIndianMobile(p.mobile) || passengers[0].mobile : passengers[0].mobile,
       };
     });
@@ -307,7 +356,7 @@ export default function PassengerDetails() {
     // Save final validated passengers into sessionStorage
     persistDraft(sanitizedPassengers, flight, resolvedFare);
 
-    navigate(`/flights/${encodeURIComponent(id)}/addons`, {
+    navigate(`/flights/${encodeURIComponent(id)}/addons?fare=${encodeURIComponent(resolvedFare.id)}`, {
       state: {
         passenger: sanitizedPassengers[0],
         passengers: sanitizedPassengers,
@@ -438,7 +487,16 @@ export default function PassengerDetails() {
                   <div className="w-full h-[2px] bg-theme-border"></div>
                   <Plane className="w-4 h-4 text-brand-600 dark:text-brand-400 absolute" />
                 </div>
-                <span className="text-[10px] font-bold text-muted mt-1.5">{flight.stops === 0 ? 'Non-stop' : `${flight.stops} Stop`}</span>
+                <span className="text-[10px] font-bold text-muted mt-1.5">
+                  {flight.stops === 0
+                    ? 'Non-stop'
+                    : `${flight.stops} Stop${flight.stops > 1 ? 's' : ''}${flight.stopoverAirport ? ` · via ${flight.stopoverCity ? `${flight.stopoverCity} (${flight.stopoverAirport})` : flight.stopoverAirport}` : ''}`}
+                </span>
+                {flight.stops > 0 && flight.layoverDuration && (
+                  <span className="text-[10px] font-medium text-muted mt-0.5">
+                    Layover: {flight.layoverDuration}
+                  </span>
+                )}
               </div>
 
               <div className="text-right">
@@ -451,10 +509,17 @@ export default function PassengerDetails() {
 
             {/* Price & Fare Details */}
             <div className="border-t md:border-t-0 md:border-l border-theme-border pt-4 md:pt-0 md:pl-6 flex flex-col justify-center">
-              <div className="text-xs font-bold uppercase tracking-widest text-muted">Selected Fare</div>
+              <div className="text-xs font-bold uppercase tracking-widest text-muted">Selected Fare ({resolvedFare.name || 'Saver'})</div>
               <div className="text-2xl font-black text-brand-600 dark:text-brand-400 mt-1">
                 {formatMoney(resolvedFare.price, flight.currency)}
-                <span className="text-xs text-secondary font-semibold ml-1">/ traveler</span>
+                <span className="text-xs text-secondary font-semibold ml-1">/ traveler base</span>
+              </div>
+              <div className="text-xs font-medium text-secondary mt-1">
+                + {formatMoney(45, flight.currency)} Taxes &amp; Fees ={' '}
+                <span className="font-bold text-primary">
+                  {formatMoney(Number(resolvedFare.price || flight.price || 0) * totalPassengersCount + 45, flight.currency)}
+                </span>{' '}
+                before add-ons
               </div>
               <div className="mt-2 space-y-1 text-xs text-secondary font-medium">
                 <div className="flex items-center gap-1.5">
@@ -464,10 +529,34 @@ export default function PassengerDetails() {
                 {resolvedFare.cancellationFee && (
                   <div className="flex items-center gap-1.5 text-[11px]">
                     <ShieldCheck className="w-3.5 h-3.5 text-green-500" />
-                    <span>Cancellation: {resolvedFare.cancellationFee}</span>
+                    <span>Cancellation: {resolvedFare.cancellationFee}{resolvedFare.dateChangeFee ? ` • Date Change: ${resolvedFare.dateChangeFee}` : ''}</span>
                   </div>
                 )}
               </div>
+              {Array.isArray(flight.fareOptions) && flight.fareOptions.length > 1 && (
+                <div className="mt-3 pt-3 border-t border-theme-border">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-muted mb-1.5">Switch Fare Tier</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {flight.fareOptions.slice(0, 3).map((opt) => {
+                      const active = String(opt.id).toLowerCase() === String(resolvedFare.id).toLowerCase();
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => handleFareTierSwitch(opt)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
+                              : 'bg-elevated text-secondary border-theme-border hover:border-brand-400 hover:text-primary'
+                          }`}
+                        >
+                          {opt.name} · {formatMoney(opt.price, flight.currency)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -609,7 +698,8 @@ export default function PassengerDetails() {
                           required
                           value={p.email}
                           onChange={(e) => handlePassengerChange(idx, 'email', e.target.value)}
-                          placeholder="e.g. traveler@example.com"
+                          onBlur={(e) => handleEmailBlur(idx, e.target.value)}
+                          placeholder="e.g. name@gmail.com"
                           error={validationErrors['0_email']}
                           className="h-11 bg-input border-theme-border"
                         />

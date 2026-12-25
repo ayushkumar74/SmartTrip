@@ -6,10 +6,14 @@ import Button from '../components/ui/Button';
 import { useSettings } from '../context/SettingsContext';
 import { flightService } from '../services/flight.service';
 import AircraftSeatMap from '../components/flights/AircraftSeatMap';
+import AirlineLogo from '../components/flights/AirlineLogo';
 import {
   seatPriceFor,
+  mealPriceFor,
   getSeatType,
   computeSeatPricingBreakdown,
+  reconcileSelectedFare,
+  EXTRA_BAGGAGE_PRICES,
 } from '../utils/seatMapConfig';
 
 const baggageOptions = [
@@ -72,7 +76,9 @@ export default function FlightAddons() {
   const { id } = useParams();
   const { formatMoney, t } = useSettings();
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const location = useLocation();
+  const state = location.state;
+  const urlFareId = new URLSearchParams(location.search).get('fare');
 
   const loadDraft = () => {
     try {
@@ -89,7 +95,10 @@ export default function FlightAddons() {
   const [loadingFlight, setLoadingFlight] = useState(!flight);
   const [passenger] = useState(state?.passenger || draft?.passenger || draft?.passengers?.[0] || null);
   const [passengers] = useState(state?.passengers || draft?.passengers || (passenger ? [passenger] : []));
-  const [selectedFare] = useState(state?.selectedFare || draft?.selectedFare || null);
+  const resolvedFare = React.useMemo(
+    () => reconcileSelectedFare(flight, state?.selectedFare || draft?.selectedFare, urlFareId),
+    [flight, state?.selectedFare, draft?.selectedFare, urlFareId]
+  );
   const searchContext = state?.searchContext || draft?.searchContext || null;
 
   const [activePassengerIndex, setActivePassengerIndex] = useState(0);
@@ -109,6 +118,47 @@ export default function FlightAddons() {
   const [extraBaggageKg, setExtraBaggageKg] = useState(state?.addOns?.extraBaggageKg || draft?.addOns?.extraBaggageKg || 0);
   const [meal, setMeal] = useState(state?.addOns?.meal || draft?.addOns?.meal || 'NONE');
   const [activeMealTab, setActiveMealTab] = useState('Vegetarian');
+  const [occupiedSeats, setOccupiedSeats] = useState(flight?.occupiedSeats || []);
+  const [unavailableSeats, setUnavailableSeats] = useState(flight?.unavailableSeats || []);
+  const [loadingSeats, setLoadingSeats] = useState(false);
+  const [seatConflictNotice, setSeatConflictNotice] = useState('');
+  const selectedSeatsRef = React.useRef(selectedSeats);
+
+  useEffect(() => {
+    selectedSeatsRef.current = selectedSeats;
+  }, [selectedSeats]);
+
+  const refreshSeatMap = React.useCallback(async () => {
+    if (!id) return;
+    setLoadingSeats(true);
+    try {
+      const res = await flightService.getFlightSeats(id);
+      const data = res?.data || res;
+      const nextOccupied = Array.isArray(data?.occupiedSeats) ? data.occupiedSeats : [];
+      const nextUnavailable = Array.isArray(data?.unavailableSeats) ? data.unavailableSeats : [];
+      setOccupiedSeats(nextOccupied);
+      setUnavailableSeats(nextUnavailable);
+
+      const blockedSet = new Set([...nextOccupied, ...nextUnavailable].map((s) => String(s).toUpperCase()));
+      const currentSeats = selectedSeatsRef.current || {};
+      const conflicting = Object.entries(currentSeats).filter(([, code]) => blockedSet.has(String(code || '').toUpperCase()));
+      if (conflicting.length > 0) {
+        const codes = Array.from(new Set(conflicting.map(([, c]) => c)));
+        setSelectedSeats((prev) => {
+          const cleaned = { ...prev };
+          for (const [idx] of conflicting) {
+            delete cleaned[idx];
+          }
+          return cleaned;
+        });
+        setSeatConflictNotice(`Seat ${codes.join(', ')} has already been booked. Please select another available seat.`);
+      }
+    } catch (err) {
+      console.warn('[FlightAddons] Failed to refresh seat occupancy:', err?.message || err);
+    } finally {
+      setLoadingSeats(false);
+    }
+  }, [id]);
 
   const handleSeatToggle = (seatCode, isBlocked) => {
     if (isBlocked) return;
@@ -160,6 +210,13 @@ export default function FlightAddons() {
     }
   }, [id, flight]);
 
+  useEffect(() => {
+    refreshSeatMap();
+    const handleFocus = () => refreshSeatMap();
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [refreshSeatMap]);
+
   if (loadingFlight) {
     return (
       <div className="flex flex-col justify-center items-center min-h-[60vh] gap-3">
@@ -190,14 +247,16 @@ export default function FlightAddons() {
   }
 
   const passengerCount = Math.max(1, passengers.length || 1);
+  const activeFareId = resolvedFare?.id || 'saver';
   const selectedMeal = mealOptions.find(([value]) => value === meal) || mealOptions[0];
-  const baggagePrice = baggageOptions.find(([kg]) => kg === extraBaggageKg)?.[2] || 0;
+  const baggagePrice = EXTRA_BAGGAGE_PRICES[Number(extraBaggageKg || 0)] || 0;
 
   const orderedSeats = passengers.map((_, idx) => selectedSeats[idx]).filter(Boolean);
-  const seatPricing = computeSeatPricingBreakdown(selectedSeats);
+  const seatPricing = computeSeatPricingBreakdown(selectedSeats, activeFareId);
   const totalSeatPrice = seatPricing.totalSeatCost;
   const seatString = orderedSeats.join(', ');
-  const mealPrice = selectedMeal[2] * passengerCount;
+  const effectiveMealUnitPrice = mealPriceFor(selectedMeal[0], activeFareId);
+  const mealPrice = effectiveMealUnitPrice * passengerCount;
   const addOnsTotal = totalSeatPrice + baggagePrice + mealPrice;
 
   const formatBaggage = (kg, pieces, fallback = 'See fare rules') => {
@@ -215,25 +274,25 @@ export default function FlightAddons() {
     return fallback;
   };
 
-  const includedCabin = formatBaggage(
-    flight.cabinBaggageKg,
-    flight.cabinBaggagePieces,
-    flight.baggage || 'See fare rules'
-  );
+  const includedCabin =
+    resolvedFare?.cabinBaggage ||
+    formatBaggage(flight.cabinBaggageKg, flight.cabinBaggagePieces, flight.baggage || 'See fare rules');
 
-  const includedCheckIn = formatBaggage(
-    flight.checkInBaggageKg,
-    flight.checkInBaggagePieces,
-    'See fare rules'
-  );
+  const includedCheckIn =
+    resolvedFare?.checkInBaggage ||
+    formatBaggage(flight.checkInBaggageKg, flight.checkInBaggagePieces, 'See fare rules');
 
   const currency = (amount) => formatMoney(amount, flight.currency);
+  const baseFarePerPassenger = Number(resolvedFare?.price ?? flight.price ?? 0);
+  const totalBaseFare = baseFarePerPassenger * passengerCount;
+  const taxesAndFees = 45;
+  const estimatedGrandTotal = totalBaseFare + taxesAndFees + addOnsTotal;
 
   const continueToReview = () => {
     const addOnsData = {
       seat: seatString,
       passengerSeats: selectedSeats,
-      seatType: orderedSeats.map((s) => `${s} (${getSeatType(s)}, ${currency(seatPriceFor(s))})`).join(', '),
+      seatType: orderedSeats.map((s) => `${s} (${getSeatType(s)}, ${currency(seatPriceFor(s, activeFareId))})`).join(', '),
       extraBaggageKg,
       meal,
       mealName: selectedMeal[1] || 'No meal',
@@ -257,7 +316,7 @@ export default function FlightAddons() {
           flight,
           passenger,
           passengers,
-          selectedFare,
+          selectedFare: resolvedFare,
           addOns: addOnsData,
           searchContext,
         })
@@ -266,12 +325,12 @@ export default function FlightAddons() {
       console.warn('[FlightAddons] Error saving draft to sessionStorage', e);
     }
 
-    navigate(`/flights/${encodeURIComponent(id)}/review`, {
+    navigate(`/flights/${encodeURIComponent(id)}/review?fare=${encodeURIComponent(activeFareId)}`, {
       state: {
         passenger,
         passengers,
         flight,
-        selectedFare,
+        selectedFare: resolvedFare,
         addOns: addOnsData,
         searchContext,
       },
@@ -282,7 +341,7 @@ export default function FlightAddons() {
 
   return (
     <div className="max-w-5xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
-      <div className="mb-8">
+      <div className="mb-6">
         <h1 className="text-3xl font-black text-primary tracking-tight">
           {t('addons.title')}
         </h1>
@@ -291,17 +350,67 @@ export default function FlightAddons() {
         </p>
       </div>
 
+      {/* Selected Flight & Running Fare Bar */}
+      <div className="mb-6 bg-surface border border-theme-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <AirlineLogo
+            logoUrl={flight.airlineLogoUrl}
+            airlineCode={flight.airlineCode}
+            airlineName={flight.airline}
+            className="w-11 h-11 shrink-0"
+          />
+          <div className="min-w-0">
+            <div className="font-bold text-primary text-base flex flex-wrap items-center gap-2">
+              <span>{flight.airline || flight.airlineCode}</span>
+              <span className="text-xs font-mono text-secondary bg-elevated px-2 py-0.5 rounded border border-theme-border">
+                {flight.flightNumber}
+              </span>
+              <span className="text-xs font-semibold text-accent">
+                {resolvedFare?.name || 'Saver'} Fare
+              </span>
+            </div>
+            <div className="text-xs text-secondary mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="font-semibold text-primary">
+                {flight.departureAirport} → {flight.arrivalAirport}
+              </span>
+              {flight.stops > 0 && flight.stopoverAirport && (
+                <span>
+                  · via {flight.stopoverCity ? `${flight.stopoverCity} (${flight.stopoverAirport})` : flight.stopoverAirport}
+                  {flight.layoverDuration ? ` (${flight.layoverDuration} layover)` : ''}
+                </span>
+              )}
+              <span>· {passengerCount} Traveler{passengerCount > 1 ? 's' : ''}</span>
+            </div>
+          </div>
+        </div>
+        <div className="text-left sm:text-right border-t sm:border-t-0 pt-3 sm:pt-0 border-theme-border shrink-0">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-muted">
+            Running Total (Fare + Taxes + Add-ons)
+          </div>
+          <div className="text-xl font-black text-primary">{currency(estimatedGrandTotal)}</div>
+        </div>
+      </div>
+
       <div className="space-y-6">
         {/* SEAT SELECTION */}
         <AircraftSeatMap
           flightNumber={flight.flightNumber || flight.flightId || ''}
+          fareId={activeFareId}
           passengers={passengers}
           selectedSeats={selectedSeats}
           activePassengerIndex={activePassengerIndex}
           onSelectPassenger={setActivePassengerIndex}
-          onToggleSeat={handleSeatToggle}
+          onToggleSeat={(seatCode, isBlocked) => {
+            if (seatConflictNotice) setSeatConflictNotice('');
+            handleSeatToggle(seatCode, isBlocked);
+          }}
           onRemoveSeat={handleRemoveSeat}
           formatCurrency={currency}
+          occupiedSeats={occupiedSeats}
+          unavailableSeats={unavailableSeats}
+          loadingSeats={loadingSeats}
+          seatConflictNotice={seatConflictNotice}
+          onRefreshSeats={refreshSeatMap}
         />
 
         {/* BAGGAGE */}
@@ -401,18 +510,21 @@ export default function FlightAddons() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {mealOptions
                 .filter(([, , , group]) => group === activeMealTab)
-                .map(([value, title, price]) => (
-                  <OptionCard
-                    key={value}
-                    selected={meal === value}
-                    onClick={() => setMeal(value)}
-                    title={title}
-                    price={price}
-                    detail={passengerCount > 1 && price > 0 ? `${passengerCount} × ${currency(price)}` : undefined}
-                    currency={currency}
-                    includedText={t('common.included')}
-                  />
-                ))}
+                .map(([value, title]) => {
+                  const unitPrice = mealPriceFor(value, activeFareId);
+                  return (
+                    <OptionCard
+                      key={value}
+                      selected={meal === value}
+                      onClick={() => setMeal(value)}
+                      title={title}
+                      price={unitPrice}
+                      detail={passengerCount > 1 && unitPrice > 0 ? `${passengerCount} × ${currency(unitPrice)}` : undefined}
+                      currency={currency}
+                      includedText={t('common.included')}
+                    />
+                  );
+                })}
             </div>
 
             <div className="mt-8 pt-6 border-t border-theme-border">
@@ -464,9 +576,23 @@ export default function FlightAddons() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-700 flex justify-between items-center">
-                <span className="font-bold text-slate-200">{t('addons.totalAddons')}</span>
-                <span className="text-2xl font-black text-white">{currency(addOnsTotal)}</span>
+              <div className="pt-3 border-t border-slate-700 space-y-2">
+                <div className="flex justify-between items-center text-sm">
+                  <span className="font-semibold text-slate-300">{t('addons.totalAddons')}</span>
+                  <span className="font-bold text-white">{currency(addOnsTotal)}</span>
+                </div>
+                <div className="flex justify-between items-center text-xs text-slate-400">
+                  <span>Base Fare ({passengerCount}x · {resolvedFare?.name || 'Saver'})</span>
+                  <span>{currency(totalBaseFare)}</span>
+                </div>
+                <div className="flex justify-between items-center text-xs text-slate-400">
+                  <span>Taxes &amp; Regulatory Fees</span>
+                  <span>{currency(taxesAndFees)}</span>
+                </div>
+                <div className="pt-2 border-t border-slate-700/70 flex justify-between items-center gap-4">
+                  <span className="font-bold text-slate-100">Estimated Total Payable</span>
+                  <span className="text-2xl font-black text-white">{currency(estimatedGrandTotal)}</span>
+                </div>
               </div>
             </div>
 

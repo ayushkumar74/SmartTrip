@@ -8,6 +8,12 @@ import { Loader2, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import AirlineLogo from '../components/flights/AirlineLogo';
 import DemoCheckoutModal from '../components/checkout/DemoCheckoutModal';
+import {
+  EXTRA_BAGGAGE_PRICES,
+  computeSeatPricingBreakdown,
+  mealPriceFor,
+  reconcileSelectedFare,
+} from '../utils/seatMapConfig';
 
 export default function BookingReview() {
   const { t, formatMoney } = useSettings();
@@ -26,12 +32,13 @@ export default function BookingReview() {
   };
 
   const draft = loadDraft();
+  const urlFareId = new URLSearchParams(location.search).get('fare');
   const passenger = location.state?.passenger || draft?.passenger || draft?.passengers?.[0] || null;
   const passengers = location.state?.passengers || draft?.passengers || (passenger ? [passenger] : []);
-  const selectedFare = location.state?.selectedFare || draft?.selectedFare || null;
+  const rawSelectedFare = location.state?.selectedFare || draft?.selectedFare || null;
   const searchContext = location.state?.searchContext || draft?.searchContext || null;
 
-  const addOns = location.state?.addOns || draft?.addOns || {
+  const rawAddOns = location.state?.addOns || draft?.addOns || {
     seat: '',
     extraBaggageKg: 0,
     meal: 'NONE',
@@ -57,6 +64,7 @@ export default function BookingReview() {
 
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState('');
+  const [seatConflictError, setSeatConflictError] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
 
@@ -73,6 +81,7 @@ export default function BookingReview() {
    * retries payment after a failed/cancelled checkout.
    */
   const pendingBookingId = useRef(null);
+  const pendingFingerprintRef = useRef(null);
   const [hasPendingRetry, setHasPendingRetry] = useState(false);
 
   const isInternational = Boolean(
@@ -87,7 +96,7 @@ export default function BookingReview() {
       return;
     }
 
-    if (flight) {
+    if (flight && Array.isArray(flight.fareOptions) && flight.fareOptions.length > 0) {
       setLoading(false);
       return;
     }
@@ -120,6 +129,58 @@ export default function BookingReview() {
     fetchFlight();
   }, [id, passenger, flight]);
 
+  const selectedFare = React.useMemo(
+    () => reconcileSelectedFare(flight, rawSelectedFare, urlFareId),
+    [flight, rawSelectedFare, urlFareId]
+  );
+
+  const passengerCountSafe = Math.max(1, Array.isArray(passengers) && passengers.length > 0 ? passengers.length : 1);
+  const addOns = React.useMemo(() => {
+    const activeFareId = selectedFare?.id || 'saver';
+    const seatTokens = String(rawAddOns.seat || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const seatMap = rawAddOns.passengerSeats || Object.fromEntries(seatTokens.map((code, idx) => [idx, code]));
+    const seatPrice = computeSeatPricingBreakdown(seatMap, activeFareId).totalSeatCost;
+    const extraBaggageKg = Number(rawAddOns.extraBaggageKg || 0);
+    const baggagePrice = EXTRA_BAGGAGE_PRICES[extraBaggageKg] || 0;
+    const mealCode = String(rawAddOns.meal || 'NONE').toUpperCase();
+    const mealPrice = mealPriceFor(mealCode, activeFareId) * passengerCountSafe;
+    const addOnsTotal = seatPrice + baggagePrice + mealPrice;
+    return {
+      ...rawAddOns,
+      seat: seatTokens.join(', '),
+      extraBaggageKg,
+      meal: mealCode,
+      seatPrice,
+      baggagePrice,
+      mealPrice,
+      addOnsTotal,
+      includedCabin: selectedFare?.cabinBaggage || rawAddOns.includedCabin || (flight?.cabinBaggageKg ? `${flight.cabinBaggageKg}kg` : '7kg'),
+      includedCheckIn: selectedFare?.checkInBaggage || rawAddOns.includedCheckIn || (flight?.checkInBaggageKg ? `${flight.checkInBaggageKg}kg` : '15kg'),
+    };
+  }, [rawAddOns, selectedFare, passengerCountSafe, flight]);
+
+  const bookingFingerprint = `${id}|${selectedFare?.id || 'saver'}|${addOns.seat || ''}|${addOns.extraBaggageKg || 0}|${addOns.meal || 'NONE'}|${passengerCountSafe}`;
+
+  useEffect(() => {
+    if (pendingFingerprintRef.current && pendingFingerprintRef.current !== bookingFingerprint) {
+      pendingBookingId.current = null;
+      setHasPendingRetry(false);
+    }
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(`smarttrip_pending_booking_${id}`) || 'null');
+      if (saved?.bookingId && saved?.fingerprint === bookingFingerprint && !pendingBookingId.current) {
+        pendingBookingId.current = saved.bookingId;
+        pendingFingerprintRef.current = saved.fingerprint;
+        setHasPendingRetry(true);
+      }
+    } catch {
+      // ignore storage read errors
+    }
+  }, [id, bookingFingerprint]);
+
   const formatFlightTime = (isoString) => {
     if (!isoString) return '--:--';
     const m = String(isoString).match(/T(\d{2}):(\d{2})/);
@@ -148,16 +209,47 @@ export default function BookingReview() {
         },
       };
 
-      const response = await bookingService.createBooking(payload);
-      bookingId = response?.data?.booking?.id;
+      try {
+        const response = await bookingService.createBooking(payload);
+        bookingId = response?.data?.booking?.id;
+      } catch (createErr) {
+        const statusCode = createErr?.response?.status;
+        const msg = createErr?.response?.data?.message || createErr?.message || '';
+        if (statusCode === 409 || /seat has already been booked/i.test(msg)) {
+          setSeatConflictError(true);
+          setBookingError(msg || 'This seat has already been booked. Please select another seat.');
+          setCheckoutOpen(false);
+        }
+        throw createErr;
+      }
       if (!bookingId) {
         throw new Error('Booking was created but no booking ID was returned.');
       }
       pendingBookingId.current = bookingId;
+      pendingFingerprintRef.current = bookingFingerprint;
       setHasPendingRetry(true);
+      try {
+        sessionStorage.setItem(
+          `smarttrip_pending_booking_${id}`,
+          JSON.stringify({ bookingId, fingerprint: bookingFingerprint })
+        );
+      } catch {
+        // ignore storage errors
+      }
     }
 
-    await bookingService.payBooking(bookingId, demoDetails);
+    const primaryPax = Array.isArray(passengers) && passengers.length > 0 ? passengers[0] : passenger;
+    const checkoutPayload = {
+      ...demoDetails,
+      description: `SmartTrip Flight ${flight?.flightNumber || ''} (${flight?.departureAirport || ''} -> ${flight?.arrivalAirport || ''})`,
+      prefill: {
+        name: [primaryPax?.firstName, primaryPax?.lastName].filter(Boolean).join(' ').trim(),
+        email: primaryPax?.email || undefined,
+        contact: primaryPax?.mobile || undefined,
+      },
+    };
+
+    await bookingService.payBooking(bookingId, checkoutPayload);
 
     const confirmed = await bookingService.getBookingDetails(bookingId);
     const confirmedBooking = confirmed?.data?.booking;
@@ -180,12 +272,29 @@ export default function BookingReview() {
     };
   };
 
+  const checkBookingPaymentStatus = async () => {
+    if (!pendingBookingId.current) return null;
+    const res = await bookingService.getBookingDetails(pendingBookingId.current);
+    const b = res?.data?.booking;
+    if (!b) return null;
+    const latestPayment = Array.isArray(b.payments) ? b.payments[0] : null;
+    return {
+      bookingId: b.id,
+      bookingReference: b.bookingReference,
+      bookingStatus: b.status,
+      paymentStatus: latestPayment?.status || 'PENDING',
+      transactionId: latestPayment?.transactionId || latestPayment?.razorpayPaymentId || null,
+    };
+  };
+
   const handleCheckoutComplete = (confirmed) => {
     setCheckoutOpen(false);
     pendingBookingId.current = null;
+    pendingFingerprintRef.current = null;
     setHasPendingRetry(false);
     try {
       sessionStorage.removeItem(`smarttrip_flight_draft_${id}`);
+      sessionStorage.removeItem(`smarttrip_pending_booking_${id}`);
     } catch (e) {
       console.warn('[BookingReview] Failed to remove draft from sessionStorage', e);
     }
@@ -207,10 +316,18 @@ export default function BookingReview() {
     isSubmitting.current = true;
     setBookingLoading(true);
     setBookingError('');
+    setSeatConflictError(false);
 
     try {
-      const modeRes = await bookingService.getPaymentMode().catch(() => ({ data: { mode: 'MOCK' } }));
-      if (modeRes?.data?.mode === 'MOCK') {
+      const modeRes = await bookingService.getPaymentMode();
+      const modeData = modeRes?.data || {};
+      if (modeData.mode === 'UNAVAILABLE') {
+        const missingList = Array.isArray(modeData.missingConfig) && modeData.missingConfig.length > 0
+          ? ` Missing configuration: ${modeData.missingConfig.join(', ')}.`
+          : '';
+        throw new Error(`Payment gateway is unavailable.${missingList}`);
+      }
+      if (modeData.mode === 'MOCK') {
         setCheckoutOpen(true);
         return;
       }
@@ -314,7 +431,7 @@ export default function BookingReview() {
           size="sm"
           onClick={() =>
             navigate(
-              `/flights/${encodeURIComponent(id)}/passenger`,
+              `/flights/${encodeURIComponent(id)}/passenger?fare=${encodeURIComponent(selectedFare?.id || 'saver')}`,
               {
                 state: {
                   passenger,
@@ -336,22 +453,52 @@ export default function BookingReview() {
       {/* BOOKING ERROR */}
 
       {bookingError && (
-        <div className="mb-6 p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 rounded-lg flex items-start gap-3 shadow-sm">
+        <div
+          role="alert"
+          data-testid="booking-review-error"
+          className="mb-6 p-4 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-red-700 dark:text-red-300 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
 
-          <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
+            <div className="font-medium text-sm leading-relaxed">
+              {bookingError}
 
-          <div className="font-medium text-sm leading-relaxed">
-            {bookingError}
-
-            {hasPendingRetry && (
-              <p className="mt-1 text-xs text-red-600 dark:text-red-400">
-                Your booking is still saved as pending.
-                You can retry the payment without creating
-                another booking.
-              </p>
-            )}
+              {hasPendingRetry && !seatConflictError && (
+                <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                  Your booking is still saved as pending.
+                  You can retry the payment without creating
+                  another booking.
+                </p>
+              )}
+            </div>
           </div>
 
+          {seatConflictError && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                navigate(
+                  `/flights/${encodeURIComponent(id)}/addons?fare=${encodeURIComponent(selectedFare?.id || 'saver')}`,
+                  {
+                    state: {
+                      passenger,
+                      passengers,
+                      flight,
+                      selectedFare,
+                      addOns,
+                      searchContext,
+                    },
+                  }
+                )
+              }
+              className="shrink-0 border-red-300 text-red-700 hover:bg-red-100 dark:border-red-700 dark:text-red-200 dark:hover:bg-red-900/40"
+            >
+              Choose Another Seat
+            </Button>
+          )}
         </div>
       )}
 
@@ -481,12 +628,17 @@ export default function BookingReview() {
                 <p className="text-xs font-bold text-brand-600 mt-2">
                   {flight.stops === 0
                     ? 'Non-stop'
-                    : `${flight.stops} stop${
-                        flight.stops === 1
-                          ? ''
-                          : 's'
+                    : `${flight.stops} stop${flight.stops === 1 ? '' : 's'}${
+                        flight.stopoverAirport
+                          ? ` via ${flight.stopoverCity ? `${flight.stopoverCity} (${flight.stopoverAirport})` : flight.stopoverAirport}`
+                          : ''
                       }`}
                 </p>
+                {flight.stops > 0 && flight.layoverDuration && (
+                  <p className="text-[11px] font-medium text-muted mt-0.5">
+                    Layover: {flight.layoverDuration}
+                  </p>
+                )}
 
               </div>
 
@@ -507,6 +659,29 @@ export default function BookingReview() {
               </div>
 
             </div>
+
+            {flight.stops > 0 && (Array.isArray(flight.segments) && flight.segments.length > 1 || flight.stopoverAirportName || flight.layoverNote) && (
+              <div className="mt-4 pt-3 border-t border-theme-border space-y-2 text-xs text-secondary">
+                {(flight.stopoverAirportName || flight.layoverNote) && (
+                  <p className="font-medium text-primary">
+                    {flight.stopoverAirportName ? `Connection: ${flight.stopoverAirportName}` : ''}
+                    {flight.layoverNote ? ` · ${flight.layoverNote}` : ''}
+                  </p>
+                )}
+                {Array.isArray(flight.segments) && flight.segments.length > 1 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {flight.segments.map((seg, idx) => (
+                      <div key={`${seg.flightNumber || idx}-${idx}`} className="bg-elevated rounded-lg px-3 py-2 border border-theme-border flex items-center justify-between gap-2">
+                        <span className="font-semibold text-primary">
+                          Leg {idx + 1}: {seg.flightNumber || flight.flightNumber} ({seg.departureAirport} → {seg.arrivalAirport})
+                        </span>
+                        {seg.duration && <span className="text-muted shrink-0">{seg.duration}</span>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
           </Card>
 
@@ -665,7 +840,29 @@ export default function BookingReview() {
 
               </div>
 
-              <div className="flex flex-col p-3 rounded-lg bg-surface border border-slate-100 dark:border-slate-800">
+              <div className="flex flex-col p-3 rounded-lg bg-surface border border-theme-border">
+
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
+                  Fare Policies ({selectedFare?.name || 'Saver'})
+                </p>
+
+                <p className="font-bold text-primary">
+                  Cancellation:{' '}
+                  <span className="font-medium text-secondary">
+                    {selectedFare?.cancellationFee || flight?.fareConditions?.cancellationFee || 'Check rules'}
+                  </span>
+                </p>
+
+                <p className="font-bold text-primary mt-1">
+                  Date Change:{' '}
+                  <span className="font-medium text-secondary">
+                    {selectedFare?.dateChangeFee || flight?.fareConditions?.dateChangeFee || 'Check rules'}
+                  </span>
+                </p>
+
+              </div>
+
+              <div className="flex flex-col p-3 rounded-lg bg-surface border border-theme-border md:col-span-2">
 
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-1">
                   Extra Baggage
@@ -874,9 +1071,7 @@ export default function BookingReview() {
               <CheckCircle className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
 
               <span>
-                {flight?.source === 'Live'
-                  ? t('booking.review.liveNotice')
-                  : t('booking.review.demoNotice')}
+                Review itinerary, fare rules, and total payable amount before proceeding.
               </span>
 
             </div>
@@ -894,7 +1089,27 @@ export default function BookingReview() {
         bookingType="FLIGHT"
         summaryTitle={`${flight.departureAirport} → ${flight.arrivalAirport}`}
         summarySubtitle={`${flight.airline} ${flight.flightNumber} · ${passengerCount} Passenger${passengerCount > 1 ? 's' : ''}`}
+        airlineMeta={{
+          airlineLogoUrl: flight.airlineLogoUrl,
+          airlineCode: flight.airlineCode,
+          airlineName: flight.airline,
+          flightNumber: flight.flightNumber,
+        }}
+        priceBreakdown={[
+          { label: `Base Fare (${passengerCount}x · ${selectedFare?.name || 'Saver'})`, amount: totalBaseFare },
+          { label: 'Taxes & Regulatory Fees', amount: taxes },
+          ...(Number(addOns.seatPrice || 0) > 0
+            ? [{ label: `Seat Selection (${addOns.seat || 'Selected'})`, amount: Number(addOns.seatPrice) }]
+            : []),
+          ...(Number(addOns.baggagePrice || 0) > 0
+            ? [{ label: `Extra Baggage (+${addOns.extraBaggageKg || 0} kg)`, amount: Number(addOns.baggagePrice) }]
+            : []),
+          ...(Number(addOns.mealPrice || 0) > 0
+            ? [{ label: 'In-flight Meal', amount: Number(addOns.mealPrice) }]
+            : []),
+        ]}
         onConfirmPayment={(paymentMeta) => executeFlightBookingAndPay(paymentMeta)}
+        onReconcilePayment={checkBookingPaymentStatus}
         onComplete={handleCheckoutComplete}
         onCancel={() => {
           setCheckoutOpen(false);

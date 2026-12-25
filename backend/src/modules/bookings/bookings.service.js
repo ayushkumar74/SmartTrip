@@ -5,13 +5,103 @@ import { hotelService } from '../hotels/hotels.service.js';
 import { paymentService } from '../payments/payments.service.js';
 import { isDateOnly, validateFlightPassengers, validateHotelGuests } from '../../utils/requestValidation.js';
 import { packageService } from '../packages/packages.service.js';
-import { resolveFlightSeatsSelection } from '../../utils/seatPricing.js';
+import { resolveFlightAddOnPricing } from '../../utils/seatPricing.js';
+import { buildFlightSeatKey } from '../../utils/flightSeatKey.js';
+import { CARRIER_CATALOG } from '../flights/data/curatedFlightCatalog.js';
 
 const defaultPaymentProvider = () => (
-  process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET
+  process.env.RAZORPAY_KEY_ID &&
+  process.env.RAZORPAY_KEY_SECRET &&
+  !(process.env.NODE_ENV !== 'production' && process.env.PAYMENT_DEV_BYPASS_ENABLED === 'true')
     ? 'RAZORPAY'
     : 'SIMULATED_DEMO'
 );
+
+const parseKg = (val, fallback) => {
+  const m = String(val || '').match(/(\d+)/);
+  return m ? Number(m[1]) : fallback;
+};
+
+const resolveBookedFareConditions = (flight, fareClass, isFullService = false) => {
+  const tierKey = String(fareClass || '').trim().toLowerCase();
+  const matchedOption = Array.isArray(flight?.fareOptions)
+    ? flight.fareOptions.find((f) => String(f.id || '').toLowerCase() === tierKey || String(f.name || '').toLowerCase() === tierKey)
+    : null;
+
+  if (matchedOption) {
+    const cabinKg = parseKg(matchedOption.cabinBaggage, flight?.cabinBaggageKg ?? 7);
+    const checkInKg = parseKg(matchedOption.checkInBaggage, flight?.checkInBaggageKg ?? 15);
+    const cancellationFee = matchedOption.cancellationFee || flight?.fareConditions?.cancellationFee || 'Check rules';
+    const dateChangeFee = matchedOption.dateChangeFee || flight?.fareConditions?.dateChangeFee || 'Check rules';
+    const refundable = !/non[-\s]?refundable/i.test(String(cancellationFee));
+    return {
+      cabinBaggageKg: cabinKg,
+      checkInBaggageKg: checkInKg,
+      baggage: `${cabinKg}kg Cabin, ${checkInKg}kg Check-in`,
+      fareConditions: {
+        refundable,
+        cancellationFee,
+        dateChangeFee,
+        baggageIncluded: `${cabinKg}kg Cabin, ${checkInKg}kg Check-in`,
+        seatSelection: matchedOption.seatSelection || null,
+        meal: matchedOption.meal || null,
+      },
+    };
+  }
+
+  const baseCheckIn = flight?.checkInBaggageKg ?? 15;
+  const baseCabin = flight?.cabinBaggageKg ?? 7;
+  if (tierKey === 'flex') {
+    const flexCheckIn = Math.max(25, baseCheckIn);
+    return {
+      cabinBaggageKg: baseCabin,
+      checkInBaggageKg: flexCheckIn,
+      baggage: `${baseCabin}kg Cabin, ${flexCheckIn}kg Check-in`,
+      fareConditions: {
+        refundable: true,
+        cancellationFee: 'Free',
+        dateChangeFee: 'Free',
+        baggageIncluded: `${baseCabin}kg Cabin, ${flexCheckIn}kg Check-in`,
+        seatSelection: 'Free standard seat option',
+        meal: 'Complimentary snack/meal',
+      },
+    };
+  }
+  if (tierKey === 'standard') {
+    return {
+      cabinBaggageKg: baseCabin,
+      checkInBaggageKg: baseCheckIn,
+      baggage: `${baseCabin}kg Cabin, ${baseCheckIn}kg Check-in`,
+      fareConditions: {
+        refundable: true,
+        cancellationFee: '₹2,500',
+        dateChangeFee: '₹1,500',
+        baggageIncluded: `${baseCabin}kg Cabin, ${baseCheckIn}kg Check-in`,
+      },
+    };
+  }
+  if (tierKey === 'saver') {
+    const cancelFee = isFullService ? '₹2,500' : 'Non-refundable';
+    return {
+      cabinBaggageKg: baseCabin,
+      checkInBaggageKg: baseCheckIn,
+      baggage: `${baseCabin}kg Cabin, ${baseCheckIn}kg Check-in`,
+      fareConditions: {
+        refundable: isFullService,
+        cancellationFee: cancelFee,
+        dateChangeFee: '₹3,000',
+        baggageIncluded: `${baseCabin}kg Cabin, ${baseCheckIn}kg Check-in`,
+      },
+    };
+  }
+
+  return {
+    cabinBaggageKg: flight?.cabinBaggageKg ?? null,
+    checkInBaggageKg: flight?.checkInBaggageKg ?? null,
+    baggage: flight?.baggage || null,
+    fareConditions: flight?.fareConditions || null,
+  };
+};
 
 /** Generates a random alphanumeric booking reference */
 const genRef = (prefix = 'ST') =>
@@ -92,13 +182,27 @@ export const enrichBookingDetails = async (booking) => {
       const rawPrefix = booking.flightBooking.flightNumber?.match(/^[A-Za-z0-9]{2}/)?.[0]?.toUpperCase() || null;
       const carrierPrefix = rawPrefix === 'UK' ? 'AI' : rawPrefix;
       const airlineRecord = carrierPrefix ? await prisma.airline.findUnique({ where: { iataCode: carrierPrefix } }) : null;
+      const catalogCarrier = carrierPrefix ? CARRIER_CATALOG[carrierPrefix] : null;
+      const resolvedLogoUrl = flight?.airlineLogoUrl
+        || airlineRecord?.logoUrl
+        || (carrierPrefix === 'IX'
+          ? '/images/airlines/IX.svg'
+          : ['AI', '6E', 'SG', 'QP', 'EK', 'BA', 'SQ', 'QR', 'LH'].includes(carrierPrefix)
+            ? `/images/airlines/${carrierPrefix}.png`
+            : null);
+
+      const resolvedRules = resolveBookedFareConditions(
+        flight,
+        booking.flightBooking.fareClass,
+        ['AI', 'EK', 'SQ', 'BA', 'LH', 'QR', 'AF', 'TG'].includes(flight?.airlineCode || carrierPrefix)
+      );
 
       enriched.flightBooking = {
         ...booking.flightBooking,
-        airline: flight?.airline || airlineRecord?.name || booking.flightBooking.flightNumber,
+        airline: flight?.airline || airlineRecord?.name || catalogCarrier?.name || booking.flightBooking.flightNumber,
         airlineCode: flight?.airlineCode || carrierPrefix || null,
-        airlineIcaoCode: flight?.airlineIcaoCode || airlineRecord?.icaoCode || null,
-        airlineLogoUrl: flight?.airlineLogoUrl || airlineRecord?.logoUrl || null,
+        airlineIcaoCode: flight?.airlineIcaoCode || airlineRecord?.icaoCode || catalogCarrier?.icao || null,
+        airlineLogoUrl: resolvedLogoUrl,
         departureAirport: depIata,
         departureAirportName: flight?.departureAirportName || airportsMap.get(depIata)?.name || null,
         arrivalAirport: arrIata,
@@ -110,13 +214,15 @@ export const enrichBookingDetails = async (booking) => {
         departureTerminal: flight?.departureTerminal || null,
         arrivalTerminal: flight?.arrivalTerminal || null,
         stopoverAirport: stopIata,
-        stopoverAirportName: stopIata ? (airportsMap.get(stopIata)?.name || null) : null,
-        stopoverCity: stopIata ? (airportsMap.get(stopIata)?.city || stopIata) : null,
+        stopoverAirportName: flight?.stopoverAirportName || (stopIata ? (airportsMap.get(stopIata)?.name || null) : null),
+        stopoverCity: flight?.stopoverCity || (stopIata ? (airportsMap.get(stopIata)?.city || stopIata) : null),
+        layoverDuration: flight?.layoverDuration || null,
+        layoverNote: flight?.layoverNote || null,
         cabinClass: flight?.cabinClass || booking.flightBooking.fareClass || 'ECONOMY',
-        cabinBaggageKg: flight?.cabinBaggageKg ?? null,
-        checkInBaggageKg: flight?.checkInBaggageKg ?? null,
-        baggage: flight?.baggage || null,
-        fareConditions: flight?.fareConditions || null,
+        cabinBaggageKg: resolvedRules.cabinBaggageKg,
+        checkInBaggageKg: resolvedRules.checkInBaggageKg,
+        baggage: resolvedRules.baggage,
+        fareConditions: resolvedRules.fareConditions,
         segments: Array.isArray(flight?.segments) ? flight.segments : null,
         providerPnr: booking.flightBooking.provider !== 'DATABASE' ? (flight?.providerPnr || null) : null,
         airlineTicketNumber: booking.flightBooking.provider !== 'DATABASE' ? (flight?.airlineTicketNumber || null) : null,
@@ -182,24 +288,33 @@ export const bookingService = {
       : false;
     validateFlightPassengers(passengerData, { international });
 
-    const { seat, seatPrice } = resolveFlightSeatsSelection(addOns.seat, passengerData.length);
-    const extraBaggageKg = Number(addOns.extraBaggageKg || 0);
-    const meal = addOns.meal || 'NONE';
-    const mealPrices = { NONE: 0, VEG_SANDWICH: 180, VEG_BIRYANI: 280, VEG_MEAL: 320, CHICKEN_MEAL: 420, NON_VEG_SANDWICH: 260, JAIN_MEAL: 320, GLUTEN_FREE: 350, WATER: 40, TEA_COFFEE: 90 };
-    if (!Number.isInteger(extraBaggageKg) || ![0, 5, 10, 15].includes(extraBaggageKg)) throw new Error('Unsupported extra baggage selection');
-    if (!Object.prototype.hasOwnProperty.call(mealPrices, meal)) throw new Error('Unsupported meal selection');
-    const baggagePrice = { 0: 0, 5: 600, 10: 1000, 15: 1400 }[extraBaggageKg];
-    const mealPrice = mealPrices[meal] * passengerData.length;
-    const addOnsTotal = seatPrice + baggagePrice + mealPrice;
-
-    // 2. Calculate authoritative total (server-side, never from client)
-    const fare = flight.fareOptions?.find(f => f.id === fareId);
+    // 2. Resolve authoritative fare tier & server-side pricing (never trust client price)
+    const normalizedFareId = String(fareId).trim().toLowerCase();
+    const fare = flight.fareOptions?.find(
+      (f) => String(f.id || '').toLowerCase() === normalizedFareId || String(f.name || '').toLowerCase() === normalizedFareId
+    );
     if (!fare) {
       const availableFares = (flight.fareOptions || []).map(f => f.name || f.id).join(', ');
       throw new Error(`Selected fare "${fareId}" is not available for this flight. Available fare(s): ${availableFares || 'None'}.`);
     }
-    const basePrice = fare.price;
 
+    const {
+      seat,
+      seats: selectedSeats,
+      extraBaggageKg,
+      meal,
+      addOnsTotal,
+    } = resolveFlightAddOnPricing({
+      fareId: fare.id,
+      seat: addOns.seat,
+      extraBaggageKg: addOns.extraBaggageKg,
+      meal: addOns.meal,
+      passengerCount: passengerData.length,
+    });
+
+    const flightKey = buildFlightSeatKey({ ...flight, flightId });
+
+    const basePrice = fare.price;
     const BASE_TAX = 45; // fixed tax per booking
     const totalAmount = parseFloat((basePrice * passengerData.length + BASE_TAX + addOnsTotal).toFixed(2));
     const currency = flight.currency || 'USD';
@@ -240,7 +355,7 @@ export const bookingService = {
         },
       });
 
-      await tx.flightBooking.create({
+      const createdFlightBooking = await tx.flightBooking.create({
         data: {
           bookingId:         newBooking.id,
           provider:          isDuffel ? 'DUFFEL' : isTravelport ? 'TRAVELPORT' : 'DATABASE',
@@ -259,6 +374,39 @@ export const bookingService = {
           smartTripTicketId: (isDuffel || isTravelport) ? null : `ST-DEMO-TKT-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
         },
       });
+
+      if (selectedSeats.length > 0) {
+        const existingReservations = await tx.flightSeatReservation.findMany({
+          where: {
+            flightKey,
+            seatCode: { in: selectedSeats },
+          },
+          select: { seatCode: true },
+        });
+        if (existingReservations.length > 0) {
+          const conflictErr = new Error('This seat has already been booked. Please select another seat.');
+          conflictErr.statusCode = 409;
+          throw conflictErr;
+        }
+
+        try {
+          await tx.flightSeatReservation.createMany({
+            data: selectedSeats.map((seatCode) => ({
+              flightKey,
+              seatCode,
+              bookingId: newBooking.id,
+              flightBookingId: createdFlightBooking.id,
+            })),
+          });
+        } catch (seatErr) {
+          if (seatErr?.code === 'P2002') {
+            const conflictErr = new Error('This seat has already been booked. Please select another seat.');
+            conflictErr.statusCode = 409;
+            throw conflictErr;
+          }
+          throw seatErr;
+        }
+      }
 
       await tx.passenger.createMany({
         data: passengerData.map((p) => ({
@@ -605,6 +753,11 @@ export const bookingService = {
 
       const completedPayments = booking.payments.filter((payment) => payment.status === 'COMPLETED');
       const updated = await tx.booking.update({ where: { id: bookingId }, data: { status: 'CANCELLED' } });
+      if (booking.type === 'FLIGHT') {
+        await tx.flightSeatReservation.deleteMany({
+          where: { bookingId },
+        });
+      }
       if (booking.type === 'FLIGHT' && booking.flightBooking?.flightOfferId) {
         const seatsToRestore = Math.max(1, booking.passengers?.length || 1);
         await tx.flightOffer.updateMany({
